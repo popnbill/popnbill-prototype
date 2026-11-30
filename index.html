@@ -3108,6 +3108,32 @@ html:root .cp-app .cp-tab.on .cp-tab-i { background: var(--apron-ink); color: #1
 /* The Assistant mark's blue stroke stays blue on the cream pill only. */
 html:root .cp-app .cp-tab:not(.on) .cp-tab-i [stroke="var(--pt-move)"] { stroke: #8FA8FF; }
 
+/* ============================================================
+   See-through cards (Max, 2026-11-30: "it's just too much white", option
+   2 of three: group the cards, see-through cards, or text on bare wood).
+
+   Every card that sits on the floor lets the court show through: the
+   panel colour at ~75%, over a blur that smooths the grain so small text
+   stays readable. Black slabs, the score bug's head, buttons and the
+   sheets stay solid: they are accents or overlays, not cards.
+   Imported last; scoped to html:root .cp-app.
+   ============================================================ */
+
+html:root .cp-app {
+  --glass: color-mix(in srgb, var(--pt-panel) 72%, transparent);
+  --glass-blur: blur(7px) saturate(1.15);
+}
+html:root .cp-app[data-theme="dark"] { --glass: color-mix(in srgb, var(--pt-panel) 78%, transparent); }
+
+html:root .cp-app :is(
+  .vs-b, .vs-more, .lt-body, .bug-b, .rs-top, .rs-row, .hm-story,
+  .wk-d, .fact.panel, .cp-band, .fa-sim-p, .fa-row, .msg.coach .bub, .as-prompts
+) {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
