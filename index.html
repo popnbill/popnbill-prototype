@@ -2972,6 +2972,24 @@ html:root .cp-app .rs-vs em {
   font: 500 11px/14px var(--type-label); font-style: normal; letter-spacing: .02em;
   text-transform: none; opacity: .85; white-space: nowrap;
 }
+/* In play (Max, 2026-11-30): a dashed outline in ink just outside the
+   cell and a small "In play" tag; the cell is a button that opens what
+   to do. The gap widens so two marked neighbours don't touch. */
+html:root .cp-app .rs-cats { gap: 8px; }
+html:root .cp-app .rs-cat.inplay {
+  position: relative; font: inherit; text-align: left; cursor: pointer;
+  outline: 2px dashed var(--pt-text); outline-offset: 2px;
+}
+html:root .cp-app .rs-cat.inplay.moved { outline-style: solid; }
+html:root .cp-app .rs-cat.inplay:hover { filter: brightness(1.06); }
+html:root .cp-app .rs-tag {
+  position: absolute; top: 5px; right: 5px; padding: 1px 4px;
+  font: 600 8.5px/11px var(--type-label); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--pt-text); color: var(--pt-panel);
+}
+/* The sheet a cell opens. */
+html:root .cp-app .ip-h { margin-top: 4px; }
+html:root .cp-app .ip-list { margin: 0; padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 6px; font: 400 14px/20px var(--type-text); color: var(--pt-text); }
 /* The roster's games left, bench included (Max, 2026-11-30). */
 html:root .cp-app .rs-gl { margin: 0; font: 400 13px/18px var(--type-text); color: var(--pt-text-2); }
 html:root .cp-app .rs-gl b { color: var(--pt-text); font-weight: 700; }
@@ -3447,15 +3465,26 @@ const DATA = {
         cats: [
             { k: 'FG%', mine: '.482', theirs: '.471', gap: '+.011', state: 'w', dir: 1, lock: .74 },
             { k: 'FT%', mine: '.789', theirs: '.812', gap: '−.023', state: 'l', dir: 1, lock: .35 },
-            { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .58 },
+            /* In play (play:): the three that can still flip, at most. REB is
+               not marked: −13 is out of reach, and marking it would invite a chase. */
+            { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .58, play: {
+                    stand: '3 ahead with 4 days left, and their starters have 15 games to come. It can slip.',
+                    start: ['Keep A. Simons and S. Hauser in: 5.3 threes a game between them.', 'P. Pritchard (2.6 a game) is your swap if a guard sits a night.']
+                } },
             { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .55 },
             { k: 'REB', mine: '98', theirs: '111', gap: '−13', state: 'l', dir: 1, lock: .28 },
             { k: 'AST', mine: '71', theirs: '58', gap: '+13', state: 'w', dir: 1, lock: .81 },
             /* −2, not −3, since the real week (2026-10-19): Thybulle has two
                games, and 1.5 × 2 = 3 has to flip it. */
-            { k: 'STL', mine: '15', theirs: '17', gap: '−2', state: 'l', dir: 1, lock: .46 },
+            { k: 'STL', mine: '15', theirs: '17', gap: '−2', state: 'l', dir: 1, lock: .46, play: {
+                    stand: '2 steals back with 4 days left. One add closes it.', move: 'q1',
+                    start: ['Keep M. Bridges in tonight: 1.1 a game, and he tips off at 10 PM ET.', 'Start J. Suggs every night he plays: 1.6 a game, 3 games left.']
+                } },
             { k: 'BLK', mine: '13', theirs: '8', gap: '+5', state: 'w', dir: 1, lock: .88 },
-            { k: 'TO', mine: '33', theirs: '33', gap: 'even', state: 't', dir: -1, lock: .50 }
+            { k: 'TO', mine: '33', theirs: '33', gap: 'even', state: 't', dir: -1, lock: .50, play: {
+                    stand: 'Level at 33. Fewer turnovers wins it, so every extra game is a risk.',
+                    start: ['Sit A. Simons on Sunday, the last night, if TO is still level.', 'Don’t add a player just for volume this week: one bad night costs it.']
+                } }
         ],
         read: {
             head: 'STL is the only losing category still in reach.',
@@ -4296,6 +4325,11 @@ function mount(root, opts = {}) {
             openPlayer(player.dataset.player);
             return;
         }
+        const inplay = t.closest('[data-inplay]');
+        if (inplay) {
+            openPlay(inplay.dataset.inplay);
+            return;
+        }
         if (t.closest('[data-resetlineup]')) {
             st.seats = null;
             st.moving = null;
@@ -4568,6 +4602,31 @@ function mount(root, opts = {}) {
         <button type="button" class="btn sec" data-closesheet>Close</button>
         <button type="button" class="btn pri" data-pick="${esc(r.name)}">Move him</button>
       </div>`);
+    }
+    /* A category in play: where it stands, the move that flips it (Run it /
+       Save it, the same move as Home's), and who to start. */
+    function openPlay(k) {
+        const d = DATA[st.coach];
+        const c = project(d, st).rows.find((x) => x.k === k);
+        if (!c?.play)
+            return;
+        const q = c.play.move ? d.queue.find((x) => x.id === c.play.move) : undefined;
+        const where = c.state === 'l' ? 'Losing, but in reach' : c.state === 'w' ? 'Winning, but close' : 'Tied';
+        openSheet(`
+      <h3>${esc(c.k)}: ${esc(c.mineNow)} vs ${esc(c.theirs)}</h3>
+      <p class="sub">${where}. ${esc(c.play.stand)}</p>
+      ${q ? `
+        <div class="micro ip-h">The move that flips it</div>
+        <div class="recap">${recapRow('Move', q.title)}${q.gain ? recapRow('Gain', q.gain) : ''}</div>
+        <div class="rs">
+          ${st.ran[q.id]
+            ? `<button type="button" class="btn sec" disabled>Done</button>`
+            : `<button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}" data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>`}
+          ${saveBtn(st, q.id)}
+        </div>` : ''}
+      <div class="micro ip-h">Who to start</div>
+      <ul class="ip-list">${c.play.start.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div class="rs"><button type="button" class="btn sec" data-closesheet>Close</button></div>`);
     }
     /* One coach, two leagues: a card per coach, a chip per league inside it.
        The second league is the argument — same coach, same week, different
@@ -4956,11 +5015,16 @@ function rosterScreen(d, st) {
        laisser"); the link under them opens My week's By category view. */
     /* Each cell shows the opponent's number beside yours (Max, 2026-11-30:
        ".482, but what's the opponent's?"); the colour is the comparison. */
-    const cells = pr.rows.map((c) => `
-    <span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">
+    /* A category still in play gets a dashed outline and an "In play" tag,
+       and opens what to do about it (Max, 2026-11-30). Three at most. */
+    const cells = pr.rows.map((c) => {
+        const inner = `
       <i>${esc(c.k)}</i>
-      <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>
-    </span>`).join('');
+      <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>`;
+        return c.play
+            ? `<button type="button" class="rs-cat ${c.state}${c.moved ? ' moved' : ''} inplay" data-inplay="${esc(c.k)}" aria-label="${esc(c.k)} is in play: what flips it">${inner}<span class="rs-tag" aria-hidden="true">In play</span></button>`
+            : `<span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">${inner}</span>`;
+    }).join('');
     const delta = pr.touched
         ? `<span class="slab${pr.gp >= pr.gpBase ? '' : ' panel'}">${pr.gp >= pr.gpBase ? '+' : ''}${pr.gp - pr.gpBase} GP</span>` : '';
     return `
