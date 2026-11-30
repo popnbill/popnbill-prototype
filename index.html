@@ -2953,16 +2953,18 @@ html:root .cp-app .cp-clipboard .recap-r:last-child { border-bottom: 0; }
    Imported after app-clip.css; scoped to html:root .cp-app.
    ============================================================ */
 
-/* Position families, as on Yahoo: guards blue, forwards green, center
-   orange, utility in ink, bench and IL dimmed. */
+/* Position families in our own colours, not Yahoo's (Max, 2026-11-30):
+   guards violet, forwards ochre, center magenta, utility in ink, bench
+   and IL dimmed. None is blue (the move), green or red (win / loss).
+   Light values hold 4.5:1 on the cream panel for the small labels. */
 html:root .cp-app {
-  --rs-g: var(--pt-move);
-  --rs-f: #1F8A55;
-  --rs-c: #D2691E;
+  --rs-g: #6B45C9;
+  --rs-f: #8F6408;
+  --rs-c: #B0307E;
   --rs-u: var(--pt-text);
   --rs-b: var(--pt-text-dim);
 }
-html:root .cp-app[data-theme="dark"] { --rs-f: #3FBF7F; --rs-c: #F0904A; }
+html:root .cp-app[data-theme="dark"] { --rs-g: #A98BFF; --rs-f: #E3B341; --rs-c: #EE7AC0; }
 
 html:root .cp-app .rs-list { gap: 6px; }
 /* Each category cell: yours, then the opponent's, smaller (Max, 2026-11-30). */
