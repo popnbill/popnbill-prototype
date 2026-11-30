@@ -3058,7 +3058,7 @@ html:root .cp-app .rs-moving {
   position: sticky; top: 0; z-index: 2;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 14px; border-radius: 0;
-  background: var(--pt-move); color: #fff; font: 500 13px/18px var(--type-text);
+  background: var(--pt-move); color: var(--pt-on-move); font: 500 13px/18px var(--type-text);
 }
 html:root .cp-app .rs-moving b { font-weight: 700; }
 
@@ -3131,6 +3131,16 @@ html:root .cp-app {
   --apron-pill: var(--team-accent, #E8B64A);
   --apron-on-pill: var(--team-on-accent, #15161A);
 }
+/* The move's blue, electric (Max, 2026-11-30: "more marked, and black
+   text works better with the other texts"). Every team's main colour is
+   dark, so a bright, light blue stands out on all 30, the royal-blue
+   teams (New York, Philadelphia, Orlando, Detroit, San Francisco)
+   included, where the old #3558CE matched their slabs. Dark text on it
+   (6:1). App only: the site keeps the deeper blue where it colours text
+   (hero word, logo), since electric blue on cream fails contrast. */
+html:root .cp-app { --pt-move: #2E9BFF; --pt-move-hover: #1F8BF0; --pt-on-move: #08152B; }
+html:root .cp-app[data-theme="dark"] { --pt-move-hover: #5AB0FF; }
+
 /* Dark mode: the same colour, deeper, so the apron doesn't glare. */
 html:root .cp-app[data-theme="dark"] { --apron-fill: color-mix(in srgb, var(--team-dark, #3D2170) 72%, #000); }
 /* Light mode: the black slabs take the team's dark colour (Max: "switch
@@ -3147,8 +3157,6 @@ html:root .cp-app .cp-tab, html:root .cp-app .cp-tab:hover { color: var(--apron-
 html:root .cp-app .cp-tab-l { color: var(--apron-ink-2); }
 html:root .cp-app .cp-tab.on .cp-tab-l { color: var(--apron-ink); }
 html:root .cp-app .cp-tab.on .cp-tab-i { background: var(--apron-pill); color: var(--apron-on-pill); }
-/* The Assistant mark's blue stroke, lightened on the dark apron. */
-html:root .cp-app .cp-tab:not(.on) .cp-tab-i [stroke="var(--pt-move)"] { stroke: #8FA8FF; }
 
 /* ── the team picker ── */
 html:root .cp-app .cp-status { display: flex; align-items: center; justify-content: space-between; }
