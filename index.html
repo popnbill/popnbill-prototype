@@ -57,9 +57,13 @@
      Dark uses Sidelines' dark-theme values: on the panel (#1A1A1A) win
      is 7.7:1, loss 6.9:1; white on the move is 4.7:1; ground type on the
      win/loss fills is 8.5:1 / 7.6:1. */
-  --pt-move:       #4A6BE0;
-  --pt-move-hover: #3A57C4;
-  --pt-on-move:    #FFFFFF;
+  /* The move is electric blue with dark text, site and app alike (Max,
+     2026-11-30): it stands out on all 30 team colours, and dark text on
+     it is 6:1. Where text used to be blue, it is now dark on a blue
+     marker stroke (mix.css), since blue text on cream fails contrast. */
+  --pt-move:       #2E9BFF;
+  --pt-move-hover: #5AB0FF;
+  --pt-on-move:    #08152B;
   --pt-win:        #45C285;
   --pt-on-win:     #0E0E0E;
   --pt-loss:       #FF7A6E;
@@ -111,9 +115,9 @@
   /* Sidelines' light values. On white / on the panel (#EFEFEF): win
      5.3 / 4.6:1, loss 5.6 / 4.9:1. White on the move 6.1:1, on the win
      fill 5.3:1, on the loss fill 5.6:1. */
-  --pt-move:       #3558CE;
-  --pt-move-hover: #2A45A8;
-  --pt-on-move:    #FFFFFF;
+  --pt-move:       #2E9BFF;
+  --pt-move-hover: #1F8BF0;
+  --pt-on-move:    #08152B;
   --pt-win:        #177A4E;
   --pt-on-win:     #FFFFFF;
   --pt-loss:       #C22F26;
@@ -1777,7 +1781,16 @@ main, footer, .pt-wrap { position: relative; }
   display: block; width: calc(.975em * 275 / 265); height: .975em; flex: 0 0 auto; max-width: none;
   margin-right: calc(.975em * -10 / 265);
 }
-.pt-hero-word b { font-weight: inherit; color: var(--pt-move); }
+/* Blue letters became dark letters on a blue marker stroke (Max,
+   2026-11-30): the move blue is electric now, and electric blue as text
+   on cream fails contrast. The stroke sits in the lower half, like a
+   highlighter swipe, so the letter keeps its full dark outline. */
+.pt-hero-word b, .pt-logo-word b {
+  font-weight: inherit; color: inherit;
+  background: linear-gradient(transparent 62%, var(--pt-move) 62%, var(--pt-move) 84%, transparent 84%);
+  padding: 0 .05em; margin: 0 -.03em; border-radius: .06em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 
 /* ── kasbah instead of white (the owner, 2026-11-09). Kasbah is #F7F1EA,
    the warm off-white from the Wonder palette. Dark: the white type and
@@ -1957,7 +1970,6 @@ html { overflow-x: clip; }
 .pt-logo { gap: 8px; }
 .pt-logo-mark { display: block; width: 34px; height: 33px; flex: 0 0 auto; max-width: none; }
 .pt-logo-word { font: 800 28px/1 var(--pt-sans); letter-spacing: -.04em; text-transform: none; }
-.pt-logo-word b { font-weight: inherit; color: var(--pt-move); }
 @media (max-width: 767px) {
   .pt-logo-mark { width: 27px; height: 26px; }
   .pt-logo-word { font-size: 22px; }
@@ -2376,7 +2388,7 @@ main > .pt-page-head::before, main > .pt-legal::before {
   border: solid var(--ptc-blue); border-width: 0 3.5px 3.5px 0; border-radius: 0 0 2px 0;
   transform: rotate(40deg);
 }
-.pt-clipboard__note::selection { background: var(--ptc-blue); color: #FFFFFF; }
+.pt-clipboard__note::selection { background: var(--ptc-blue); color: var(--pt-on-move); }
 /* The lead-in above the ticks and the last line under them (the owner,
    18 Nov): the same marker as the notes, flush with the title, no tick. */
 .pt-clipboard__line {
@@ -2388,7 +2400,7 @@ main > .pt-page-head::before, main > .pt-legal::before {
 }
 .pt-clipboard__line--lead { margin-bottom: 10px; transform: rotate(-.6deg); }
 .pt-clipboard__line--foot { margin-top: 10px; transform: rotate(.5deg); }
-.pt-clipboard__line::selection { background: var(--ptc-blue); color: #FFFFFF; }
+.pt-clipboard__line::selection { background: var(--ptc-blue); color: var(--pt-on-move); }
 
 /* ---- the printed half court and the play on it ---- */
 .pt-clipboard__court { width: 100%; height: auto; margin-top: 16px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -3131,15 +3143,10 @@ html:root .cp-app {
   --apron-pill: var(--team-accent, #E8B64A);
   --apron-on-pill: var(--team-on-accent, #15161A);
 }
-/* The move's blue, electric (Max, 2026-11-30: "more marked, and black
-   text works better with the other texts"). Every team's main colour is
-   dark, so a bright, light blue stands out on all 30, the royal-blue
-   teams (New York, Philadelphia, Orlando, Detroit, San Francisco)
-   included, where the old #3558CE matched their slabs. Dark text on it
-   (6:1). App only: the site keeps the deeper blue where it colours text
-   (hero word, logo), since electric blue on cream fails contrast. */
-html:root .cp-app { --pt-move: #2E9BFF; --pt-move-hover: #1F8BF0; --pt-on-move: #08152B; }
-html:root .cp-app[data-theme="dark"] { --pt-move-hover: #5AB0FF; }
+/* The move's blue is electric (#2E9BFF, dark text), set for site and
+   app alike in app-tokens.css (Max, 2026-11-30): every team's main
+   colour is dark, so a bright, light blue stands out on all 30, the
+   royal-blue teams included, where the old #3558CE matched their slabs. */
 
 /* Dark mode: the same colour, deeper, so the apron doesn't glare. */
 html:root .cp-app[data-theme="dark"] { --apron-fill: color-mix(in srgb, var(--team-dark, #3D2170) 72%, #000); }
