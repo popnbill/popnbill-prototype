@@ -3415,8 +3415,8 @@ const ELIG = {
     'W. Kessler': ['C'],
     'J. Suggs': ['PG', 'SG'],
     'A. Gordon': ['PF'],
-    'S. Hauser': ['SF', 'PF'],
-    'G. Payton II': ['PG', 'SG'],
+    'S. Curry': ['PG', 'SG'],
+    'M. Porter Jr.': ['SF', 'PF'],
     'P. Pritchard': ['PG', 'SG'],
     'C. Braun': ['SG', 'SF'],
     'O. Okongwu': ['PF', 'C'],
@@ -3480,14 +3480,18 @@ const DATA = {
         // 9-cat board. dir:+1 = higher is better
         cats: [
             { k: 'FG%', mine: '.482', theirs: '.471', gap: '+.011', state: 'w', dir: 1, lock: .74 },
-            { k: 'FT%', mine: '.789', theirs: '.812', gap: '−.023', state: 'l', dir: 1, lock: .35 },
             /* In play (play:): the three that can still flip, at most. REB is
-               not marked: −13 is out of reach, and marking it would invite a chase. */
-            { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .58, play: {
-                    stand: 'Threes are 3 ahead with 4 days left, but their starters have 15 games to come. They can slip.',
-                    start: ['Keep A. Simons in, and S. Hauser back in UTIL from Thursday: he sits tonight only because he has no game. 5.3 threes a game between them.', 'P. Pritchard (2.6 a game) is your swap if a guard sits a night.']
+               not marked: −13 is out of reach, and marking it would invite a chase.
+               Since Curry and Porter Jr. joined (Max, 2026-11-30): their 5 games
+               (4.5 + 3.1 threes a game) make 3PM and PTS safe, so 3PM is no longer
+               in play, and Curry's free throws bring FT% into play instead. The
+               week-to-date totals don't move: Golden State hasn't played yet. */
+            { k: 'FT%', mine: '.789', theirs: '.812', gap: '−.023', state: 'l', dir: 1, lock: .45, play: {
+                    stand: 'Free throws are .023 back, but S. Curry shoots .920 and plays three times from tonight. They can swing your way without a move.',
+                    start: ['Start S. Curry all three nights: about 5 free throws a game at .920.', 'If they are still close on Sunday, sit W. Kessler: your weakest shooter at the line.']
                 } },
-            { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .55 },
+            { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .82 },
+            { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .78 },
             { k: 'REB', mine: '98', theirs: '111', gap: '−13', state: 'l', dir: 1, lock: .28 },
             { k: 'AST', mine: '71', theirs: '58', gap: '+13', state: 'w', dir: 1, lock: .81 },
             /* −2, not −3, since the real week (2026-10-19): Thybulle has two
@@ -3507,22 +3511,25 @@ const DATA = {
             body: 'You’re 2 steals back with 4 days left and 18 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more times, so leave them.',
             bullets: [
                 ['STL', '−2 · one add closes the gap', 'go'],
-                ['FT%', '−.023 · volatile; they can swing back on their own', 'hold'],
+                ['FT%', '−.023 · Curry’s three games can swing them back', 'hold'],
                 ['REB', '−13 · not winnable this week', 'concede'],
                 ['TO', 'level · sit Simons and Suggs on Sunday', 'watch']
             ]
         },
         queue: [
-            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop G. Payton II', why: 'Flips STL. 1.5 stl/g, 2 games left: Thursday and Friday.', gain: '+3 steals this week', cost: '1 waiver claim', impact: '+1 cat' },
+            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop A. Gordon', why: 'Flips STL. 1.5 stl/g, 2 games left: Thursday and Friday.', gain: '+3 steals this week', cost: '1 waiver claim', impact: '+1 cat' },
             { id: 'q2', urgency: 'thu', title: 'Fill Thursday · 12 games', why: 'Six of your starters play Thursday and two slots are open. Thybulle fills one; the other is free volume in PTS and 3PM.', cost: '1 waiver claim', impact: '+1 GP' }
         ],
         /* Games left come from each player's real Week 12 schedule (see
-           GAMES): the starters have 17, Suggs the only one with three.
-           Bridges's first is tonight at 10 PM ET. Payton is on the bench, but
-           he plays tonight and Hauser doesn't, so the runtime starts him in
-           UTIL tonight only (syncedSeats): 18 with his game tonight. Hauser replaced DiVincenzo on 2026-10-19,
-           who is out long-term: no real player is shown as available when he
-           isn't. Nothing here claims anyone's health either way. */
+           GAMES): the starters have 18; Suggs and Curry have three each.
+           A better team (Max, 2026-11-30: "this team is too trash"): S. Curry
+           (GSW, first-round calibre) replaced G. Payton II, same team and so
+           the same games, tonight at 10 PM ET included, and starts in UTIL;
+           M. Porter Jr. (BKN, round 3–4) replaced S. Hauser at F, and Brooklyn
+           played today. A. Gordon went to the bench and is the drop in the Thybulle move.
+           (Hauser had replaced DiVincenzo on 2026-10-19, who was out long-term:
+           no real player is shown as available when he isn't.) Nothing here
+           claims anyone's health either way. */
         roster: [
             player('PG', 'D. Garland', 'LAC', '18.2 / 4.1 / 7.8', '1.3 stl'),
             player('SG', 'A. Simons', 'PHI', '21.4 / 3.2 / 2.9', '2.9 3pm'),
@@ -3530,9 +3537,9 @@ const DATA = {
             player('PF', 'J. Johnson', 'ATL', '14.2 / 9.8 / 1.4', '1.1 blk'),
             player('C', 'W. Kessler', 'LAL', '12.8 / 11.2 / 1.6', '2.4 blk'),
             player('G', 'J. Suggs', 'ORL', '13.6 / 2.8 / 5.2', '1.6 stl'),
-            player('F', 'A. Gordon', 'DEN', '11.4 / 7.1 / 1.9', '.512 fg'),
-            player('UT', 'S. Hauser', 'BOS', '15.1 / 4.4 / 2.2', '2.4 3pm'),
-            player('BN', 'G. Payton II', 'GSW', '6.2 / 2.1 / 1.4', 'low usage', 'drop'),
+            player('F', 'M. Porter Jr.', 'BKN', '22.6 / 7.4 / 2.8', '3.1 3pm'),
+            player('UT', 'S. Curry', 'GSW', '26.4 / 4.5 / 6.2', '4.5 3pm'),
+            player('BN', 'A. Gordon', 'DEN', '11.4 / 7.1 / 1.9', '.512 fg', 'drop'),
             /* The full bench (Max, 2026-11-30): real players, on teams whose
                Week 12 games are in GAMES; their lines are sample like the rest. */
             player('BN', 'P. Pritchard', 'BOS', '14.1 / 3.8 / 3.6', '2.6 3pm'),
@@ -3552,9 +3559,8 @@ const DATA = {
         week: {
             /* Filled from the real schedule below DATA: see weekDays(). */
             days: [],
-            /* Games left from now on: your starters 18 (real; 17 + Payton
-               tonight), theirs 15 (sample). Open slots Thu 2, Fri 4, Sat 5,
-               Sun 5: 16. */
+            /* Games left from now on: your starters 18 (real), theirs 15
+               (sample). Open slots Thu 2, Fri 4, Sat 5, Sun 5: 16. */
             gpMine: 18, gpTheirs: 15,
             lanes: [
                 { label: 'Empty slots you can fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
@@ -3594,7 +3600,7 @@ const DATA = {
             { at: '2027-01-06T20:40:00-05:00', sev: 'auto', head: 'Example: how an injury alert reads', body: 'When a starter is ruled out, you get one alert with the replacement already picked, and only if it changes your week. Nobody on this sample roster is injured.', act: '', kind: 'injury' },
             { at: '2027-01-06T19:40:00-05:00', sev: 'ok', head: 'M. Thybulle is still on the wire', body: '31% rostered and nobody has claimed him. The Lakers play Thursday and Friday, and his steals flip STL.', act: '', kind: 'wire' },
             { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more times this week', body: 'Rebounds stay out of reach at −13. PopnBill isn’t spending a move on them.', act: '', kind: 'trend' },
-            { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'J. Suggs is your only three-game starter', body: 'Orlando plays Thursday, Friday and Sunday. He carries more of your STL and AST from here than anyone else.', act: '', kind: 'star' },
+            { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'S. Curry and J. Suggs play three more times each', body: 'Golden State plays tonight, Thursday and Saturday; Orlando Thursday, Friday and Sunday. They carry more of your points, threes and assists from here than anyone else.', act: '', kind: 'star' },
             { at: '2027-01-06T13:40:00-05:00', sev: 'info', head: 'Thursday is the big night: 12 games', body: 'Six of your starters play. With Thybulle, seven of your eight slots are full.', act: '', kind: 'trend' },
             { at: '2027-01-05T18:10:00-05:00', sev: 'ok', head: 'Waiver claim processed: you won M. Bridges', body: 'Claim placed Sunday. Two other managers were in on him, and you had the higher waiver priority.', act: '', kind: 'wire' },
             { at: '2027-01-05T11:30:00-05:00', sev: 'ok', head: 'Two managers have claims in on K. Dunn', body: 'That’s why PopnBill has him third, behind two players you can actually get.', act: '', kind: 'wire' },
@@ -3603,7 +3609,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'why not just trade for a center instead of streaming?' },
             { who: 'pop', text: 'Because you don’t need rebounds, you need one week of steals. A center trade costs you a top-30 player for a category you’re down 13 in. You’d still lose REB, and you’d weaken AST and STL doing it.' },
-            { who: 'pop', text: 'If you want a center, look again after Week 16, when the two teams below you start selling. Right now the whole matchup is one waiver claim.', card: { title: 'Add M. Thybulle · drop G. Payton II', meta: 'Flips STL · +1 cat' } }
+            { who: 'pop', text: 'If you want a center, look again after Week 16, when the two teams below you start selling. Right now the whole matchup is one waiver claim.', card: { title: 'Add M. Thybulle · drop A. Gordon', meta: 'Flips STL · +1 cat' } }
         ]
     },
     /* ───────────────────  POP · BASKETBALL · POINTS LEAGUE  ───────────────────
@@ -3631,11 +3637,13 @@ const DATA = {
         clock: 'Wed 9:40 pm · 4 days left',
         score: { mine: 0, theirs: 0, ties: 0 },
         scoring: 'PTS 1 · REB 1.2 · AST 1.5 · STL 3 · BLK 3 · 3PM 0.5 · TO −1',
-        /* +153 = +43.4 now + about 110 from the five-game edge (18 v 13 at ~22
-           a game; 18 counts Payton starting tonight only), if your slots stay
-           full. */
+        /* +250 = +43.4 now + about 110 from the five-game edge (18 v 13 at ~22
+           a game) + about 100 from the upgrade (Max, 2026-11-30): Curry's three
+           games at 45.6 for Payton's one tonight (12.4) and Hauser's two at
+           25.6, and Porter Jr.'s two at 38.2
+           for Gordon's two at 24.8. If your slots stay full. */
         pace: {
-            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+153',
+            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+250',
             gpMine: 18, gpTheirs: 13, slots: 2,
             tiles: [
                 { l: 'Margin now', v: '+43.4', n: '', tone: 'go' },
@@ -3678,7 +3686,7 @@ const DATA = {
         },
         read: {
             head: 'You’re 43 points up, and the schedule is doing it.',
-            body: 'Eighteen games left against their thirteen. That five-game edge is worth roughly 110 fantasy points on its own, more than double your current margin. The only way you lose this week is by leaving slots empty.',
+            body: 'Eighteen games left against their thirteen. That five-game edge is worth roughly 110 fantasy points on its own, more than double your current margin, and Curry’s three games add another 100 or so. The only way you lose this week is by leaving slots empty.',
             bullets: [
                 ['GP', '+5 games · worth about 110 points', 'go'],
                 ['THU', '12-game slate · Thybulle fills one of your 2 open slots', 'go'],
@@ -3687,10 +3695,10 @@ const DATA = {
             ]
         },
         queue: [
-            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop G. Payton II', why: 'Thybulle plays Thursday and Friday, both nights you have an open slot. Payton starts tonight only, then he’s back on your bench. Two extra games for one claim.', gain: '+43 points this week', cost: '1 waiver claim', impact: '+2 GP' }
+            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop A. Gordon', why: 'Thybulle plays Thursday and Friday, both nights you have an open slot. Gordon is on your bench, so dropping him costs nothing. Two extra games for one claim.', gain: '+43 points this week', cost: '1 waiver claim', impact: '+2 GP' }
         ],
         /* The same people in the same week as the 9-CAT league, so the same
-           games left: the starters have 17, 18 with Payton tonight. */
+           games left: the starters have 18. */
         roster: [
             player('PG', 'D. Garland', 'LAC', '18.2p / 4.1r / 7.8a', '34.2 FP'),
             player('SG', 'A. Simons', 'PHI', '21.4p / 3.2r / 2.9a', '31.8 FP'),
@@ -3698,9 +3706,9 @@ const DATA = {
             player('PF', 'J. Johnson', 'ATL', '14.2p / 9.8r / 1.4a', '30.1 FP'),
             player('C', 'W. Kessler', 'LAL', '12.8p / 11.2r / 1.6a', '33.6 FP'),
             player('G', 'J. Suggs', 'ORL', '13.6p / 2.8r / 5.2a', '26.9 FP'),
-            player('F', 'A. Gordon', 'DEN', '11.4p / 7.1r / 1.9a', '24.8 FP'),
-            player('UT', 'S. Hauser', 'BOS', '15.1p / 4.4r / 2.2a', '25.6 FP'),
-            player('BN', 'G. Payton II', 'GSW', '6.2p / 2.1r / 1.4a', '12.4 FP', 'drop'),
+            player('F', 'M. Porter Jr.', 'BKN', '22.6p / 7.4r / 2.8a', '38.2 FP'),
+            player('UT', 'S. Curry', 'GSW', '26.4p / 4.5r / 6.2a', '45.6 FP'),
+            player('BN', 'A. Gordon', 'DEN', '11.4p / 7.1r / 1.9a', '24.8 FP', 'drop'),
             player('BN', 'P. Pritchard', 'BOS', '14.1p / 3.8r / 3.6a', '24.7 FP'),
             player('BN', 'C. Braun', 'DEN', '15.3p / 5.9r / 2.4a', '26.1 FP'),
             player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '27.3 FP'),
@@ -3757,7 +3765,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'is thybulle really worth my top claim? he’s not that good' },
             { who: 'pop', text: 'In a points league, you’re not buying his talent, you’re buying his schedule. He plays Thursday and Friday, and you have an open slot both nights. That’s two games for one claim.' },
-            { who: 'pop', text: 'Payton is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday and Sunday have five open slots each.', card: { title: 'Add M. Thybulle · drop G. Payton II', meta: '+2 GP · 1 claim' } }
+            { who: 'pop', text: 'Gordon is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday and Sunday have five open slots each.', card: { title: 'Add M. Thybulle · drop A. Gordon', meta: '+2 GP · 1 claim' } }
         ]
     },
     /* ─────────────────────────  BILL · FOOTBALL  ───────────────────────── */
