@@ -3216,6 +3216,31 @@ html:root .cp-app .cp-logo-word {
 }
 html:root .cp-app .cp-logo-word b { font-weight: inherit; color: var(--pt-move); }
 
+/* ── "Make it yours", the welcome (Max, 2026-11-30) ── */
+html:root .cp-app .cp-sheet[data-kind="welcome"] { max-height: 94%; }
+html:root .cp-app .cp-sheet[data-kind="welcome"] .cp-sheet-b { gap: 12px; padding-top: 12px; }
+/* The logo sits on a band of the apron itself, so each pick shows at
+   once, inside the sheet: the team's colour (or Neutral's wood), its line
+   underneath, the logo in the apron's ink. */
+html:root .cp-app .wl-brand {
+  display: flex; justify-content: center; margin: -12px -20px 0; padding: 14px 20px 12px;
+  background: var(--apron-img, none) center top / 216px 960px repeat;
+  background-color: var(--apron-fill); border-bottom: 3px solid var(--apron-line);
+}
+html:root .cp-app .wl-brand .cp-logo-word { font-size: 30px; }
+html:root .cp-app .wl-brand .cp-logo-mark { width: 34px; height: 33px; }
+html:root .cp-app .cp-sheet[data-kind="welcome"] h3 { text-align: center; }
+html:root .cp-app .cp-sheet[data-kind="welcome"] .sub { text-align: center; font-size: 15px; line-height: 22px; }
+html:root .cp-app .cp-sheet[data-kind="welcome"] .hint { text-align: center; }
+html:root .cp-app .cp-sheet[data-kind="welcome"] .tm-grid { max-height: 300px; }
+html:root .cp-app .wl-mode { display: flex; justify-content: center; gap: 0; }
+html:root .cp-app .wl-mode button {
+  min-width: 96px; padding: 8px 16px; border: 1px solid var(--pt-text); background: transparent;
+  color: var(--pt-text); font: 600 13px/16px var(--type-text); cursor: pointer;
+}
+html:root .cp-app .wl-mode button + button { border-left: 0; }
+html:root .cp-app .wl-mode button[aria-pressed="true"] { background: var(--pt-text); color: var(--pt-panel); }
+
 /* ── the team picker ── */
 /* A two-colour circle at the top right: the team's dark and its accent. */
 html:root .cp-app .cp-team-btn {
@@ -4608,7 +4633,24 @@ function mount(root, opts = {}) {
                 localStorage.setItem(TEAM_KEY, id);
             }
             catch { /* private mode */ }
-            closeSheet();
+            /* In the welcome the sheet stays open: the pick shows behind it and
+               the reader can try another before "Let's go". */
+            if ($('.cp-sheet').dataset.kind === 'welcome') {
+                root.querySelectorAll('.cp-sheet [data-teamtheme]').forEach((b) => {
+                    const on = b.dataset.teamtheme === id;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            }
+            else
+                closeSheet();
+            return;
+        }
+        const wm = t.closest('[data-wlmode]');
+        if (wm) {
+            root.dataset.theme = wm.dataset.wlmode;
+            root.querySelectorAll('[data-wlmode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wlmode === root.dataset.theme)));
+            root.querySelectorAll('[data-themetoggle]').forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.theme === 'dark')));
             return;
         }
         /* Light / dark, from the round button beside Settings (Max, 2026-11-30).
@@ -4715,6 +4757,13 @@ function mount(root, opts = {}) {
         focusables()[0]?.focus({ preventScroll: true });
     }
     function closeSheet() {
+        /* The welcome counts as seen today however it closes. */
+        if ($('.cp-sheet').dataset.kind === 'welcome') {
+            try {
+                localStorage.setItem(WELCOME_KEY, localDay());
+            }
+            catch { /* private mode */ }
+        }
         $('.cp-sheet').classList.remove('on');
         $('.cp-scrim').classList.remove('on');
         if (opener && opener.isConnected)
@@ -4858,14 +4907,36 @@ function mount(root, opts = {}) {
         openSheet(`
       <h3>Team colours</h3>
       <p class="sub">Paint the app in the colours of the team you root for, or keep it neutral. Inspired by the 30 NBA teams; not affiliated with the NBA or any team.</p>
-      <div class="tm-grid">${TEAM_THEMES.map((t) => `
-        <button type="button" class="tm${t.id === cur ? ' on' : ''}" data-teamtheme="${t.id}" aria-pressed="${t.id === cur}" aria-label="${esc(t.city)}, ${esc(t.colors)}">
-          <i style="--a:${(t.swatch ?? [t.dark])[0]};--b:${t.swatch ? t.swatch[1] : t.accent}" aria-hidden="true"></i>
-          <span><b>${esc(t.city)}</b>${esc(t.colors)}</span>
-        </button>`).join('')}
-      </div>
+      ${teamGrid(cur)}
       <div class="rs"><button type="button" class="btn sec" data-closesheet>Close</button></div>`);
     }
+    /* "Make it yours" (Max, 2026-11-30): the first screen after the first
+       sign-in, and in the prototype the day's first visit. The logo, light
+       or dark, and the Neutral + 30 grid; every tap repaints the app behind
+       the sheet at once, and "Let's go" (or the scrim) closes it. */
+    function openWelcome() {
+        const cur = root.dataset.team;
+        const mode = root.dataset.theme === 'dark' ? 'dark' : 'light';
+        openSheet(`
+      <div class="wl-brand">${BRAND}</div>
+      <h3>Make it yours</h3>
+      <p class="sub">Pick your team’s colours, or keep it neutral. You can change them anytime from the circle at the top right.</p>
+      <div class="wl-mode" role="group" aria-label="Light or dark">
+        <button type="button" data-wlmode="light" aria-pressed="${mode === 'light'}">Light</button>
+        <button type="button" data-wlmode="dark" aria-pressed="${mode === 'dark'}">Dark</button>
+      </div>
+      ${teamGrid(cur)}
+      <p class="hint">Inspired by the 30 NBA teams. Not affiliated with the NBA or any team.</p>
+      <div class="rs"><button type="button" class="btn pri" data-closesheet>Let’s go</button></div>`, 'welcome');
+    }
+    const welcomeDue = () => {
+        try {
+            return localStorage.getItem(WELCOME_KEY) !== localDay();
+        }
+        catch {
+            return true;
+        }
+    };
     function openSettings() {
         openSheet(`
       <h3>Settings</h3>
@@ -4909,6 +4980,10 @@ function mount(root, opts = {}) {
         tid = setTimeout(() => el.classList.remove('on'), 2500);
     }
     render();
+    /* After the first frame, so the app is already there behind the sheet. */
+    let wt;
+    if (opts.welcome && welcomeDue())
+        wt = setTimeout(openWelcome, 450);
     return {
         el: root,
         go(screen, coach) { if (coach) {
@@ -4918,7 +4993,7 @@ function mount(root, opts = {}) {
         openPath(id) { st.openPath = id; render(); },
         resetDraft() { st.drafted = false; render(); },
         state: st,
-        destroy() { ac.abort(); clearTimeout(tid); },
+        destroy() { ac.abort(); clearTimeout(tid); clearTimeout(wt); },
     };
 }
 /* ================= markup ================= */
@@ -5198,6 +5273,17 @@ const TEAM_THEMES = [
    landing theme neutral everywhere"); it was purple & gold. */
 const DEFAULT_TEAM = 'neutral';
 const TEAM_KEY = 'popnbill-team';
+/** The day the welcome was last shown on this device, local YYYY-MM-DD. */
+const WELCOME_KEY = 'popnbill-welcome-day';
+const localDay = () => new Date().toLocaleDateString('en-CA');
+/** The Neutral + 30 grid, shared by the team sheet and the welcome. */
+const teamGrid = (cur) => `
+  <div class="tm-grid">${TEAM_THEMES.map((t) => `
+    <button type="button" class="tm${t.id === cur ? ' on' : ''}" data-teamtheme="${t.id}" aria-pressed="${t.id === cur}" aria-label="${esc(t.city)}, ${esc(t.colors)}">
+      <i style="--a:${(t.swatch ?? [t.dark])[0]};--b:${t.swatch ? t.swatch[1] : t.accent}" aria-hidden="true"></i>
+      <span><b>${esc(t.city)}</b>${esc(t.colors)}</span>
+    </button>`).join('')}
+  </div>`;
 const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
         .map((c) => (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4));
@@ -5724,7 +5810,9 @@ function coachScreen(d, st) {
   document.documentElement.style.background = theme === 'light' ? '#FFFFFF' : '#0E0E0E';
   mount(document.getElementById('pt-app'), {
     coach: q.get('league') === 'pts' ? 'pts' : 'pop', screen: screen, theme: theme,
-    tz: q.get('tz') || undefined
+    tz: q.get('tz') || undefined,
+    /* "Make it yours" on the day's first visit, as on /prototype. */
+    welcome: true
   });
   function size() {
     fit.style.setProperty('--stage-s', String(Math.min(innerWidth / 390, innerHeight / 844)));
