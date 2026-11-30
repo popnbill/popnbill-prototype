@@ -3382,11 +3382,14 @@ const ELIG = {
     'A. Gordon': ['PF'],
     'S. Hauser': ['SF', 'PF'],
     'G. Payton II': ['PG', 'SG'],
+    'P. Pritchard': ['PG', 'SG'],
+    'C. Braun': ['SG', 'SF'],
+    'O. Okongwu': ['PF', 'C'],
 };
 /** The lineup slots of both sample Yahoo leagues, in the platform's
     order: what the app will read from the league's settings on the
-    reader's account. Three bench spots and one IL. */
-const SAMPLE_SLOTS = ['PG', 'SG', 'G', 'SF', 'PF', 'F', 'C', 'UT', 'BN', 'BN', 'BN', 'IL'];
+    reader's account. Four bench spots (Max, 2026-11-30) and one IL. */
+const SAMPLE_SLOTS = ['PG', 'SG', 'G', 'SF', 'PF', 'F', 'C', 'UT', 'BN', 'BN', 'BN', 'BN', 'IL'];
 /** A roster row whose games left come from his team's real schedule. */
 const player = (pos, name, team, line, tag, status = '') => ({ pos, name, team, line, tag, gp: gamesLeft(team).length, status, elig: ELIG[name] });
 /** How many starter slots a lineup has: PG SG SF PF C G F UT. */
@@ -3472,7 +3475,12 @@ const DATA = {
             player('G', 'J. Suggs', 'ORL', '13.6 / 2.8 / 5.2', '1.6 stl'),
             player('F', 'A. Gordon', 'DEN', '11.4 / 7.1 / 1.9', '.512 fg'),
             player('UT', 'S. Hauser', 'BOS', '15.1 / 4.4 / 2.2', '2.4 3pm'),
-            player('BN', 'G. Payton II', 'GSW', '6.2 / 2.1 / 1.4', 'low usage', 'drop')
+            player('BN', 'G. Payton II', 'GSW', '6.2 / 2.1 / 1.4', 'low usage', 'drop'),
+            /* The full bench (Max, 2026-11-30): real players, on teams whose
+               Week 12 games are in GAMES; their lines are sample like the rest. */
+            player('BN', 'P. Pritchard', 'BOS', '14.1 / 3.8 / 3.6', '2.6 3pm'),
+            player('BN', 'C. Braun', 'DEN', '15.3 / 5.9 / 2.4', '.551 fg'),
+            player('BN', 'O. Okongwu', 'ATL', '13.2 / 8.4 / 2.3', '1.2 blk')
         ],
         /* Removed 2026-10-19: no screen has rendered pathways since the Prime
            Time restyle, and theirs was the old invented week (Thybulle on the
@@ -3629,7 +3637,10 @@ const DATA = {
             player('G', 'J. Suggs', 'ORL', '13.6p / 2.8r / 5.2a', '26.9 FP'),
             player('F', 'A. Gordon', 'DEN', '11.4p / 7.1r / 1.9a', '24.8 FP'),
             player('UT', 'S. Hauser', 'BOS', '15.1p / 4.4r / 2.2a', '25.6 FP'),
-            player('BN', 'G. Payton II', 'GSW', '6.2p / 2.1r / 1.4a', '12.4 FP', 'drop')
+            player('BN', 'G. Payton II', 'GSW', '6.2p / 2.1r / 1.4a', '12.4 FP', 'drop'),
+            player('BN', 'P. Pritchard', 'BOS', '14.1p / 3.8r / 3.6a', '24.7 FP'),
+            player('BN', 'C. Braun', 'DEN', '15.3p / 5.9r / 2.4a', '26.1 FP'),
+            player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '27.3 FP')
         ],
         /* Removed 2026-10-19, as in the 9-CAT league above. */
         pathways: [],
