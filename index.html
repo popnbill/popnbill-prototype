@@ -3436,7 +3436,16 @@ function weekDays(roster) {
     const starters = roster.filter((r) => r.pos !== 'BN' && r.pos !== 'IL');
     const today = ymd(SAMPLE_NOW, ET);
     return SLATE.map((s) => {
-        const mine = starters.filter((r) => (GAMES[r.team ?? ''] ?? []).some((x) => x.tip.startsWith(s.date))).length;
+        const plays = (r) => (GAMES[r.team ?? ''] ?? []).some((x) => x.tip.startsWith(s.date));
+        let mine = starters.filter(plays).length;
+        /* Tonight's swaps (the runtime's syncedSeats): a bench player whose
+           game today hasn't tipped starts tonight in place of a starter with
+           no game, so today counts him too. */
+        if (s.date === today) {
+            const later = roster.filter((r) => r.pos === 'BN' && (GAMES[r.team ?? ''] ?? [])
+                .some((x) => x.tip.startsWith(s.date) && new Date(x.tip).getTime() > NOW_MS)).length;
+            mine += Math.min(later, starters.length - mine);
+        }
         return {
             d: weekday(s.date).toUpperCase(), n: dayNum(s.date), date: s.date,
             first: `${s.date}T${s.first}:00-05:00`,
@@ -3476,7 +3485,7 @@ const DATA = {
                not marked: −13 is out of reach, and marking it would invite a chase. */
             { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .58, play: {
                     stand: 'Threes are 3 ahead with 4 days left, but their starters have 15 games to come. They can slip.',
-                    start: ['Keep A. Simons and S. Hauser in: 5.3 threes a game between them.', 'P. Pritchard (2.6 a game) is your swap if a guard sits a night.']
+                    start: ['Keep A. Simons in, and S. Hauser back in UTIL from Thursday: he sits tonight only because he has no game. 5.3 threes a game between them.', 'P. Pritchard (2.6 a game) is your swap if a guard sits a night.']
                 } },
             { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .55 },
             { k: 'REB', mine: '98', theirs: '111', gap: '−13', state: 'l', dir: 1, lock: .28 },
@@ -3495,7 +3504,7 @@ const DATA = {
         ],
         read: {
             head: 'Steals are the only losing category still in reach.',
-            body: 'You’re 2 steals back with 4 days left and 17 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more times, so leave them.',
+            body: 'You’re 2 steals back with 4 days left and 18 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more times, so leave them.',
             bullets: [
                 ['STL', '−2 · one add closes the gap', 'go'],
                 ['FT%', '−.023 · volatile; they can swing back on their own', 'hold'],
@@ -3509,8 +3518,9 @@ const DATA = {
         ],
         /* Games left come from each player's real Week 12 schedule (see
            GAMES): the starters have 17, Suggs the only one with three.
-           Bridges's first is tonight at 10 PM ET. Payton is on the bench, so
-           his three don't count. Hauser replaced DiVincenzo on 2026-10-19,
+           Bridges's first is tonight at 10 PM ET. Payton is on the bench, but
+           he plays tonight and Hauser doesn't, so the runtime starts him in
+           UTIL tonight only (syncedSeats): 18 with his game tonight. Hauser replaced DiVincenzo on 2026-10-19,
            who is out long-term: no real player is shown as available when he
            isn't. Nothing here claims anyone's health either way. */
         roster: [
@@ -3542,13 +3552,14 @@ const DATA = {
         week: {
             /* Filled from the real schedule below DATA: see weekDays(). */
             days: [],
-            /* Games left from now on: your starters 17 (real), theirs 15 (sample).
-               Open slots Thu 2, Fri 4, Sat 5, Sun 5: 16. */
-            gpMine: 17, gpTheirs: 15,
+            /* Games left from now on: your starters 18 (real; 17 + Payton
+               tonight), theirs 15 (sample). Open slots Thu 2, Fri 4, Sat 5,
+               Sun 5: 16. */
+            gpMine: 18, gpTheirs: 15,
             lanes: [
                 { label: 'Empty slots you can fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
                 { label: 'Opponent empty slots', value: '2 · near-capped', tone: 'n' },
-                { label: 'Games-played edge', value: '+2 · Thursday adds can widen it', tone: 'go' }
+                { label: 'Games-played edge', value: '+3 · Thursday adds can widen it', tone: 'go' }
             ],
             note: 'Thursday is the big night: twelve games, and six of your starters play. The weekend is where your open slots are.'
         },
@@ -3620,14 +3631,15 @@ const DATA = {
         clock: 'Wed 9:40 pm · 4 days left',
         score: { mine: 0, theirs: 0, ties: 0 },
         scoring: 'PTS 1 · REB 1.2 · AST 1.5 · STL 3 · BLK 3 · 3PM 0.5 · TO −1',
-        /* +131 = +43.4 now + about 88 from the four-game edge (17 v 13 at ~22
-           a game), if your slots stay full. */
+        /* +153 = +43.4 now + about 110 from the five-game edge (18 v 13 at ~22
+           a game; 18 counts Payton starting tonight only), if your slots stay
+           full. */
         pace: {
-            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+131',
-            gpMine: 17, gpTheirs: 13, slots: 2,
+            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+153',
+            gpMine: 18, gpTheirs: 13, slots: 2,
             tiles: [
                 { l: 'Margin now', v: '+43.4', n: '', tone: 'go' },
-                { l: 'Games edge', v: '+4', n: '', tone: 'go' }
+                { l: 'Games edge', v: '+5', n: '', tone: 'go' }
             ]
         },
         /* Drafting. Remove this block, or set live:false, once the season starts.
@@ -3666,19 +3678,19 @@ const DATA = {
         },
         read: {
             head: 'You’re 43 points up, and the schedule is doing it.',
-            body: 'Seventeen games left against their thirteen. That four-game edge is worth roughly ninety fantasy points on its own, double your current margin. The only way you lose this week is by leaving slots empty.',
+            body: 'Eighteen games left against their thirteen. That five-game edge is worth roughly 110 fantasy points on its own, more than double your current margin. The only way you lose this week is by leaving slots empty.',
             bullets: [
-                ['GP', '+4 games · worth about 90 points', 'go'],
+                ['GP', '+5 games · worth about 110 points', 'go'],
                 ['THU', '12-game slate · Thybulle fills one of your 2 open slots', 'go'],
                 ['FRI', '8 games · you have 4 open slots', 'go'],
                 ['SAT', '6 games · 5 open slots', 'watch']
             ]
         },
         queue: [
-            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop G. Payton II', why: 'Thybulle plays Thursday and Friday, both nights you have an open slot. Payton is on your bench. Two extra games for one claim.', gain: '+43 points this week', cost: '1 waiver claim', impact: '+2 GP' }
+            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop G. Payton II', why: 'Thybulle plays Thursday and Friday, both nights you have an open slot. Payton starts tonight only, then he’s back on your bench. Two extra games for one claim.', gain: '+43 points this week', cost: '1 waiver claim', impact: '+2 GP' }
         ],
         /* The same people in the same week as the 9-CAT league, so the same
-           games left: the starters have 17. */
+           games left: the starters have 17, 18 with Payton tonight. */
         roster: [
             player('PG', 'D. Garland', 'LAC', '18.2p / 4.1r / 7.8a', '34.2 FP'),
             player('SG', 'A. Simons', 'PHI', '21.4p / 3.2r / 2.9a', '31.8 FP'),
@@ -3699,7 +3711,7 @@ const DATA = {
         week: {
             /* The 9-CAT bars: the same schedule, the same players. */
             days: [],
-            gpMine: 17, gpTheirs: 13,
+            gpMine: 18, gpTheirs: 13,
             lanes: [
                 { label: 'Empty slots you can still fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
                 { label: 'Opponent moves left', value: '0 · out of moves', tone: 'n' },
@@ -3718,7 +3730,7 @@ const DATA = {
             picked: 'GP',
             headline: 'You want four more games played across four days.',
             sub: 'That is worth roughly ninety fantasy points, more than double the margin you are protecting. Three available players each add two.',
-            strip: { from: '17', to: '19', unit: 'games left', gain: '+2 GP', line: 'Fills your open slots on Thu, Jan 7 and Fri, Jan 8.' },
+            strip: { from: '18', to: '20', unit: 'games left', gain: '+2 GP', line: 'Fills your open slots on Thu, Jan 7 and Fri, Jan 8.' },
             /* Each plays twice in the real week, so the order is who you can
                get: Dunn scores most but is contested. `stat` is the rate, as in
                the 9-CAT league; the games come from his team's schedule. */
@@ -4104,7 +4116,13 @@ const isPct = (c) => String(c.mine).startsWith('.');
 const slotsOf = (d) => d.league.slots ?? d.roster.map((r) => r.pos);
 const isStartSlot = (s) => s !== 'BN' && s !== 'IL';
 /** The lineup the platform has: each row in the first free slot of its
-    position, or on the bench when there is none. */
+    position, or on the bench when there is none. Then tonight's swaps
+    (Max, 2026-11-30: "if any bench players play today, swap them with
+    starters"): a bench player whose game today hasn't tipped yet takes
+    the slot of a starter with no game today, UTIL first. It is tonight
+    only, as on Yahoo's daily lineups: every later night the starter is
+    back, so the week's categories don't move, and the week gains the
+    bench player's one game tonight. */
 function syncedSeats(d) {
     const slots = slotsOf(d);
     const seats = slots.map(() => null);
@@ -4115,7 +4133,32 @@ function syncedSeats(d) {
         if (i >= 0)
             seats[i] = r.name;
     }
+    const who = (n) => (n ? d.roster.find((r) => r.name === n) : undefined);
+    const order = slots.map((s, k) => k).filter((k) => isStartSlot(slots[k]))
+        .sort((a, b) => Number(slots[b] === 'UT') - Number(slots[a] === 'UT'));
+    slots.forEach((s, b) => {
+        const r = who(seats[b]);
+        if (s !== 'BN' || !r || !playsLaterToday(r.team))
+            return;
+        const k = order.find((k) => !playsToday(who(seats[k])?.team) && fits(r, slots[k]));
+        if (k !== undefined)
+            [seats[k], seats[b]] = [seats[b], seats[k]];
+    });
     return seats;
+}
+/** Who sits tonight only, and who starts tonight only. */
+function tonightSwaps(d) {
+    const slots = slotsOf(d), synced = syncedSeats(d);
+    const on = (n) => { const i = synced.indexOf(n); return i >= 0 && isStartSlot(slots[i]); };
+    const ins = new Set(), outs = new Set();
+    for (const r of d.roster) {
+        const base = isStartSlot(r.pos);
+        if (!base && on(r.name))
+            ins.add(r.name);
+        if (base && !on(r.name))
+            outs.add(r.name);
+    }
+    return { in: ins, out: outs };
 }
 const seatsOf = (d, st) => st.seats ?? syncedSeats(d);
 /** Whether a player can fill a slot. An empty seat fits anywhere; the
@@ -4149,8 +4192,12 @@ const starting = (d, st, r) => {
 function project(d, st) {
     const cats = (d.cats ?? []).map((c) => ({ ...c }));
     const delta = {};
+    /* The baseline is the platform's lineup, tonight's swaps included:
+       those are tonight only, so they move no category (see syncedSeats). */
+    const synced = syncedSeats(d), slots = slotsOf(d);
+    const wasOn = (r) => { const i = synced.indexOf(r.name); return i >= 0 && isStartSlot(slots[i]); };
     for (const r of d.roster) {
-        const was = r.pos !== 'BN' && r.pos !== 'IL';
+        const was = wasOn(r);
         const now = starting(d, st, r);
         if (was === now)
             continue;
@@ -4181,7 +4228,7 @@ function project(d, st) {
         return { ...c, state, moved, mineNow: shown, gapNow: moved ? (better > 0 ? '+' : '') + Math.round(better * 10) / 10 : c.gap };
     });
     const gp = d.roster.filter((r) => starting(d, st, r)).reduce((n, r) => n + r.gp, 0);
-    const gpBase = d.roster.filter((r) => r.pos !== 'BN' && r.pos !== 'IL').reduce((n, r) => n + r.gp, 0);
+    const gpBase = d.roster.filter(wasOn).reduce((n, r) => n + r.gp, 0);
     const touched = st.seats !== null;
     return { rows, record: `${w}–${l}–${tie}`, w, l, tie, gp, gpBase, touched };
 }
@@ -4980,15 +5027,22 @@ const posGroup = (p) => /^(PG|SG|G)$/.test(p) ? 'g' : /^(SF|PF|F)$/.test(p) ? 'f
 /** His game on the league's today, whether it has tipped off yet or not. */
 const todaysGame = (team) => (team ? GAMES[team] ?? [] : []).find((x) => ymd(x.tip, ET) === ymd(SAMPLE_NOW, ET));
 const playsToday = (team) => !!todaysGame(team);
-function todayLine(team, tz) {
+/** He plays today and his game hasn't tipped yet: he can still be started. */
+const playsLaterToday = (team) => {
+    const g = todaysGame(team);
+    return !!g && new Date(g.tip).getTime() > new Date(SAMPLE_NOW).getTime();
+};
+function todayLine(team, tz, swap = '') {
     const left = gamesLeft(team);
+    if (swap === 'out' && left.length)
+        return `No game today, so he sits tonight · back ${esc(weekday(ymd(left[0].tip, ET)))} ${left[0].home ? 'vs' : '@'} ${esc(left[0].opp)}`;
     const vs = (x) => `${x.home ? 'vs' : '@'} ${x.opp}`;
     const g = todaysGame(team);
     /* A game already under way or over says so, without a score: the
        prototype has no live results (and no LIVE, the 2026-10-18 ruling). */
     if (g)
         return new Date(g.tip).getTime() > new Date(SAMPLE_NOW).getTime()
-            ? `<strong class="rs-today">Today</strong> ${esc(vs(g))} · ${esc(timeOn(g.tip, tz, { ref: true, verb: 'tips' }))}`
+            ? `<strong class="rs-today">Today</strong> ${esc(vs(g))} · ${esc(timeOn(g.tip, tz, { ref: true, verb: 'tips' }))}${swap === 'in' ? ' · <strong class="rs-today">starts tonight only</strong>' : ''}`
             : `<strong class="rs-today">Today</strong> ${esc(vs(g))} · tipped off ${esc(timeOn(g.tip, tz, { ref: true }))}`;
     if (!left.length)
         return 'No games left this week';
@@ -5002,6 +5056,7 @@ function rosterScreen(d, st) {
     const synced = syncedSeats(d);
     const from = st.moving ? seats.indexOf(st.moving) : -1;
     const byName = (n) => (n ? d.roster.find((r) => r.name === n) : undefined);
+    const sw = tonightSwaps(d);
     /* Yahoo's lineup (Max, 2026-11-30, his screenshot IMG_9845): the slot
        is a round button on the left that never moves; the player in it does.
        Tap a slot to pick its player up, the slots he fits light up, tap one
@@ -5025,7 +5080,7 @@ function rosterScreen(d, st) {
             ? `<span class="rs-nm">
           <b>${esc(r.name)} ${elig}</b>
           <span>${esc(r.line)} · ${esc(r.tag)}</span>
-          <span class="rs-when${playsToday(r.team) ? ' on' : ''}">${todayLine(r.team, st.tz)}</span>
+          <span class="rs-when${playsToday(r.team) ? ' on' : ''}">${todayLine(r.team, st.tz, sw.in.has(r.name) ? 'in' : sw.out.has(r.name) ? 'out' : '')}</span>
         </span>
         <span class="slab${r.gp >= 3 ? '' : ' panel'}">${r.gp}G</span>`
             : `<span class="rs-nm"><b>Empty</b></span>`;
