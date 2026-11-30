@@ -3156,7 +3156,13 @@ html:root .cp-app[data-theme="dark"] { --apron-fill: color-mix(in srgb, var(--te
 /* Light mode: the black slabs take the team's dark colour (Max: "switch
    the black fillings to purple"). Dark mode keeps its cream slabs: a dark
    team colour would sink into the dark panels. */
-html:root .cp-app[data-theme="light"] { --pt-slab: var(--team-dark, #3D2170); }
+html:root .cp-app[data-theme="light"] {
+  --pt-slab: var(--team-dark, #3D2170);
+  /* And the text on those slabs takes the team's second colour where it
+     reads (the runtime picks: --team-on-dark), so a theme is two colours,
+     not one (Max, 2026-11-30). */
+  --pt-on-slab: var(--team-on-dark, #F7F1EA);
+}
 
 /* Neutral (Max, 2026-11-30): no team. The apron is the floor's wood one
    shade darker (honey around the maple, deep walnut around the walnut),
@@ -5122,7 +5128,7 @@ const TEAM_THEMES = [
        compared. Black slabs; app-court.css paints it ([data-team="neutral"]). */
     { id: 'neutral', city: 'Neutral', colors: 'wood & ink', dark: '#15161A', accent: '#F7F1EA', swatch: ['#D6AE73', '#241A10'] },
     { id: 'atl', city: 'Atlanta', colors: 'red & volt', dark: '#8E1B26', accent: '#C9D63A' },
-    { id: 'bos', city: 'Boston', colors: 'green & gold', dark: '#0C4A30', accent: '#C2A465' },
+    { id: 'bos', city: 'Boston', colors: 'green & gold', dark: '#0C4A30', accent: '#CDB073' },
     { id: 'bkn', city: 'Brooklyn', colors: 'black & white', dark: '#161616', accent: '#E8E8E8' },
     { id: 'cha', city: 'Charlotte', colors: 'purple & teal', dark: '#22195E', accent: '#17A5B2' },
     { id: 'chi', city: 'Chicago', colors: 'black & red', dark: '#1A1A1A', accent: '#CE2340' },
@@ -5140,7 +5146,7 @@ const TEAM_THEMES = [
     { id: 'min', city: 'Minnesota', colors: 'navy & lime', dark: '#0E2A48', accent: '#7DC245' },
     { id: 'nop', city: 'New Orleans', colors: 'navy & gold', dark: '#0F2547', accent: '#C6A76C' },
     { id: 'nyk', city: 'New York', colors: 'blue & orange', dark: '#174193', accent: '#F27A2D' },
-    { id: 'okc', city: 'Oklahoma City', colors: 'navy & sunset', dark: '#12305E', accent: '#EF6B38' },
+    { id: 'okc', city: 'Oklahoma City', colors: 'navy & sunset', dark: '#12305E', accent: '#F5854F' },
     { id: 'orl', city: 'Orlando', colors: 'blue & silver', dark: '#0E4C8F', accent: '#C6CFD5' },
     { id: 'phi', city: 'Philadelphia', colors: 'blue & red', dark: '#0E4A9A', accent: '#E3314A' },
     { id: 'phx', city: 'Phoenix', colors: 'purple & orange', dark: '#2A1A5C', accent: '#E96C2C' },
@@ -5154,18 +5160,29 @@ const TEAM_THEMES = [
 ];
 const DEFAULT_TEAM = 'lal';
 const TEAM_KEY = 'popnbill-team';
-/** Text on the accent: ink on a light accent, cream on a dark one. */
-function onAccent(hex) {
+const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
         .map((c) => (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4));
-    return .2126 * r + .7152 * g + .0722 * b > .3 ? '#15161A' : '#F7F1EA';
-}
+    return .2126 * r + .7152 * g + .0722 * b;
+};
+const contrast = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+    return (x + .05) / (y + .05);
+};
+/** Text on the accent: ink on a light accent, cream on a dark one. */
+const onAccent = (hex) => (lum(hex) > .3 ? '#15161A' : '#F7F1EA');
+/** Text on the team's dark slabs (Max, 2026-11-30: more of the second
+    colour): the accent when it reads there (4.5:1, small text), cream
+    otherwise — a red on navy or on black (Philadelphia, Detroit,
+    Washington…) is too faint for a label. */
+const onDark = (dark, accent) => (contrast(dark, accent) >= 4.5 ? accent : '#F7F1EA');
 function applyTeam(root, id) {
     const t = TEAM_THEMES.find((x) => x.id === id) ?? TEAM_THEMES.find((x) => x.id === DEFAULT_TEAM);
     root.dataset.team = t.id;
     root.style.setProperty('--team-dark', t.dark);
     root.style.setProperty('--team-accent', t.accent);
     root.style.setProperty('--team-on-accent', onAccent(t.accent));
+    root.style.setProperty('--team-on-dark', onDark(t.dark, t.accent));
 }
 /** A category's name in a sentence, always plural (Max, 2026-11-30:
     "Turnovers are up for grabs", never "STL is close"). The cells keep
