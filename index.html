@@ -2965,6 +2965,13 @@ html:root .cp-app {
 html:root .cp-app[data-theme="dark"] { --rs-f: #3FBF7F; --rs-c: #F0904A; }
 
 html:root .cp-app .rs-list { gap: 6px; }
+/* Each category cell: yours, then the opponent's, smaller (Max, 2026-11-30). */
+html:root .cp-app .rs-cats-h { margin-bottom: -4px; }
+html:root .cp-app .rs-vs { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+html:root .cp-app .rs-vs em {
+  font: 500 11px/14px var(--type-label); font-style: normal; letter-spacing: .02em;
+  text-transform: none; opacity: .85; white-space: nowrap;
+}
 /* The roster's games left, bench included (Max, 2026-11-30). */
 html:root .cp-app .rs-gl { margin: 0; font: 400 13px/18px var(--type-text); color: var(--pt-text-2); }
 html:root .cp-app .rs-gl b { color: var(--pt-text); font-weight: 700; }
@@ -4947,15 +4954,17 @@ function rosterScreen(d, st) {
     /* The nine category cells, green won / red lost, recompute on every
        lineup edit. They stay (Max, 2026-11-25: "il faut vraiment le
        laisser"); the link under them opens My week's By category view. */
+    /* Each cell shows the opponent's number beside yours (Max, 2026-11-30:
+       ".482, but what's the opponent's?"); the colour is the comparison. */
     const cells = pr.rows.map((c) => `
     <span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">
       <i>${esc(c.k)}</i>
-      <b>${esc(c.mineNow)}</b>
+      <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>
     </span>`).join('');
     const delta = pr.touched
         ? `<span class="slab${pr.gp >= pr.gpBase ? '' : ' panel'}">${pr.gp >= pr.gpBase ? '+' : ''}${pr.gp - pr.gpBase} GP</span>` : '';
     return `
-    ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'My roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
+    ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
 
     <section class="rs-top">
       <div class="rs-two">
@@ -4973,7 +4982,8 @@ function rosterScreen(d, st) {
       <p class="rs-gl"><b>${games(gpOf(starters) + gpOf(bench) + gpOf(il))} left</b> on the roster: ${pr.gp} starting, ${gpOf(bench)} on the bench. Only the starters' games count toward your score.</p>
       ${pace
         ? `<p class="rs-scoring">${esc(d.scoring || '')}</p>`
-        : `<div class="rs-cats">${cells}</div>
+        : `<div class="micro rs-cats-h">You vs ${esc(d.opponent.name)}</div>
+           <div class="rs-cats">${cells}</div>
            <button type="button" class="rs-more" data-go="week" data-view="cats">Every category in My week →</button>`}
     </section>
 
