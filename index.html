@@ -3468,7 +3468,7 @@ const DATA = {
             /* In play (play:): the three that can still flip, at most. REB is
                not marked: −13 is out of reach, and marking it would invite a chase. */
             { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .58, play: {
-                    stand: '3 ahead with 4 days left, and their starters have 15 games to come. It can slip.',
+                    stand: 'Threes are 3 ahead with 4 days left, but their starters have 15 games to come. They can slip.',
                     start: ['Keep A. Simons and S. Hauser in: 5.3 threes a game between them.', 'P. Pritchard (2.6 a game) is your swap if a guard sits a night.']
                 } },
             { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .55 },
@@ -3477,21 +3477,21 @@ const DATA = {
             /* −2, not −3, since the real week (2026-10-19): Thybulle has two
                games, and 1.5 × 2 = 3 has to flip it. */
             { k: 'STL', mine: '15', theirs: '17', gap: '−2', state: 'l', dir: 1, lock: .46, play: {
-                    stand: '2 steals back with 4 days left. One add closes it.', move: 'q1',
+                    stand: 'Steals are 2 back with 4 days left. One add closes the gap.', move: 'q1',
                     start: ['Keep M. Bridges in tonight: 1.1 a game, and he tips off at 10 PM ET.', 'Start J. Suggs every night he plays: 1.6 a game, 3 games left.']
                 } },
             { k: 'BLK', mine: '13', theirs: '8', gap: '+5', state: 'w', dir: 1, lock: .88 },
             { k: 'TO', mine: '33', theirs: '33', gap: 'even', state: 't', dir: -1, lock: .50, play: {
-                    stand: 'Level at 33. Fewer turnovers wins it, so every extra game is a risk.',
-                    start: ['Sit A. Simons on Sunday, the last night, if TO is still level.', 'Don’t add a player just for volume this week: one bad night costs it.']
+                    stand: 'Turnovers are level at 33 and up for grabs. The side with fewer takes them, so every extra game is a risk.',
+                    start: ['Sit A. Simons on Sunday, the last night, if turnovers are still level.', 'Don’t add a player just for volume this week: one bad night loses them.']
                 } }
         ],
         read: {
-            head: 'STL is the only losing category still in reach.',
-            body: 'You’re 2 steals back with 4 days left and 17 games still to come from your starters. One add closes it, and no other losing category is reachable this week. REB needs +13 and their center plays 3 more times, so leave it.',
+            head: 'Steals are the only losing category still in reach.',
+            body: 'You’re 2 steals back with 4 days left and 17 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more times, so leave them.',
             bullets: [
-                ['STL', '−2 · one add closes it', 'go'],
-                ['FT%', '−.023 · volatile; it can swing back on its own', 'hold'],
+                ['STL', '−2 · one add closes the gap', 'go'],
+                ['FT%', '−.023 · volatile; they can swing back on their own', 'hold'],
                 ['REB', '−13 · not winnable this week', 'concede'],
                 ['TO', 'level · sit Simons and Suggs on Sunday', 'watch']
             ]
@@ -3549,7 +3549,7 @@ const DATA = {
             intro: 'Pick the category you want to take. PopnBill weighs each one before you use a move on it.',
             chips: [
                 { k: 'STL', need: '+2', verdict: 'Only flip worth a claim.', tone: 'go' },
-                { k: 'FT%', need: '+.024', verdict: 'Volatile. It can swing back on its own, so don’t spend a move on it.', tone: 'hold' },
+                { k: 'FT%', need: '+.024', verdict: 'Free throws are volatile. They can swing back on their own, so don’t spend a move on them.', tone: 'hold' },
                 { k: 'REB', need: '+13', verdict: 'Takes 3 moves and gives back FG%.', tone: 'no' },
                 { k: 'TO', need: '−7', verdict: 'Free: bench Simons and Suggs on Sunday.', tone: 'go' }
             ],
@@ -3560,11 +3560,11 @@ const DATA = {
                = 3 → 18 v 17, flips; Ellis 1.4 × 2 = 2.8 → 17.8, flips; Dunn
                1.2 × 2 = 2.4 → 17.4, only draws level. */
             options: [
-                { name: 'M. Thybulle', team: 'LAL', stat: '1.5 STL/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Top claim', why: 'Best steal rate per minute of anyone available, and he plays Thursday and Friday. Costs you .004 of FG%, and you lead that by .011, so it holds.', best: true },
+                { name: 'M. Thybulle', team: 'LAL', stat: '1.5 STL/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Top claim', why: 'Best steal rate per minute of anyone available, and he plays Thursday and Friday. Costs you .004 of FG%, and you lead field goals by .011, so your lead holds.', best: true },
                 { name: 'K. Ellis', team: 'BKN', stat: '1.4 STL/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', why: 'Flips steals on paper too, and nobody else is after him. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
                 { name: 'K. Dunn', team: 'LAC', stat: '1.2 STL/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', why: 'More minutes, but his 2.4 steals only draw you level. Two other managers are in on him too.' }
             ],
-            compare: 'Rebounds would need +13 in four days, roughly three moves, and it would cost you FG%. FT% can swing on its own. Steals is the only category here that one move decides.'
+            compare: 'Rebounds would need +13 in four days, roughly three moves, and they would cost you field goals. Free throws can swing on their own. Steals are the only category here that one move decides.'
         },
         /* Three stories a shelf, so every filter shows more than one (the
            client, 2026-10-19). No injury news about a real player: the one
@@ -3575,7 +3575,7 @@ const DATA = {
             { at: '2027-01-06T21:00:00-05:00', sev: 'warn', head: 'M. Bridges plays tonight', body: 'The Knicks are at Golden State, the last tip-off of the night. He’s already in your lineup, so there’s nothing to do.', act: '', kind: 'star' },
             { at: '2027-01-06T20:40:00-05:00', sev: 'auto', head: 'Example: how an injury alert reads', body: 'When a starter is ruled out, you get one alert with the replacement already picked, and only if it changes your week. Nobody on this sample roster is injured.', act: '', kind: 'injury' },
             { at: '2027-01-06T19:40:00-05:00', sev: 'ok', head: 'M. Thybulle is still on the wire', body: '31% rostered and nobody has claimed him. The Lakers play Thursday and Friday, and his steals flip STL.', act: '', kind: 'wire' },
-            { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more times this week', body: 'REB stays out of reach at −13. PopnBill isn’t spending a move on it.', act: '', kind: 'trend' },
+            { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more times this week', body: 'Rebounds stay out of reach at −13. PopnBill isn’t spending a move on them.', act: '', kind: 'trend' },
             { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'J. Suggs is your only three-game starter', body: 'Orlando plays Thursday, Friday and Sunday. He carries more of your STL and AST from here than anyone else.', act: '', kind: 'star' },
             { at: '2027-01-06T13:40:00-05:00', sev: 'info', head: 'Thursday is the big night: 12 games', body: 'Six of your starters play. With Thybulle, seven of your eight slots are full.', act: '', kind: 'trend' },
             { at: '2027-01-05T18:10:00-05:00', sev: 'ok', head: 'Waiver claim processed: you won M. Bridges', body: 'Claim placed Sunday. Two other managers were in on him, and you had the higher waiver priority.', act: '', kind: 'wire' },
@@ -4613,7 +4613,7 @@ function mount(root, opts = {}) {
         const q = c.play.move ? d.queue.find((x) => x.id === c.play.move) : undefined;
         const where = c.state === 'l' ? 'Losing, but in reach' : c.state === 'w' ? 'Winning, but close' : 'Tied';
         openSheet(`
-      <h3>${esc(c.k)}: ${esc(c.mineNow)} vs ${esc(c.theirs)}</h3>
+      <h3>${esc(catName(c.k))}: ${esc(c.mineNow)} vs ${esc(c.theirs)}</h3>
       <p class="sub">${where}. ${esc(c.play.stand)}</p>
       ${q ? `
         <div class="micro ip-h">The move that flips it</div>
@@ -4954,6 +4954,14 @@ function homeScreen(d, st) {
    him in. His design dragged a handle; the prototype is drawn inside a
    CSS-scaled frame where drag coordinates do not survive the transform,
    so the move is two taps, as on Yahoo's own lineup screen. */
+/** A category's name in a sentence, always plural (Max, 2026-11-30:
+    "Turnovers are up for grabs", never "STL is close"). The cells keep
+    the platform's short codes; sentences use these, with plural verbs. */
+const CAT_NAME = {
+    'FG%': 'Field goals', 'FT%': 'Free throws', '3PM': 'Threes', PTS: 'Points', REB: 'Rebounds',
+    AST: 'Assists', STL: 'Steals', BLK: 'Blocks', TO: 'Turnovers',
+};
+const catName = (k) => CAT_NAME[k] ?? k;
 /** A position's colour family, as on Yahoo: guards, forwards, center,
     utility, bench / IL. */
 const posGroup = (p) => /^(PG|SG|G)$/.test(p) ? 'g' : /^(SF|PF|F)$/.test(p) ? 'f' : p === 'C' ? 'c' : p === 'UT' ? 'u' : 'b';
@@ -5022,7 +5030,7 @@ function rosterScreen(d, st) {
       <i>${esc(c.k)}</i>
       <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>`;
         return c.play
-            ? `<button type="button" class="rs-cat ${c.state}${c.moved ? ' moved' : ''} inplay" data-inplay="${esc(c.k)}" aria-label="${esc(c.k)} is in play: what flips it">${inner}<span class="rs-tag" aria-hidden="true">In play</span></button>`
+            ? `<button type="button" class="rs-cat ${c.state}${c.moved ? ' moved' : ''} inplay" data-inplay="${esc(c.k)}" aria-label="${esc(catName(c.k))} are in play: what flips them">${inner}<span class="rs-tag" aria-hidden="true">In play</span></button>`
             : `<span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">${inner}</span>`;
     }).join('');
     const delta = pr.touched
@@ -5116,7 +5124,7 @@ function marketScreen(d, st) {
             now: `${pr.w + (top.s.gain >= 1 ? 1 : 0)}–${pr.l - (top.s.gain > 0 ? 1 : 0)}–${pr.tie + (top.s.gain > 0 && top.s.gain < 1 ? 1 : 0)}`,
             unit: '',
             gain: top.s.gain >= 1 ? '+1 cat' : top.s.gain > 0 ? 'Tie' : 'No flip',
-            line: `${top.s.cat} goes from ${state(top.s.from)} to ${state(top.s.to)}.`,
+            line: `${catName(top.s.cat)} go from ${state(top.s.from)} to ${state(top.s.to)}.`,
         } : null;
     return `
     ${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}
