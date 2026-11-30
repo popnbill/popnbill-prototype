@@ -3385,6 +3385,7 @@ const ELIG = {
     'P. Pritchard': ['PG', 'SG'],
     'C. Braun': ['SG', 'SF'],
     'O. Okongwu': ['PF', 'C'],
+    'G. Oden': ['C'],
 };
 /** The lineup slots of both sample Yahoo leagues, in the platform's
     order: what the app will read from the league's settings on the
@@ -3480,7 +3481,11 @@ const DATA = {
                Week 12 games are in GAMES; their lines are sample like the rest. */
             player('BN', 'P. Pritchard', 'BOS', '14.1 / 3.8 / 3.6', '2.6 3pm'),
             player('BN', 'C. Braun', 'DEN', '15.3 / 5.9 / 2.4', '.551 fg'),
-            player('BN', 'O. Okongwu', 'ATL', '13.2 / 8.4 / 2.3', '1.2 blk')
+            player('BN', 'O. Okongwu', 'ATL', '13.2 / 8.4 / 2.3', '1.2 blk'),
+            /* The IL holds a retired player, not a current one (Max, 2026-11-30),
+               so it says nothing about a real active player's health (the GM's
+               guardrail, 2026-10-19). No team, so no games left. */
+            player('IL', 'G. Oden', '', 'Retired', 'placeholder')
         ],
         /* Removed 2026-10-19: no screen has rendered pathways since the Prime
            Time restyle, and theirs was the old invented week (Thybulle on the
@@ -3640,7 +3645,8 @@ const DATA = {
             player('BN', 'G. Payton II', 'GSW', '6.2p / 2.1r / 1.4a', '12.4 FP', 'drop'),
             player('BN', 'P. Pritchard', 'BOS', '14.1p / 3.8r / 3.6a', '24.7 FP'),
             player('BN', 'C. Braun', 'DEN', '15.3p / 5.9r / 2.4a', '26.1 FP'),
-            player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '27.3 FP')
+            player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '27.3 FP'),
+            player('IL', 'G. Oden', '', 'Retired', 'placeholder')
         ],
         /* Removed 2026-10-19, as in the 9-CAT league above. */
         pathways: [],
