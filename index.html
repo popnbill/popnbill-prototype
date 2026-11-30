@@ -1738,19 +1738,20 @@ main, footer, .pt-wrap { position: relative; }
    the lockup used to run under the phone. */
 /* The divisors are the lockup's width in em; POPnBILL in caps (Max,
    2026-11-30) is .93em wider than PopnBill was (4.03 → 4.96, 5.1 → 6.03). */
-.pt-hero-logo { font-size: min(200px, calc((100vw - 2 * var(--pt-gutter) - 400px) / 4.96), 20svh, calc((100vw - 2 * var(--pt-gutter) - 360px) / 6.03), calc(100cqi / 6.05)); }
+.pt-hero-logo { font-size: min(200px, calc((100vw - 2 * var(--pt-gutter) - 400px) / 4.96), 20svh, calc((100vw - 2 * var(--pt-gutter) - 360px) / 6.03), calc(100cqi / 6.25)); }
 /* "#1 AI FANTASY COACH" in caps, like the wordmark above it (Max,
    2026-11-30). In CSS, so the heading's text stays readable as words. */
 .pt-hero #hero-h { text-transform: uppercase; }
-/* The hero's copy column is the container: the lockup (5.97em with the
-   mark) never outgrows it, so the wordmark can't run under the phone. */
+/* The hero's copy column is the container: the lockup (6.16em with the
+   mark in the marker face, 2026-11-30; 5.97em in Schibsted) never
+   outgrows it, so the wordmark can't run under the phone. */
 .pt-hero-main { container-type: inline-size; }
 .pt-hero .pt-h-b2 { font-size: min(clamp(44px, 30px + 3vw, 76px), 8svh); }
 /* The phone is 400×838; at .78 it fits a laptop screen beside the copy. */
 .pt-hero-proto { zoom: .78; }
 @media (max-width: 1000px) {
   .pt-hero { grid-template-columns: 1fr; row-gap: 40px; }
-  .pt-hero-logo { font-size: min(272px, calc((100vw - 2 * var(--pt-gutter)) / 6.03), 24svh, calc(100cqi / 6.05)); }
+  .pt-hero-logo { font-size: min(272px, calc((100vw - 2 * var(--pt-gutter)) / 6.03), 24svh, calc(100cqi / 6.25)); }
   .pt-hero-proto { zoom: 1; justify-self: center; }
 }
 
@@ -2739,7 +2740,14 @@ html:root :is(.pt-hero-logo, .pt-hero-word, .pt-logo-word, .pt-member-initials) 
   font-family: 'Schibsted Grotesk', system-ui, sans-serif;
   font-variation-settings: normal;
 }
-html:root .pt-logo-word { letter-spacing: -.04em; }
+/* The wordmark is now in the "Try me" marker (Max, 2026-11-30: "keep it
+   with only the P in blue and apply it all"): the hero and the nav and
+   footer logos. Permanent Marker has one weight and only capitals, so the
+   "n" of POPnBILL comes out as a small N. */
+html:root :is(.pt-hero-word, .pt-logo-word) {
+  font-family: 'Permanent Marker', 'Schibsted Grotesk', cursive;
+  font-weight: 400; font-synthesis: none; letter-spacing: .01em;
+}
 
 /* ============================================================
    The app in the site's clothes (Max, 2026-11-25: "match the style,
@@ -3181,7 +3189,7 @@ html:root .cp-app[data-team="neutral"][data-theme="dark"] {
   --apron-pill: #F7F1EA; --apron-on-pill: #15161A;
 }
 
-html:root .cp-app :is(.cp-status, .cp-demo, .cp-tabs) {
+html:root .cp-app :is(.cp-status, .cp-brand, .cp-demo, .cp-tabs) {
   background: var(--apron-img, none) center top / 216px 960px repeat;
   background-color: var(--apron-fill); color: var(--apron-ink);
 }
@@ -3194,8 +3202,20 @@ html:root .cp-app .cp-tab-l { color: var(--apron-ink-2); }
 html:root .cp-app .cp-tab.on .cp-tab-l { color: var(--apron-ink); }
 html:root .cp-app .cp-tab.on .cp-tab-i { background: var(--apron-pill); color: var(--apron-on-pill); }
 
+/* ── the brand bar: the logo left, the team circle right (Max, 2026-11-30) ── */
+html:root .cp-app .cp-brand {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 20px 6px 18px;
+}
+html:root .cp-app .cp-logo { display: inline-flex; align-items: center; gap: 7px; color: var(--apron-ink); }
+html:root .cp-app .cp-logo-mark { display: block; width: 25px; height: 24px; }
+html:root .cp-app .cp-logo-word {
+  font: 400 22px/1 'Permanent Marker', 'Schibsted Grotesk', cursive; letter-spacing: .01em;
+  color: var(--apron-ink); white-space: nowrap;
+}
+html:root .cp-app .cp-logo-word b { font-weight: inherit; color: var(--pt-move); }
+
 /* ── the team picker ── */
-html:root .cp-app .cp-status { display: flex; align-items: center; justify-content: space-between; }
 /* A two-colour circle at the top right: the team's dark and its accent. */
 html:root .cp-app .cp-team-btn {
   position: relative; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer;
@@ -4901,8 +4921,23 @@ function mount(root, opts = {}) {
     };
 }
 /* ================= markup ================= */
+/** The app's own brand bar (Max, 2026-11-30: the logo in the app's
+    header): the site's lockup, C1 mark + POPnBILL in the "Try me" marker
+    with only the P in the move blue (components/pt/C1Mark.tsx, Logo.tsx),
+    on the left; the team-colours circle on the right, moved out of the
+    clock bar, where it read as the phone's battery. */
+const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
+    <svg class="cp-logo-mark" viewBox="0 0 275 265" fill="none" aria-hidden="true" focusable="false" stroke-width="21.5312" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="var(--pt-move)" d="M107.656 198.75H182.188C212 198.75 227.734 177.219 227.734 149.062V103.516"/>
+      <path stroke="var(--pt-move)" d="M194.609 136.641L227.734 99.375L260.859 136.641"/>
+      <path stroke="currentColor" stroke-linecap="butt" d="M107.656 198.75C107.656 221.618 89.118 240.156 66.25 240.156C43.382 240.156 24.8438 221.618 24.8438 198.75C24.8438 175.882 43.382 157.344 66.25 157.344C89.118 157.344 107.656 175.882 107.656 198.75Z"/>
+      <path stroke="currentColor" d="M74.5312 49.6875L97.3047 72.4609M97.3047 72.4609L120.078 95.2344M97.3047 72.4609L120.078 49.6875M97.3047 72.4609L74.5312 95.2344"/>
+    </svg>
+    <span class="cp-logo-word" aria-hidden="true"><b>P</b>OPnBILL</span>
+  </span>`;
 const shell = () => `
-  <div class="cp-status"><span>9:40</span><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></div>
+  <div class="cp-status"><span>9:40</span></div>
+  <div class="cp-brand">${BRAND}<button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
