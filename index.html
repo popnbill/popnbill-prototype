@@ -3614,9 +3614,9 @@ html:root .cp-app :is(.cp-tab-l, .rs-slot span, .rs-elig, .rs-g, .rs-f, .rs-c, .
 }
 /* The day strip's cells are ~47px: "11:00 PM" runs a hair tight. */
 html:root .cp-app .wk-d .t { font-family: var(--type-text); font-size: 11px; line-height: 14px; letter-spacing: -.03em; }
-/* Two lines kept for the time and its "+1", so the played / left numbers
-   line up across days with and without one. */
-html:root .cp-app .wk-d .t { min-height: 28px; }
+/* When one day's time carries a "+1" (a zone past midnight), every day
+   keeps that line (the runtime adds a blank one), so the played / left
+   numbers line up. In ET, the default, no day has one. */
 html:root .cp-app .wk-d .t sup { font-size: 11px; line-height: 14px; }
 
 /* ── label: DM Mono 500, tracked ── */
@@ -4801,7 +4801,12 @@ function initialState(opts) {
         drafted: false,
         ran: {},
         saved: {},
-        tz: opts.tz && isZone(opts.tz) ? opts.tz : deviceZone(),
+        /* Every time in US Eastern, named for Miami, whatever the device's
+           zone (Max, 2026-12-01: "uniformise tout aux horaires des USA à
+           l'heure de Miami… mets Miami à la place de Paris"). The league
+           publishes in ET, so no second time in brackets. Settings can still
+           pick another zone. */
+        tz: opts.tz && isZone(opts.tz) ? opts.tz : ET,
     };
 }
 /* ── the sample week's clock ─────────────────────────────────── */
@@ -5009,7 +5014,9 @@ function mount(root, opts = {}) {
             const on = !isStarred(DATA[st.coach], st, n);
             st.stars[n] = on;
             render(true);
-            toast(on ? `Starred · ${n}` : `Unstarred · ${n}`, on ? 'You get an alert when he’s dropped, put on waivers or claimed.' : 'No more alerts about him.');
+            /* "Watchlist", the feed's word for followed players, everywhere
+               (Max, 2026-12-01); the star stays the control. */
+            toast(on ? `On your watchlist · ${n}` : `Off your watchlist · ${n}`, on ? 'You get an alert when he’s dropped, put on waivers or claimed.' : 'No more alerts about him.');
             return;
         }
         const trk = t.closest('[data-trk]');
@@ -5478,7 +5485,9 @@ function mount(root, opts = {}) {
        One row for now: the time zone every time in the app is shown in.
        The picker swaps the same sheet's body; the search field sticks to
        the top while the list scrolls under it. */
-    const zoneName = (z) => `${cityOf(z)} (${zoneAbbr(z, SAMPLE_NOW)})`;
+    /* US Eastern reads as Miami, the app's home zone (Max, 2026-12-01). */
+    const cityName = (z) => (z === ET ? 'Miami' : cityOf(z));
+    const zoneName = (z) => `${cityName(z)} (${zoneAbbr(z, SAMPLE_NOW)})`;
     function openTeams() {
         const cur = root.dataset.team;
         openSheet(`
@@ -5558,7 +5567,7 @@ function mount(root, opts = {}) {
     }
     /* Every zone the device knows, west to east; the search matches the
        city, the zone's full name or its abbreviation. */
-    const ZONES = zoneList(SAMPLE_NOW);
+    const ZONES = zoneList(SAMPLE_NOW).map((r) => ({ ...r, city: cityName(r.zone) }));
     function zoneRows(q) {
         const s = q.trim().toLowerCase().replace(/\s+/g, ' ');
         const rows = ZONES.filter((r) => !s || r.city.toLowerCase().includes(s)
@@ -6233,7 +6242,7 @@ const isStarred = (d, st, name) => st.stars[name] ?? !!d.tracker?.players.find((
 const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68L3.75 9.63l5.7-.83z"/></svg>';
 const starBtn = (on, name) => `
   <button type="button" class="cp-star${on ? ' on' : ''}" data-star="${esc(name)}" aria-pressed="${on}"
-          aria-label="Star ${esc(name)}" title="${on ? 'Starred: you get his alerts. Tap to stop them.' : 'Star him to get an alert when his status changes.'}">${STAR}</button>`;
+          aria-label="${on ? 'Remove' : 'Add'} ${esc(name)} ${on ? 'from' : 'to'} your watchlist" title="${on ? 'On your watchlist: you get his alerts. Tap to stop them.' : 'Add him to your watchlist to get an alert when his status changes.'}">${STAR}</button>`;
 /** An (i) in a bubble beside a bold line, and the box it opens. */
 const infoBtn = (st, id, label) => `<button type="button" class="cp-info" data-info="${id}" aria-expanded="${st.tip === id}" aria-controls="tip-${id}" aria-label="${esc(label)}" title="${esc(label)}">i</button>`;
 const tipBox = (st, id, text) => st.tip === id ? `<p class="cp-tip" id="tip-${id}" role="note">${esc(text)}</p>` : '';
@@ -6303,7 +6312,7 @@ function trackerView(d, st) {
     return `
     <div class="cp-band trk-live">
       <p class="trk-on"><i class="trk-dot" aria-hidden="true"></i>Watching your league around the clock ${infoBtn(st, 'watch', 'How the tracker works')}</p>
-      ${tipBox(st, 'watch', `Last check ${ago(tr.checked, SAMPLE_NOW, st.tz)}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs, a position or a category. Star a player, here or in Best adds, to follow him; unstar him to stop his alerts.`)}
+      ${tipBox(st, 'watch', `Last check ${ago(tr.checked, SAMPLE_NOW, st.tz)}. You get an alert when a player on your watchlist is dropped, put on waivers or claimed, and when a free agent fills one of your needs, a position or a category. Tap a player’s star, here or in Best adds, to add him to your watchlist; tap it again to stop his alerts.`)}
     </div>
 
     ${secTitle(`Your needs ${infoBtn(st, 'needs', 'Why these needs')}`, tracking ? `${tracking} tracked` : 'None set')}
@@ -6320,7 +6329,7 @@ function trackerView(d, st) {
     <div class="fa-list">${fits.map(row).join('')}</div>` : ''}
 
     ${starred.length ? `
-    ${secTitle('Starred', `${starred.length} player${starred.length === 1 ? '' : 's'}`)}
+    ${secTitle('Watchlist', `${starred.length} player${starred.length === 1 ? '' : 's'}`)}
     <div class="fa-list">${starred.map(row).join('')}</div>` : ''}
 
     <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
@@ -6570,6 +6579,9 @@ function weekScreen(d, st) {
     /* The days read in numbers, not bars (Max, 2026-12-01): your starters'
        games that day, played and left; the football weeks keep the bars. */
     const nums = d.week.days.some((x) => x.played != null);
+    /* Today's cell ends on its open spots like the days to come; the
+       highlight says it's today, so no "today" word (Max, 2026-12-01).
+       Football's own notes (lock 18:00, MNF) stay. */
     const weekTip = tipHtml(st, 'week', `
       ${nums
         ? `<p><b>Played / left:</b> your starters’ games that day, the ones already tipped off and the ones still to come, today included.</p>`
@@ -6612,10 +6624,10 @@ function weekScreen(d, st) {
     ${weekTip}
     <div class="wk">
       ${d.week.days.map((x) => `
-        <div class="wk-d${x.note === 'today' ? ' today' : ''}${x.date && x.date < ymd(SAMPLE_NOW, ET) ? ' past' : ''}">
+        <div class="wk-d${x.note === 'today' ? ' today' : ''}${x.date && x.date < ymd(SAMPLE_NOW, ET) ? ' past' : ''}"${x.note === 'today' ? ' aria-current="date"' : ''}>
           <div class="d">${x.d}</div>
           <div class="n">${x.n}</div>
-          ${x.first ? `<div class="t">${esc(clock(x.first, st.tz))}${ymd(x.first, st.tz) > x.date ? '<sup>+1</sup>' : ''}</div>` : ''}
+          ${x.first ? `<div class="t">${esc(clock(x.first, st.tz))}${ymd(x.first, st.tz) > x.date ? '<sup>+1</sup>' : crosses ? '<sup aria-hidden="true">&nbsp;</sup>' : ''}</div>` : ''}
           ${x.played == null ? `
           <div class="wk-bars">
             <i class="tot" style="height:${bar(x.games)}"></i>
@@ -6625,7 +6637,7 @@ function weekScreen(d, st) {
             <b class="${x.played ? '' : 'zero'}">${x.played}</b><span>played</span>
             <b class="${x.left ? '' : 'zero'}">${x.left}</b><span>left</span>
           </div>`}
-          <div class="tag">${x.note || (x.slots ? x.slots + ' open' : '&nbsp;')}</div>
+          <div class="tag">${x.note && x.note !== 'today' ? x.note : x.slots ? x.slots + ' open' : '&nbsp;'}</div>
         </div>`).join('')}
     </div>`;
     /* What "Likely" means, behind an (i) (Max, 2026-12-01: reworded, the old
@@ -6665,7 +6677,7 @@ function weekScreen(d, st) {
     <div class="wk-pin">
       ${(q && !st.ran[q.id])
         ? lowerThird({
-            cls: 'hot', tag: 'Best move', right: esc(q.impact), title: moveTitle(esc(q.title)),
+            cls: 'hot', tag: 'Hot move', right: esc(q.impact), title: moveTitle(esc(q.title)),
             actions: `
               <button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
                       data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>
@@ -6722,9 +6734,10 @@ function coachScreen(d, st) {
            says so instead of offering it again. */
         cls: 'done', tag: 'Done', title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
     }) : m.card ? lowerThird({
-        /* "Best move", as on My week; the card's line already says what
-           it flips, so the tag doesn't repeat it (2026-12-01 check). */
-        cls: 'hot', tag: 'Best move',
+        /* "Hot move", Home's word, on every screen (Max, 2026-12-01); the
+           card's line already says what it flips, so the tag doesn't
+           repeat it. */
+        cls: 'hot', tag: 'Hot move',
         title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
         actions: `
             <button type="button" class="btn pri move" data-run="chat${i}" data-label="${esc(m.card.title)}"
