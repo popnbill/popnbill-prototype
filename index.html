@@ -3021,8 +3021,15 @@ html:root .cp-app .rs-when { display: block; font: 400 12px/16px var(--type-text
 html:root .cp-app .rs-when.on { color: var(--pt-text); }
 html:root .cp-app .rs-today { font: inherit; font-weight: 700; }
 /* The roster's games left, bench included (Max, 2026-11-30). */
-html:root .cp-app .rs-gl { margin: 0; font: 400 13px/18px var(--type-text); color: var(--pt-text-2); }
-html:root .cp-app .rs-gl b { color: var(--pt-text); font-weight: 700; }
+/* The opponent block under the score (Max, 2026-12-01): a rule above it,
+   the name big, then my games left / theirs in the score's two columns. */
+html:root .cp-app .rs-opp {
+  display: flex; flex-direction: column; gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--pt-line);
+}
+html:root .cp-app .rs-opp-n { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--pt-text); }
+html:root .cp-app .rs-opp-n .micro { color: var(--pt-text-2); }
+html:root .cp-app .rs-gm b { color: var(--pt-text); }
 html:root .cp-app .rs-row {
   display: flex; align-items: center; gap: 10px;
   padding: 0 12px 0 10px; border: 0; border-radius: 0;
@@ -3507,7 +3514,8 @@ html:root .cp-app :is(.hm-head h1, .cp-sheet h3, .cp-sheet .lead, .vs-v b, .rs-c
   font-family: var(--type-display); font-weight: 400; font-style: normal;
   font-size: 34px; line-height: 38px; letter-spacing: .01em;
 }
-html:root .cp-app :is(.sec-title h2, .lt-body h2, .fa-sim-b .was, .fa-sim-b .arw, .fa-imp, .draft-banner .clk) {
+html:root .cp-app :is(.sec-title h2, .lt-body h2, .fa-sim-b .was, .fa-sim-b .arw, .fa-imp, .draft-banner .clk,
+  .rs-opp-n, .rs-gm b) {
   font-family: var(--type-display); font-weight: 400; font-style: normal;
   font-size: 26px; line-height: 28px; letter-spacing: .01em;
 }
@@ -3540,7 +3548,7 @@ html:root .cp-app .fa-seg-b {
 /* 14, notes and the body of a card. */
 html:root .cp-app :is(.lt-body p, .hm-b, .fa-sim-p > p, .fa-body > p, .msg .bub, .cp-composer .in,
   .recap-r .v, .ip-list, .tz-r .c, .pick p, .vs-more, .rs-more, .trk-on, .cp-tip, .cp-tip p,
-  .trk-news, .rs-gl, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub) {
+  .trk-news, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub) {
   font-family: var(--type-text); font-size: 14px; line-height: 20px; letter-spacing: 0;
 }
 /* The alert banner's body, like a note. */
@@ -6050,6 +6058,10 @@ function rosterScreen(d, st) {
     }).join('');
     const delta = pr.touched
         ? `<span class="slab${pr.gp >= pr.gpBase ? '' : ' panel'}">${pr.gp >= pr.gpBase ? '+' : ''}${pr.gp - pr.gpBase} GP</span>` : '';
+    /* Under the score, the opponent big and the games each side has left
+       (Max, 2026-12-01: replaces the roster's games paragraph and the
+       "You vs" label). Mine are the starters' games, the ones that count,
+       so they follow every lineup edit. */
     return `
     ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
 
@@ -6066,11 +6078,16 @@ function rosterScreen(d, st) {
         </div>
         ${pr.touched ? `<button type="button" class="slab panel rs-reset" data-resetlineup>Reset</button>` : ''}
       </div>
-      <p class="rs-gl"><b>${games(gpOf(starters) + gpOf(bench) + gpOf(il))} left</b> on the roster: ${pr.gp} starting, ${gpOf(bench)} on the bench. Only the starters' games count toward your score.</p>
+      <div class="rs-opp">
+        <p class="rs-opp-n"><span class="micro">vs</span>${esc(d.opponent.name)}</p>
+        <div class="rs-two">
+          <div class="rs-col rs-gm"><div class="micro">My games left</div><b>${pr.gp}</b></div>
+          <div class="rs-col rs-gm"><div class="micro">Their games left</div><b>${d.week.gpTheirs}</b></div>
+        </div>
+      </div>
       ${pace
         ? `<p class="rs-scoring">${esc(d.scoring || '')}</p>`
-        : `<div class="micro rs-cats-h">You vs ${esc(d.opponent.name)}</div>
-           <div class="rs-cats">${cells}</div>
+        : `<div class="rs-cats">${cells}</div>
            <button type="button" class="rs-more" data-go="week" data-view="cats">Every category in My week →</button>`}
     </section>
 
