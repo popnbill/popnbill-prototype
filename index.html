@@ -3476,6 +3476,112 @@ html:root .cp-app .cp-push-t > span:last-child { font: 400 13px/17px var(--type-
   html:root .cp-app .trk-dot { animation: none; }
 }
 
+/* ============================================================
+   The app's type scale, in one place (Max, 2026-12-01: "Il faut
+   uniformiser les tailles et les polices de textes").
+
+   Before this file the phone set about 25 size/face pairs: Anton at 17,
+   18, 21, 26, 27, 34, 40; Inter from 9 to 16px in half pixels; DM Mono
+   from 8.5 to 13; and two strays, Georgia (the (i)) and Schibsted (the
+   team initials, the arrow in a simulation). Each later sheet added its
+   own size. Now there are three faces and ten sizes:
+
+     display  Anton 400       66 score · 34 title · 26 section · 18 name
+     text     Inter           16 read · 14 note · 12 meta · 11 tiny
+     label    DM Mono 500 CAPS 12 label · 10 tag (inside a small cell)
+
+   Permanent Marker stays where it is the brand's hand: the logo and the
+   clipboard (Run it). The phone's clock is a label like the others.
+
+   Imported last; every selector starts with html:root .cp-app, the same
+   weight as the sheets before it, so this file wins by order. A new
+   element takes one of these roles: add its selector here, don't give
+   it a size of its own.
+   ============================================================ */
+
+/* No line ends on one lonely word or number ("… Thu 7, Fri / 8"). */
+html:root .cp-app { text-wrap: pretty; }
+
+/* ── display: Anton ── */
+html:root .cp-app :is(.hm-head h1, .cp-sheet h3, .cp-sheet .lead, .vs-v b, .rs-col b, .fa-sim-b .now) {
+  font-family: var(--type-display); font-weight: 400; font-style: normal;
+  font-size: 34px; line-height: 38px; letter-spacing: .01em;
+}
+html:root .cp-app :is(.sec-title h2, .lt-body h2, .fa-sim-b .was, .fa-sim-b .arw, .fa-imp, .draft-banner .clk) {
+  font-family: var(--type-display); font-weight: 400; font-style: normal;
+  font-size: 26px; line-height: 28px; letter-spacing: .01em;
+}
+html:root .cp-app :is(.lt-tag b, .vs-nm, .vs-pic, .rs-nm b, .pick-n b, .cp-coach-btn b, .draft-banner b) {
+  font-family: var(--type-display); font-weight: 400; font-style: normal;
+  font-size: 18px; line-height: 22px; letter-spacing: .02em; text-transform: none;
+}
+/* The score: Home's and My week's projected final are one size (the week's
+   was 88). A points league's totals run longer, so both drop to 44. */
+html:root .cp-app :is(.vs-n, .bug-b b) { font-size: 66px; line-height: 70px; }
+html:root .cp-app[data-coach="pts"] :is(.vs-n, .bug-b b) { font-size: 44px; line-height: 70px; }
+/* An empty roster slot reads "Empty" in text, not as a name. */
+html:root .cp-app .rs-row.empty .rs-nm b {
+  font-family: var(--type-text); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0;
+}
+
+/* ── text: Inter ── */
+/* 16, what you read first: story heads, sheet leads, buttons, the switch. */
+/* :is() weighs as its heaviest selector, so each list below keeps to
+   two classes at most and a later, smaller role wins a tie by order
+   (a story's .trk-on is also a .cp-band > p, and reads at 14). */
+html:root .cp-app :is(.hm-h, .cp-band > p, .cp-sheet .sub, .fa-need) {
+  font-family: var(--type-text); font-size: 16px; line-height: 24px;
+}
+html:root .cp-app .cp-sheet[data-kind="welcome"] .sub { font-size: 16px; line-height: 24px; }
+html:root .cp-app :is(.btn, .btn.link) { font-size: 16px; line-height: 22px; }
+html:root .cp-app .fa-seg-b {
+  font: 700 16px/22px var(--type-text); letter-spacing: 0; text-transform: none;
+}
+/* 14, notes and the body of a card. */
+html:root .cp-app :is(.lt-body p, .hm-b, .fa-sim-p > p, .fa-body > p, .msg .bub, .cp-composer .in,
+  .recap-r .v, .ip-list, .tz-r .c, .pick p, .vs-more, .rs-more, .trk-on, .cp-tip, .cp-tip p,
+  .trk-news, .rs-gl, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub) {
+  font-family: var(--type-text); font-size: 14px; line-height: 20px; letter-spacing: 0;
+}
+/* The alert banner's body, like a note. */
+html:root .cp-app .cp-push-t > span:last-child { font-size: 14px; line-height: 20px; }
+/* 12, the meta line under a name or a value. */
+html:root .cp-app :is(.rs-nm span, .rs-when, .wk-d .n, .cp-sheet .hint, .cp-sheet .guard, .foot,
+  .wk-legend span, .lane .l, .cp-toast span, .cp-coach-btn span, .draft-banner span, .tm b) {
+  font-family: var(--type-text); font-size: 12px; line-height: 16px;
+}
+/* 11, the smallest text: tab names, position letters, tip-off times,
+   the colours under a theme, a count badge. */
+html:root .cp-app :is(.cp-tab-l, .rs-slot span, .rs-elig, .rs-g, .rs-f, .rs-c, .tm span, .fa-seg-n) {
+  font-family: var(--type-text); font-size: 11px; line-height: 14px;
+}
+/* The day strip's cells are ~47px: "11:00 PM" runs a hair tight. */
+html:root .cp-app .wk-d .t { font-family: var(--type-text); font-size: 11px; line-height: 14px; letter-spacing: -.03em; }
+html:root .cp-app .wk-d .t sup { font-size: 11px; line-height: 14px; }
+
+/* ── label: DM Mono 500, tracked ── */
+html:root .cp-app :is(.cp-status, .slab, .micro, .hm-kicker, .sec-title p, .bug-h, .bug-l, .vs-rec, .vs-cap,
+  .lt-tag span, .hm-kick, .hm-when, .hm-act, .rs-pos, .rs-cat i, .rs-cat b, .rs-vs b, .rs-scoring,
+  .fact span, .wk-cat, .wk-cat .st, .wk-cat .v > i, .wk-saved, .lane .v, .fa-meta, .fa-imp i, .recap-r .l,
+  .tz-r .o, .back, .cp-toast b, .pick-n span, .wk-saved-r span i, .cs-slab) {
+  font-family: var(--type-label); font-style: normal; font-weight: 500;
+  font-size: 12px; line-height: 16px;
+}
+html:root .cp-app .wk-d .d { font-family: var(--type-label); font-weight: 500; font-size: 12px; line-height: 16px; }
+/* 10, a tag inside a small cell or on a row: In play, today, FA,
+   Waivers, the sample-league line. */
+html:root .cp-app :is(.rs-tag, .wk-d .tag, .trk-st, .cp-demo) {
+  font-family: var(--type-label); font-style: normal; font-weight: 500;
+  font-size: 10px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase;
+}
+html:root .cp-app .trk-st { line-height: 16px; }
+/* The opponent's number in a roster cell stays a size under yours
+   (Max, 2026-11-30), at the tag size but not in caps. */
+html:root .cp-app .rs-vs em { font: 500 10px/14px var(--type-label); font-style: normal; letter-spacing: .02em; }
+
+/* ── the (i): Inter like the text around it, not a serif of its own ── */
+html:root .cp-app .cp-info { font: 700 14px/1 var(--type-text); font-style: normal; }
+
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
