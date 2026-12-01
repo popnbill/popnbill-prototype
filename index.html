@@ -6451,7 +6451,12 @@ function weekScreen(d, st) {
           <div class="tag">${x.note || (x.slots ? x.slots + ' open' : '&nbsp;')}</div>
         </div>`).join('')}
     </div>`;
+    /* What "Likely" means, behind an (i) (Max, 2026-12-01: reworded, the old
+       standing note called them "settled" beside tiles that say "Likely"). */
+    const left = daysLeft(SAMPLE_NOW, SAMPLE_WEEK.end);
     const byCat = `
+    ${secTitle(`${pr.rows.length} categories ${infoBtn(st, 'cats', 'What Likely won means')}`, `${esc(left)} days left`)}
+    ${tipBox(st, 'cats', `Likely won or lost: the gap is too wide to close in the ${left} days left, barring a surprise. Leading, trailing and toss-up can still swing. Nothing is final until the week ends.`)}
     <div class="cp-band wk-cats">
       ${pr.rows.map((c) => {
         const mine = numOf(c.mineNow), theirs = numOf(c.theirs);
@@ -6467,8 +6472,7 @@ function weekScreen(d, st) {
             : `<span class="st ${c.state}">${lbl}</span>`}
         </div>`;
     }).join('')}
-    </div>
-    <p class="cp-band foot">Won and lost are settled: nobody can move them in the ${esc(daysLeft(SAMPLE_NOW, SAMPLE_WEEK.end))} days left. Everything else is a projection.</p>`;
+    </div>`;
     const q = d.queue[0];
     const savedIds = Object.keys(st.saved);
     return `
