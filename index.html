@@ -3241,6 +3241,33 @@ html:root .cp-app .wl-mode button {
 html:root .cp-app .wl-mode button + button { border-left: 0; }
 html:root .cp-app .wl-mode button[aria-pressed="true"] { background: var(--pt-text); color: var(--pt-panel); }
 
+/* ── Custom: the reader's own two colours (Max, 2026-12-01) ── */
+html:root .cp-app .cp-sheet[data-kind="custom"] { max-height: 94%; }
+html:root .cp-app .cp-sheet[data-kind="custom"] .cp-sheet-b { gap: 10px; padding-top: 12px; }
+html:root .cp-app .cp-sheet[data-kind="custom"] h3 { text-align: center; }
+html:root .cp-app .cp-sheet[data-kind="custom"] .hint { text-align: center; }
+/* A real slab under the apron band: the main colour with the second as
+   its text (lifted to read, as everywhere), so both picks preview. */
+html:root .cp-app .cs-slab {
+  margin: -10px -20px 0; padding: 9px 20px; text-align: center;
+  background: var(--team-dark); color: var(--team-on-dark);
+  font: 500 12px/16px var(--type-label); letter-spacing: .08em; text-transform: uppercase;
+}
+html:root .cp-app .cs-h { margin: 4px 0 0; color: var(--pt-text-2); }
+html:root .cp-app .cs-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+html:root .cp-app .cs-sw {
+  position: relative; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+  background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); cursor: pointer;
+}
+html:root .cp-app .cs-sw.on { outline: 3px solid var(--pt-text); outline-offset: 2px; }
+html:root .cp-app .cs-sw:focus-visible { outline: 2px solid var(--pt-text); outline-offset: 2px; }
+/* Blocked: faded and crossed out, so it's clear it can't be picked. */
+html:root .cp-app .cs-sw:disabled { opacity: .3; cursor: not-allowed; }
+html:root .cp-app .cs-sw:disabled::after {
+  content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px;
+  background: var(--pt-text); transform: rotate(45deg);
+}
+
 /* ── the team picker ── */
 /* A two-colour circle at the top right: the team's dark and its accent. */
 html:root .cp-app .cp-team-btn {
@@ -4570,12 +4597,12 @@ function mount(root, opts = {}) {
     root.dataset.theme = opts.theme || 'dark';
     /* The reader's team colours, remembered on this device only. */
     let savedTeam = DEFAULT_TEAM;
-    if (opts.team && TEAM_THEMES.some((t) => t.id === opts.team))
+    if (opts.team && isTeamId(opts.team))
         savedTeam = opts.team;
     else
         try {
             const s = localStorage.getItem(TEAM_KEY);
-            if (s && TEAM_THEMES.some((t) => t.id === s))
+            if (s && isTeamId(s))
                 savedTeam = s;
         }
         catch { /* private mode */ }
@@ -4880,6 +4907,12 @@ function mount(root, opts = {}) {
                 localStorage.setItem(TEAM_KEY, id);
             }
             catch { /* private mode */ }
+            /* Custom opens its two palettes; Done goes back to the welcome if
+               it came from there. */
+            if (id === 'custom') {
+                openCustom($('.cp-sheet').dataset.kind === 'welcome');
+                return;
+            }
             /* In the welcome the sheet stays open: the pick shows behind it and
                the reader can try another before "Let's go". */
             if ($('.cp-sheet').dataset.kind === 'welcome') {
@@ -4889,6 +4922,37 @@ function mount(root, opts = {}) {
                     b.setAttribute('aria-pressed', String(on));
                 });
             }
+            else
+                closeSheet();
+            return;
+        }
+        /* A swatch in Custom. A blocked one is disabled, so it never gets
+           here; if a new main colour makes the second one unreadable, the
+           second moves to the first one that reads. */
+        const cs = t.closest('[data-cmain], [data-csec]');
+        if (cs) {
+            const c = readCustom();
+            if (cs.dataset.cmain) {
+                c.dark = cs.dataset.cmain;
+                if (!secondOk(c.dark, c.accent))
+                    c.accent = PALETTE().find((h) => secondOk(c.dark, h)) ?? CREAM;
+            }
+            else
+                c.accent = cs.dataset.csec;
+            try {
+                localStorage.setItem(CUSTOM_KEY, JSON.stringify(c));
+                localStorage.setItem(TEAM_KEY, 'custom');
+            }
+            catch { /* private mode */ }
+            applyTeam(root, 'custom');
+            const sel = cs.dataset.cmain ? `[data-cmain="${c.dark}"]` : `[data-csec="${c.accent}"]`;
+            $('.cp-sheet-b').innerHTML = customHtml();
+            root.querySelector(`.cp-sheet ${sel}`)?.focus({ preventScroll: true });
+            return;
+        }
+        if (t.closest('[data-customdone]')) {
+            if (customBack)
+                openWelcome();
             else
                 closeSheet();
             return;
@@ -5006,7 +5070,8 @@ function mount(root, opts = {}) {
     function closeSheet() {
         /* The welcome counts as seen today however it closes (the daily one
            only: the site's tap-to-open welcome leaves the prototype's alone). */
-        if ($('.cp-sheet').dataset.kind === 'welcome' && opts.welcome) {
+        const kind = $('.cp-sheet').dataset.kind;
+        if ((kind === 'welcome' || (kind === 'custom' && customBack)) && opts.welcome) {
             try {
                 localStorage.setItem(WELCOME_KEY, localDay());
             }
@@ -5176,6 +5241,30 @@ function mount(root, opts = {}) {
       ${teamGrid(cur)}
       <p class="hint">Inspired by the 30 NBA teams. Not affiliated with the NBA or any team.</p>
       <div class="rs"><button type="button" class="btn pri" data-closesheet>Let’s go</button></div>`, 'welcome');
+    }
+    /* Custom (Max, 2026-12-01): two palettes of the colours the themes
+       already use. The band on top is the apron itself and the slab under
+       it is a real one, so every pick previews at once. Colours that break
+       a rule (see mainOk / secondOk) are crossed out and disabled. */
+    let customBack = false;
+    function customHtml() {
+        const c = readCustom();
+        const sw = (kind, h, ok, on, why) => `<button type="button" class="cs-sw${on ? ' on' : ''}" data-${kind}="${h}" style="--c:${h}" aria-pressed="${on}"${ok ? '' : ' disabled'}
+         aria-label="${h}${ok ? '' : `, ${why}`}" title="${ok ? h : why}"></button>`;
+        return `
+      <div class="wl-brand">${BRAND}</div>
+      <div class="cs-slab">Projected final · 18 games left</div>
+      <h3>Your colours</h3>
+      <p class="micro cs-h">Main colour</p>
+      <div class="cs-grid" role="group" aria-label="Main colour">${PALETTE().map((h) => sw('cmain', h, mainOk(h), h === c.dark || nearTwin(h, c.dark), 'too light: the text on it wouldn’t read')).join('')}</div>
+      <p class="micro cs-h">Second colour</p>
+      <div class="cs-grid" role="group" aria-label="Second colour">${PALETTE().map((h) => sw('csec', h, secondOk(c.dark, h), h === c.accent || nearTwin(h, c.accent), h === c.dark ? 'same as the main colour' : 'too close to the main colour to see')).join('')}</div>
+      <p class="hint">Crossed-out colours would make text or lines hard to see.</p>
+      <div class="rs"><button type="button" class="btn pri" data-customdone>Done</button></div>`;
+    }
+    function openCustom(fromWelcome) {
+        customBack = fromWelcome;
+        openSheet(customHtml(), 'custom');
     }
     const welcomeDue = () => {
         try {
@@ -5582,14 +5671,59 @@ const TEAM_KEY = 'popnbill-team';
 /** The day the welcome was last shown on this device, local YYYY-MM-DD. */
 const WELCOME_KEY = 'popnbill-welcome-day';
 const localDay = () => new Date().toLocaleDateString('en-CA');
-/** The Neutral + 30 grid, shared by the team sheet and the welcome. */
-const teamGrid = (cur) => `
-  <div class="tm-grid">${TEAM_THEMES.map((t) => `
-    <button type="button" class="tm${t.id === cur ? ' on' : ''}" data-teamtheme="${t.id}" aria-pressed="${t.id === cur}" aria-label="${esc(t.city)}, ${esc(t.colors)}">
-      <i style="--a:${(t.swatch ?? [t.dark])[0]};--b:${t.swatch ? t.swatch[1] : t.accent}" aria-hidden="true"></i>
-      <span><b>${esc(t.city)}</b>${esc(t.colors)}</span>
-    </button>`).join('')}
+/* ── Custom: the reader's own two colours (Max, 2026-12-01) ──
+   Picked from the colours the 30 themes already use, with blocking
+   rules so text always reads: a main colour must hold 4.5:1 with the
+   cream text set on it (the apron, the slabs); a second colour must
+   differ from the main and stand 2:1 off it, or the court line and the
+   selected tab vanish. Text in the second colour is lifted by onDark(),
+   and text on it is ink or cream, whichever reads better. Colours that
+   break a rule are shown crossed out and can't be picked. */
+const CUSTOM_KEY = 'popnbill-custom';
+const CREAM = '#F7F1EA';
+/** Every colour the themes use, once: built on first use (the colour
+    helpers it needs are defined further down). */
+let palette = null;
+const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/** Near-twins (five navies a few steps apart) count once. */
+const nearTwin = (a, b) => { const x = rgbOf(a), y = rgbOf(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 24; };
+const PALETTE = () => palette ??= TEAM_THEMES.filter((t) => t.id !== 'neutral').flatMap((t) => [t.dark, t.accent])
+    .reduce((kept, h) => (kept.some((k) => nearTwin(k, h)) ? kept : [...kept, h]), [])
+    .sort((a, b) => {
+    /* Greys last; colours by hue, then dark to light. */
+    const [ha, sa, la] = toHsl(a), [hb, sb, lb] = toHsl(b);
+    const ga = sa < .12, gb = sb < .12;
+    const bucket = (h) => Math.round(((h + 15) % 360) / 20);
+    return ga !== gb ? (ga ? 1 : -1) : ga ? la - lb : bucket(ha) - bucket(hb) || la - lb;
+});
+const mainOk = (c) => contrast(c, CREAM) >= 4.5;
+const secondOk = (main, c) => c !== main && contrast(main, c) >= 2;
+/** The saved custom pair, or purple and gold if none (or a bad one). */
+function readCustom() {
+    try {
+        const c = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+        if (c && /^#[0-9A-F]{6}$/i.test(c.dark) && /^#[0-9A-F]{6}$/i.test(c.accent) && mainOk(c.dark) && secondOk(c.dark, c.accent))
+            return c;
+    }
+    catch { /* private mode, or not JSON */ }
+    return { dark: '#3D2170', accent: '#E8B64A' };
+}
+const isTeamId = (id) => id === 'custom' || TEAM_THEMES.some((t) => t.id === id);
+/** The Neutral + Custom + 30 grid, shared by the team sheet and the
+    welcome. City names only (Max, 2026-12-01): the bubble shows the
+    colours; screen readers still get them in the label. */
+const teamGrid = (cur) => {
+    const c = readCustom();
+    const tile = (id, a, b, name, label) => `
+    <button type="button" class="tm${id === cur ? ' on' : ''}" data-teamtheme="${id}" aria-pressed="${id === cur}" aria-label="${esc(label)}">
+      <i style="--a:${a};--b:${b}" aria-hidden="true"></i>
+      <span><b>${esc(name)}</b></span>
+    </button>`;
+    return `
+  <div class="tm-grid">${TEAM_THEMES.map((t, i) => tile(t.id, (t.swatch ?? [t.dark])[0], t.swatch ? t.swatch[1] : t.accent, t.city, `${t.city}, ${t.colors}`)
+        + (i === 0 ? tile('custom', c.dark, c.accent, 'Custom', 'Custom: pick your own two colours') : '')).join('')}
   </div>`;
+};
 const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
         .map((c) => (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4));
@@ -5599,8 +5733,8 @@ const contrast = (a, b) => {
     const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
     return (x + .05) / (y + .05);
 };
-/** Text on the accent: ink on a light accent, cream on a dark one. */
-const onAccent = (hex) => (lum(hex) > .3 ? '#15161A' : '#F7F1EA');
+/** Text on the accent: ink or cream, whichever reads better on it. */
+const onAccent = (hex) => (contrast(hex, '#15161A') >= contrast(hex, '#F7F1EA') ? '#15161A' : '#F7F1EA');
 const toHsl = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
@@ -5633,7 +5767,8 @@ const onDark = (dark, accent) => {
     return '#F7F1EA';
 };
 function applyTeam(root, id) {
-    const t = TEAM_THEMES.find((x) => x.id === id) ?? TEAM_THEMES.find((x) => x.id === DEFAULT_TEAM);
+    const t = id === 'custom' ? { id: 'custom', city: 'Custom', colors: 'your colours', ...readCustom() }
+        : TEAM_THEMES.find((x) => x.id === id) ?? TEAM_THEMES.find((x) => x.id === DEFAULT_TEAM);
     root.dataset.team = t.id;
     root.style.setProperty('--team-dark', t.dark);
     root.style.setProperty('--team-accent', t.accent);
