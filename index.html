@@ -6331,6 +6331,16 @@ function marketScreen(d, st) {
         .sort((a, b) => b.s.gain - a.s.gain);
     const openName = st.fa || ranked[0]?.o.name;
     const top = ranked.find((r) => r.o.name === openName) || ranked[0];
+    /* The list follows the picked category (Max, 2026-12-01): only the
+       free agents who move it. In a category league, the ones whose stat is
+       that category (STL: Thybulle, Ellis, Dunn); a category no add should
+       chase (FT% swings on its own, REB takes three moves, TO is a lineup
+       call) shows no list, its verdict is the whole answer. In a points
+       league, the list shows for the buys worth making (tone "go"). */
+    const chip = sp.chips.find((c) => c.k === cat);
+    const shown = d.board === 'pace'
+        ? (chip?.tone === 'go' ? ranked : [])
+        : ranked.filter((r) => r.s.cat === cat);
     /* "+3 GP" → ["+3", "GP"]; a category row derives "+1 cat", "Tie cat"
        when the add only draws the category level (a half), or "0 cat". */
     const impact = (o) => {
@@ -6382,12 +6392,13 @@ function marketScreen(d, st) {
         </button>`).join('')}
     </div>
     <div class="cp-band fa-need">
-      <p>${esc(sp.chips.find((c) => c.k === cat)?.verdict || sp.intro)} ${infoBtn(st, 'fa-key', 'Why this category, and how to read the list')}</p>
-      ${tipHtml(st, 'fa-key', `<p>${esc(sp.compare)}</p>${d.board === 'pace' ? '' : '<p><b>+1 cat</b> the add wins you one more category this week. <b>Tie</b> it draws one level.</p>'}`)}
+      <p>${esc(chip?.verdict || sp.intro)} ${shown.length ? infoBtn(st, 'fa-key', 'Why this category, and how to read the list') : ''}</p>
+      ${!shown.length ? '' : tipHtml(st, 'fa-key', `<p>${esc(sp.compare)}</p>${d.board === 'pace' ? '' : '<p><b>+1 cat</b> the add wins you one more category this week. <b>Tie</b> it draws one level.</p>'}`)}
     </div>
 
+    ${shown.length ? `
     <div class="fa-list">
-      ${ranked.map((r) => {
+      ${shown.map((r) => {
         const { o } = r;
         const open = o.name === openName;
         const [n, u] = impact(r);
@@ -6417,7 +6428,7 @@ function marketScreen(d, st) {
             </div>` : ''}
         </div>`;
     }).join('')}
-    </div>`;
+    </div>` : ''}`;
 }
 /* ---------- DRAFT ROOM ---------- */
 /* The draft room is not a tab: a draft happens once. It is reached from
