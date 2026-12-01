@@ -3039,6 +3039,16 @@ html:root .cp-app .wk-gl i { font-style: normal; color: var(--pt-text-2); }
 html:root .cp-app .wk-gl em { font-style: normal; color: var(--pt-text-2); }
 html:root .cp-app .wk-gl em.up { color: var(--pt-win); }
 html:root .cp-app .wk-gl em.down { color: var(--pt-loss); }
+/* Games per day in numbers (Max, 2026-12-01): in each day, your
+   starters' games played, then left, each with its word under it. A
+   zero steps back. Today's cell is the slab, so its numbers take the
+   slab's text colours. */
+html:root .cp-app .wk-nums { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 2px; }
+html:root .cp-app .wk-nums b { color: var(--pt-text); }
+html:root .cp-app .wk-nums span { margin-bottom: 4px; color: var(--pt-text-2); }
+html:root .cp-app .wk-nums .zero { opacity: .35; }
+html:root .cp-app .wk-d.today .wk-nums b { color: var(--pt-on-slab); }
+html:root .cp-app .wk-d.today .wk-nums span { color: var(--pt-on-slab-2); }
 /* The Assistant's own alert sits first in the chat, a kicker over it. */
 html:root .cp-app .msg.alert .bub { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--pt-text); }
 html:root .cp-app .rs-row {
@@ -3469,11 +3479,10 @@ html:root .cp-app .trk-st.st-fit { background: var(--pt-text); color: var(--pt-p
 html:root .cp-app .cp-sheet .hint b { color: var(--pt-text); }
 
 /* ── FA Market's categories in play, big (Max, 2026-12-01) ──
-   An "In play" tag like the Roster's, then four equal buttons with the
-   Roster's in-play mark (a dashed ink outline): the code big, the gap to
-   close under it. The picked one is filled in the slab colour. */
-html:root .cp-app .fa-cats-h { display: flex; align-items: center; margin-bottom: -4px; }
-html:root .cp-app .fa-inplay { padding: 2px 6px; background: var(--pt-text); color: var(--pt-panel); }
+   An "In play" section title (it was a small tag; Max: bigger), then four
+   equal buttons with the Roster's in-play mark (a dashed ink outline):
+   the code big, the gap to close under it. The picked one is filled in
+   the slab colour. */
 html:root .cp-app .fa-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 12px; padding: 4px; }
 html:root .cp-app .fa-cat {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
@@ -3551,7 +3560,7 @@ html:root .cp-app :is(.sec-title h2, .lt-body h2, .fa-sim-b .was, .fa-sim-b .arw
   font-family: var(--type-display); font-weight: 400; font-style: normal;
   font-size: 26px; line-height: 28px; letter-spacing: .01em;
 }
-html:root .cp-app :is(.lt-tag b, .vs-nm, .vs-pic, .rs-nm b, .pick-n b, .cp-coach-btn b, .draft-banner b) {
+html:root .cp-app :is(.lt-tag b, .vs-nm, .vs-pic, .rs-nm b, .pick-n b, .cp-coach-btn b, .draft-banner b, .wk-nums b) {
   font-family: var(--type-display); font-weight: 400; font-style: normal;
   font-size: 18px; line-height: 22px; letter-spacing: .02em; text-transform: none;
 }
@@ -3605,6 +3614,9 @@ html:root .cp-app :is(.cp-tab-l, .rs-slot span, .rs-elig, .rs-g, .rs-f, .rs-c, .
 }
 /* The day strip's cells are ~47px: "11:00 PM" runs a hair tight. */
 html:root .cp-app .wk-d .t { font-family: var(--type-text); font-size: 11px; line-height: 14px; letter-spacing: -.03em; }
+/* Two lines kept for the time and its "+1", so the played / left numbers
+   line up across days with and without one. */
+html:root .cp-app .wk-d .t { min-height: 28px; }
 html:root .cp-app .wk-d .t sup { font-size: 11px; line-height: 14px; }
 
 /* ── label: DM Mono 500, tracked ── */
@@ -3618,7 +3630,7 @@ html:root .cp-app :is(.cp-status, .slab, .micro, .hm-kicker, .sec-title p, .bug-
 html:root .cp-app .wk-d .d { font-family: var(--type-label); font-weight: 500; font-size: 12px; line-height: 16px; }
 /* 10, a tag inside a small cell or on a row: In play, today, FA,
    Waivers, the sample-league line. */
-html:root .cp-app :is(.rs-tag, .wk-d .tag, .trk-st, .cp-demo, .fa-inplay) {
+html:root .cp-app :is(.rs-tag, .wk-d .tag, .trk-st, .cp-demo, .wk-nums span) {
   font-family: var(--type-label); font-style: normal; font-weight: 500;
   font-size: 10px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase;
 }
@@ -3907,10 +3919,15 @@ function weekDays(roster) {
                 .some((x) => x.tip.startsWith(s.date) && new Date(x.tip).getTime() > NOW_MS)).length;
             mine += Math.min(later, starters.length - mine);
         }
+        /* Today's starters whose game has tipped off count as played; the
+           rest of `mine` (later games, tonight's swaps) is left. */
+        const tipped = starters.filter((r) => (GAMES[r.team ?? ''] ?? [])
+            .some((x) => x.tip.startsWith(s.date) && new Date(x.tip).getTime() <= NOW_MS)).length;
+        const played = s.date < today ? mine : s.date === today ? tipped : 0;
         return {
             d: weekday(s.date).toUpperCase(), n: dayNum(s.date), date: s.date,
             first: `${s.date}T${s.first}:00-05:00`,
-            games: s.games, mine,
+            games: s.games, mine, played, left: mine - played,
             slots: s.date >= today ? SLOTS - mine : 0,
             note: s.date === today ? 'today' : '',
         };
@@ -6412,7 +6429,7 @@ function marketScreen(d, st) {
       </div>
     </section>` : ''}
 
-    ${d.board === 'pace' ? '' : '<div class="fa-cats-h"><span class="fa-inplay">In play</span></div>'}
+    ${d.board === 'pace' ? '' : secTitle('In play', '')}
     <div class="fa-cats" role="group" aria-label="${d.board === 'pace' ? 'What to shop for' : 'Categories in play: pick one to shop for'}">
       ${sp.chips.map((c) => `
         <button type="button" class="fa-cat${c.k === cat ? ' on' : ''}" data-sp="${esc(c.k)}" aria-pressed="${c.k === cat}">
@@ -6550,11 +6567,16 @@ function weekScreen(d, st) {
     /* Limit readables (Max, 2026-12-01): the legend, the tip-off note and
        the three lanes sit behind the (i) beside "Games per day"; the days
        already say how many slots are open. */
+    /* The days read in numbers, not bars (Max, 2026-12-01): your starters'
+       games that day, played and left; the football weeks keep the bars. */
+    const nums = d.week.days.some((x) => x.played != null);
     const weekTip = tipHtml(st, 'week', `
-      <div class="wk-legend">
+      ${nums
+        ? `<p><b>Played / left:</b> your starters’ games that day, the ones already tipped off and the ones still to come, today included.</p>`
+        : `<div class="wk-legend">
         <span><i class="tot"></i>League games that day</span>
         <span><i class="me"></i>Your players</span>
-      </div>
+      </div>`}
       ${d.week.days.some((x) => x.first) ? `<p>First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
       <div class="lanes">${d.week.lanes.map((l) => `
         <div class="lane"><span class="l">${esc(l.label)}</span><span class="v">${esc(l.value)}</span></div>`).join('')}</div>`);
@@ -6567,7 +6589,7 @@ function weekScreen(d, st) {
     const edge = theirsAll == null ? 0 : mineAll - theirsAll;
     const gamesLine = theirsAll == null ? '' : `
     <div class="cp-band wk-gl">
-      <span class="micro">Total games left · starters + bench</span>
+      <span class="micro">Total games left</span>
       <b>${mineAll} <i>vs</i> ${theirsAll} <em class="${edge > 0 ? 'up' : edge < 0 ? 'down' : ''}">(${edge > 0 ? '+' : edge < 0 ? '−' : ''}${Math.abs(edge)})</em></b>
     </div>`;
     const gpLine = theirsAll == null ? `${pr.gp} games left · ${esc(d.opponent.name)} ${d.week.gpTheirs}` : '';
@@ -6594,10 +6616,15 @@ function weekScreen(d, st) {
           <div class="d">${x.d}</div>
           <div class="n">${x.n}</div>
           ${x.first ? `<div class="t">${esc(clock(x.first, st.tz))}${ymd(x.first, st.tz) > x.date ? '<sup>+1</sup>' : ''}</div>` : ''}
+          ${x.played == null ? `
           <div class="wk-bars">
             <i class="tot" style="height:${bar(x.games)}"></i>
             <i class="me" style="height:${bar(x.mine)}"></i>
-          </div>
+          </div>` : `
+          <div class="wk-nums">
+            <b class="${x.played ? '' : 'zero'}">${x.played}</b><span>played</span>
+            <b class="${x.left ? '' : 'zero'}">${x.left}</b><span>left</span>
+          </div>`}
           <div class="tag">${x.note || (x.slots ? x.slots + ' open' : '&nbsp;')}</div>
         </div>`).join('')}
     </div>`;
