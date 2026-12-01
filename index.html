@@ -3349,7 +3349,25 @@ html:root .cp-app .trk-st {
 }
 html:root .cp-app .trk-st.st-waivers { border-style: dashed; }
 html:root .cp-app .trk-st.st-rostered { border-color: var(--pt-line); color: var(--pt-text-2); }
-html:root .cp-app .trk-foot { align-items: flex-start; }
+html:root .cp-app .trk-foot { display: flex; }
+
+/* ── the (i) bubble and its box (Max, 2026-12-01: limit what you read;
+   the why is one tap away) ── */
+html:root .cp-app .cp-info {
+  position: relative; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 20px; height: 20px; margin-left: 4px; padding: 0; vertical-align: middle;
+  border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--pt-text-2);
+  font: italic 700 12px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+html:root .cp-app .cp-info::after { content: ''; position: absolute; inset: -12px; }
+html:root .cp-app .cp-info:hover, html:root .cp-app .cp-info[aria-expanded="true"] { color: var(--pt-text); }
+html:root .cp-app .cp-info[aria-expanded="true"] { background: var(--pt-text); color: var(--pt-panel); border-color: var(--pt-text); }
+html:root .cp-app .cp-info:focus-visible { outline: 2px solid var(--pt-text); outline-offset: 2px; }
+html:root .cp-app .sec-title h2 .cp-info { position: relative; top: -3px; }
+html:root .cp-app .cp-tip {
+  margin: 0; padding: 10px 12px; background: var(--pt-panel); border: 1px solid var(--pt-text);
+  font: 400 13px/18px var(--type-text); color: var(--pt-text-2);
+}
 html:root .cp-app .nd-pos { justify-content: center; }
 html:root .cp-app .cp-sheet .hint b { color: var(--pt-text); }
 
@@ -4502,6 +4520,7 @@ function initialState(opts) {
         needs: null,
         trk: null,
         pushed: false,
+        tip: null,
         weekView: 'total',
         savedOpen: false,
         drafted: false,
@@ -4584,6 +4603,19 @@ function mount(root, opts = {}) {
         const t = e.target;
         if (!t || typeof t.closest !== 'function')
             return;
+        /* The (i) bubbles: the i opens and closes its box; a tap anywhere
+           else closes it and still does what it was for. */
+        const info = t.closest('[data-info]');
+        if (info) {
+            const id = info.dataset.info;
+            st.tip = st.tip === id ? null : id;
+            render(true);
+            return;
+        }
+        if (st.tip && !t.closest('.cp-tip')) {
+            st.tip = null;
+            render(true);
+        }
         const go = t.closest('[data-go]');
         if (go) {
             const g = go;
@@ -4917,7 +4949,7 @@ function mount(root, opts = {}) {
     let refocus = null;
     /** A selector that finds the same control after a redraw: its action
         attribute and value, e.g. [data-player="M. Bridges"]. */
-    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-zones', 'data-star', 'data-faview', 'data-needs', 'data-trk'];
+    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-zones', 'data-star', 'data-faview', 'data-needs', 'data-trk', 'data-info'];
     const twinOf = (el) => {
         const a = TWIN_ATTRS.find((n) => el.hasAttribute(n));
         return a ? `[${a}="${CSS.escape(el.getAttribute(a) || '')}"]` : '';
@@ -5547,11 +5579,37 @@ const contrast = (a, b) => {
 };
 /** Text on the accent: ink on a light accent, cream on a dark one. */
 const onAccent = (hex) => (lum(hex) > .3 ? '#15161A' : '#F7F1EA');
-/** Text on the team's dark slabs (Max, 2026-11-30: more of the second
-    colour): the accent when it reads there (4.5:1, small text), cream
-    otherwise — a red on navy or on black (Philadelphia, Detroit,
-    Washington…) is too faint for a label. */
-const onDark = (dark, accent) => (contrast(dark, accent) >= 4.5 ? accent : '#F7F1EA');
+const toHsl = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d)
+        return [0, 0, l];
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, d / (1 - Math.abs(2 * l - 1)), l];
+};
+const toHex = (h, s, l) => {
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+/** Text on the team's dark slabs: always the second colour (Max,
+    2026-12-01: "the texts over the 5-3-1 box should be red, it's the
+    team's secondary colour… check all teams"). Where the accent itself
+    is too faint for a small label (under 4.5:1: a red on navy or black,
+    New York's orange, Toronto's gold), the same hue, saturated and
+    lifted just enough to read. Detroit's and Philadelphia's blues are
+    light, so their red can only read as a light coral. */
+const onDark = (dark, accent) => {
+    if (contrast(dark, accent) >= 4.5)
+        return accent;
+    const [h, s, l0] = toHsl(accent);
+    for (let l = l0; l <= .97; l += .01) {
+        const c = toHex(h, Math.max(s, .9), l);
+        if (contrast(dark, c) >= 4.5)
+            return c;
+    }
+    return '#F7F1EA';
+};
 function applyTeam(root, id) {
     const t = TEAM_THEMES.find((x) => x.id === id) ?? TEAM_THEMES.find((x) => x.id === DEFAULT_TEAM);
     root.dataset.team = t.id;
@@ -5727,6 +5785,9 @@ const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
 const starBtn = (on, name) => `
   <button type="button" class="cp-star${on ? ' on' : ''}" data-star="${esc(name)}" aria-pressed="${on}"
           aria-label="Star ${esc(name)}" title="${on ? 'Starred: you get his alerts. Tap to stop them.' : 'Star him to get an alert when his status changes.'}">${STAR}</button>`;
+/** An (i) in a bubble beside a bold line, and the box it opens. */
+const infoBtn = (st, id, label) => `<button type="button" class="cp-info" data-info="${id}" aria-expanded="${st.tip === id}" aria-controls="tip-${id}" aria-label="${esc(label)}" title="${esc(label)}">i</button>`;
+const tipBox = (st, id, text) => st.tip === id ? `<p class="cp-tip" id="tip-${id}" role="note">${esc(text)}</p>` : '';
 /** Everyone the Tracker can show: its own list, then the market's free
     agents, so a star given in Best adds shows up here too. */
 function tracked(d) {
@@ -5778,18 +5839,21 @@ function trackerView(d, st) {
       </div>`;
     };
     const mine = tr.needs.filter((n) => needs.includes(n.pos));
+    /* No standing explanations (Max, 2026-12-01: "we need to limit
+       readables"): the why sits behind an (i) beside the bold line, and
+       the only lists on screen are the ones that call for a move. */
     return `
     <div class="cp-band trk-live">
-      <p class="trk-on"><i class="trk-dot" aria-hidden="true"></i>Watching your league around the clock</p>
-      <p class="foot">Last check ${esc(ago(tr.checked, SAMPLE_NOW, st.tz))}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs.</p>
+      <p class="trk-on"><i class="trk-dot" aria-hidden="true"></i>Watching your league around the clock ${infoBtn(st, 'watch', 'How the tracker works')}</p>
+      ${tipBox(st, 'watch', `Last check ${ago(tr.checked, SAMPLE_NOW, st.tz)}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs. Unstar a player to stop his alerts.`)}
     </div>
 
-    ${secTitle('Your needs', needs.length ? `${needs.length} position${needs.length === 1 ? '' : 's'}` : 'None set')}
+    ${secTitle(`Your needs ${infoBtn(st, 'needs', 'Why these positions')}`, needs.length ? `${needs.length} position${needs.length === 1 ? '' : 's'}` : 'None set')}
+    ${tipBox(st, 'needs', [...mine.map((n) => n.why), 'The positions you’re short of. You get an alert when a free agent who plays one of them is dropped or comes off waivers.'].join(' '))}
     <div class="slabs trk-needs">
       ${needs.map((p) => `<span class="slab">${esc(p)}</span>`).join('')}
       <button type="button" class="slab panel" data-needs>${needs.length ? 'Edit' : 'Add a need'}</button>
     </div>
-    ${mine.map((n) => `<p class="cp-band foot">${esc(n.why)}</p>`).join('')}
 
     ${needs.length ? `
     ${secTitle('Fits your needs', 'Free agents and waivers')}
@@ -5800,10 +5864,7 @@ function trackerView(d, st) {
     ${starred.length ? `<div class="fa-list">${starred.map(row).join('')}</div>`
         : `<p class="cp-band foot">Star a player, here or in Best adds, to follow him.</p>`}
 
-    <div class="cp-band trk-foot">
-      <p class="foot">Unstar a player to stop his alerts.</p>
-      <button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button>
-    </div>`;
+    <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
 }
 function marketScreen(d, st) {
     /* Best adds or the Tracker: two slabs under the header. */
