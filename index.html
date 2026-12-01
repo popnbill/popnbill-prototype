@@ -3459,6 +3459,11 @@ html:root .cp-app .cp-tip p { margin: 0; font: inherit; color: inherit; }
 html:root .cp-app .cp-tip b { font-weight: 600; color: var(--pt-text); }
 html:root .cp-app .cp-tip .lanes { display: flex; flex-direction: column; }
 html:root .cp-app .cp-tip .lane:last-child { border-bottom: 0; }
+/* The move card's (i), at the top right of its body; the title keeps
+   clear of it (Max, 2026-12-01: Hot move's why behind an i). */
+html:root .cp-app .lt-body.has-info { position: relative; }
+html:root .cp-app .lt-body.has-info > .cp-info { position: absolute; top: 14px; right: 14px; margin: 0; }
+html:root .cp-app .lt-body.has-info > h2 { padding-right: 36px; }
 /* The (i) on a row sits between the row's head and its star. */
 html:root .cp-app .fa-top > .cp-info { margin: 0 2px; }
 html:root .cp-app .fa-need p { margin: 0; }
@@ -4111,7 +4116,7 @@ const DATA = {
             ]
         },
         queue: [
-            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop A. Gordon', why: 'Flips STL. 1.5 stl/g, 2 games left: Thursday and Friday.', gain: '+3 steals this week', cost: '1 waiver claim', impact: '+1 cat' },
+            { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop A. Gordon', why: 'Steals are 2 back with 4 days left. Thybulle averages 1.5 a game and plays Thursday and Friday: +3, enough to lead. Gordon sits on your bench, so dropping him costs nothing.', gain: '+3 steals this week', cost: '1 waiver claim', impact: '+1 cat' },
             { id: 'q2', urgency: 'thu', title: 'Fill Thursday · 12 games', why: 'Six of your starters play Thursday and two slots are open. Thybulle fills one; the other is free volume in PTS and 3PM.', cost: '1 waiver claim', impact: '+1 GP' }
         ],
         /* Games left come from each player's real Week 12 schedule (see
@@ -5919,12 +5924,16 @@ const scorebug = (left, right, big, label) => `
     Home, in My Week's pinned slot and in the Assistant's reply. Its title
     is an h2: it follows the panel's h1 directly, and an h3 there skipped
     a level (Lighthouse heading-order, on the site's Home and /prototype). */
+/* `info` / `tip`: the (i) at the card's top right and the box it opens,
+   the move's short why (Max, 2026-12-01). */
 const lowerThird = (o) => `
   <section class="lt ${o.cls || ''}">
     <div class="lt-tag"><b>${o.tag}</b>${o.right ? `<span>${o.right}</span>` : ''}</div>
-    <div class="lt-body">
+    <div class="lt-body${o.info ? ' has-info' : ''}">
+      ${o.info || ''}
       <h2>${o.title}</h2>
       ${o.line ? `<p>${o.line}</p>` : ''}
+      ${o.tip || ''}
       ${o.actions ? `<div class="rs">${o.actions}</div>` : ''}
     </div>
   </section>`;
@@ -6015,6 +6024,8 @@ function homeScreen(d, st) {
         : lowerThird({
             cls: q.urgency === 'now' ? 'hot' : '',
             tag: badge, right: movesLeft, title: moveTitle(esc(q.title)), line: esc(q.gain || q.why),
+            /* Why this move, behind an (i) (Max, 2026-12-01). */
+            ...(q.gain ? { info: infoBtn(st, 'move-home', 'Why this move'), tip: tipBox(st, 'move-home', q.why) } : {}),
             actions: `
           <button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
                   data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>
@@ -6827,6 +6838,7 @@ function weekScreen(d, st) {
       ${(q && !st.ran[q.id])
         ? lowerThird({
             cls: 'hot', tag: 'Hot move', right: esc(q.impact), title: moveTitle(esc(q.title)),
+            info: infoBtn(st, 'move-week', 'Why this move'), tip: tipBox(st, 'move-week', q.why),
             actions: `
               <button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
                       data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>
