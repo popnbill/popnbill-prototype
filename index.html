@@ -3416,7 +3416,13 @@ html:root .cp-app .cp-tip {
   margin: 0; padding: 10px 12px; background: var(--pt-panel); border: 1px solid var(--pt-text);
   font: 400 13px/18px var(--type-text); color: var(--pt-text-2);
 }
-html:root .cp-app .nd-pos { justify-content: center; }
+html:root .cp-app .nd-pos { justify-content: center; flex-wrap: wrap; }
+html:root .cp-app .nd-h { margin: 4px 0 -2px; text-align: center; color: var(--pt-text-2); }
+/* Positions, a thin rule, then categories, in the needs row. */
+html:root .cp-app .trk-needs { flex-wrap: wrap; }
+html:root .cp-app .trk-sep { align-self: stretch; width: 2px; margin: 2px 2px; background: var(--pt-text-2); opacity: .5; }
+/* Which of your needs a player fills: filled tags, after his status. */
+html:root .cp-app .trk-st.st-fit { background: var(--pt-text); color: var(--pt-panel); border-color: var(--pt-text); }
 html:root .cp-app .cp-sheet .hint b { color: var(--pt-text); }
 
 /* ── the alert, as the phone shows a push ── */
@@ -3878,20 +3884,25 @@ const DATA = {
             needs: [
                 { pos: 'C', why: 'Saturday has no center: W. Kessler and O. Okongwu are both off.' }
             ],
+            /* Steals only: the one losing category one add flips (see cats).
+               Rebounds are out of reach and free throws swing on their own. */
+            cats: [
+                { cat: 'STL', why: 'Steals are 2 back with 4 days left: one add flips them.' }
+            ],
             players: [
                 { name: 'J. Valanciunas', team: 'DEN', elig: ['C'], status: 'waivers', line: '9.8 / 7.6 / 0.8 blk · 22 mpg',
                     news: 'Just dropped in your league. He plays Saturday at Cleveland, your night with no center.',
-                    at: '2027-01-06T21:38:00-05:00', until: '2027-01-07T23:00:00-05:00', cost: '1 waiver claim', worth: '+1 GP Saturday' },
-                { name: 'D. Sharpe', team: 'BKN', elig: ['C'], status: 'fa', line: '8.1 / 6.9 / 0.7 blk · 12% rostered',
+                    at: '2027-01-06T21:38:00-05:00', until: '2027-01-07T23:00:00-05:00', cost: '1 waiver claim', worth: '+1 GP Saturday', helps: ['REB'] },
+                { name: 'D. Sharpe', team: 'BKN', elig: ['C'], status: 'fa', helps: ['REB'], line: '8.1 / 6.9 / 0.7 blk · 12% rostered',
                     news: 'Free agent. Brooklyn plays Thursday and Saturday.',
                     at: '2027-01-06T09:15:00-05:00', cost: 'Uncontested', worth: '+1 GP Saturday' },
-                { name: 'M. Thybulle', team: 'LAL', elig: ['SG', 'SF'], status: 'fa', starred: true, line: '1.5 STL/g · 31% rostered',
+                { name: 'M. Thybulle', team: 'LAL', elig: ['SG', 'SF'], status: 'fa', starred: true, helps: ['STL'], line: '1.5 STL/g · 31% rostered',
                     news: 'Still on the wire. Nobody has claimed him, and the Lakers play Thursday and Friday.',
                     at: '2027-01-06T19:40:00-05:00', cost: 'Top claim', worth: '+1 cat' },
-                { name: 'K. Dunn', team: 'LAC', elig: ['SG', 'SF'], status: 'fa', starred: true, line: '1.2 STL/g · 44% rostered',
+                { name: 'K. Dunn', team: 'LAC', elig: ['SG', 'SF'], status: 'fa', starred: true, helps: ['STL'], line: '1.2 STL/g · 44% rostered',
                     news: 'Two managers have claims in on him.',
                     at: '2027-01-05T11:30:00-05:00', cost: 'Contested', worth: 'Ties STL' },
-                { name: 'N. Claxton', team: 'BKN', elig: ['C'], status: 'rostered', starred: true, line: '10.2 / 8.9 / 1.9 blk',
+                { name: 'N. Claxton', team: 'BKN', elig: ['C'], status: 'rostered', starred: true, helps: ['BLK', 'REB'], line: '10.2 / 8.9 / 1.9 blk',
                     news: 'Rostered in your league. You’ll know the minute he’s dropped.',
                     at: '2027-01-04T09:00:00-05:00' }
             ],
@@ -4566,6 +4577,7 @@ function initialState(opts) {
         faView: 'adds',
         stars: {},
         needs: null,
+        needCats: null,
         trk: null,
         pushed: false,
         tip: null,
@@ -4787,6 +4799,20 @@ function mount(root, opts = {}) {
             st.needs = cur.includes(p) ? cur.filter((x) => x !== p) : NEED_POS.filter((x) => x === p || cur.includes(x));
             root.querySelectorAll('.cp-sheet [data-need]').forEach((b) => {
                 const on = st.needs.includes(b.dataset.need);
+                b.classList.toggle('panel', !on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            render(true);
+            return;
+        }
+        const needCat = t.closest('[data-needcat]');
+        if (needCat) {
+            const d = DATA[st.coach];
+            const k = needCat.dataset.needcat;
+            const cur = needCatsOf(d, st);
+            st.needCats = cur.includes(k) ? cur.filter((x) => x !== k) : catsOfLeague(d).filter((x) => x === k || cur.includes(x));
+            root.querySelectorAll('.cp-sheet [data-needcat]').forEach((b) => {
+                const on = st.needCats.includes(b.dataset.needcat);
                 b.classList.toggle('panel', !on);
                 b.setAttribute('aria-pressed', String(on));
             });
@@ -5347,13 +5373,17 @@ function mount(root, opts = {}) {
     function openNeeds() {
         const d = DATA[st.coach];
         const cur = needsOf(d, st);
+        const curCats = needCatsOf(d, st);
+        const toggles = (attr, list, on) => list.map((p) => `<button type="button" class="slab${on.includes(p) ? '' : ' panel'}" ${attr}="${esc(p)}" aria-pressed="${on.includes(p)}">${esc(p)}</button>`).join('');
         openSheet(`
       <h3>Your needs</h3>
-      <p class="sub">The positions you’re short of. You get an alert when a free agent who plays one of them is dropped or comes off waivers.</p>
-      <div class="slabs nd-pos" role="group" aria-label="Positions">
-        ${NEED_POS.map((p) => `<button type="button" class="slab${cur.includes(p) ? '' : ' panel'}" data-need="${p}" aria-pressed="${cur.includes(p)}">${p}</button>`).join('')}
-      </div>
-      ${(d.tracker?.needs ?? []).map((n) => `<p class="hint"><b>Suggested: ${esc(n.pos)}.</b> ${esc(n.why)}</p>`).join('')}
+      <p class="sub">You get an alert when a free agent who fills one is dropped or comes off waivers.</p>
+      <p class="micro nd-h">Positions</p>
+      <div class="slabs nd-pos" role="group" aria-label="Positions">${toggles('data-need', NEED_POS, cur)}</div>
+      <p class="micro nd-h">Categories</p>
+      <div class="slabs nd-pos" role="group" aria-label="Categories">${toggles('data-needcat', catsOfLeague(d), curCats)}</div>
+      ${[...(d.tracker?.needs ?? []).map((n) => [n.pos, n.why]), ...(d.tracker?.cats ?? []).map((n) => [n.cat, n.why])]
+            .map(([k, w]) => `<p class="hint"><b>Suggested: ${esc(k)}.</b> ${esc(w)}</p>`).join('')}
       <div class="rs"><button type="button" class="btn pri" data-closesheet>Done</button></div>`);
     }
     render();
@@ -5937,6 +5967,9 @@ function rosterScreen(d, st) {
 /** The positions a need can name, in the platform's order. */
 const NEED_POS = ['PG', 'SG', 'SF', 'PF', 'C'];
 const needsOf = (d, st) => st.needs ?? (d.tracker?.needs.map((n) => n.pos) ?? []);
+/** The league's categories, in its order, for category needs. */
+const catsOfLeague = (d) => (d.cats ?? []).map((c) => c.k);
+const needCatsOf = (d, st) => st.needCats ?? (d.tracker?.cats.map((n) => n.cat) ?? []);
 const isStarred = (d, st, name) => st.stars[name] ?? !!d.tracker?.players.find((p) => p.name === name)?.starred;
 const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68L3.75 9.63l5.7-.83z"/></svg>';
 const starBtn = (on, name) => `
@@ -5952,17 +5985,23 @@ function tracked(d) {
     for (const o of d.specialist.options) {
         if (all.some((p) => p.name === o.name))
             continue;
+        const c = contribution(o.stat, 1);
         all.push({ name: o.name, team: o.team || '', elig: [], status: 'fa', line: `${o.stat} · ${o.own}`,
-            news: `Free agent · ${o.cost}.`, at: '', cost: o.cost, worth: o.impact || '' });
+            news: `Free agent · ${o.cost}.`, at: '', cost: o.cost, worth: o.impact || '', helps: c ? [c[0]] : [] });
     }
     return all;
 }
 function trackerView(d, st) {
     const tr = d.tracker;
     const needs = needsOf(d, st);
+    const cats = needCatsOf(d, st);
     const all = tracked(d);
     const starred = all.filter((p) => isStarred(d, st, p.name));
-    const fits = all.filter((p) => !isStarred(d, st, p.name) && p.status !== 'rostered' && p.elig.some((e) => needs.includes(e)));
+    /* What a player fills: the positions he plays and the categories he
+       helps, among the ones you track (Max, 2026-12-01: categories as well
+       as positions). */
+    const fills = (p) => [...p.elig.filter((e) => needs.includes(e)), ...(p.helps ?? []).filter((c) => cats.includes(c))];
+    const fits = all.filter((p) => !isStarred(d, st, p.name) && p.status !== 'rostered' && fills(p).length);
     const q = d.queue[0];
     const claimed = (n) => !!st.ran[`fa-${n}`] || (!!q && q.fa === n && !!st.ran[q.id]);
     const STATUS = { fa: 'Free agent', waivers: 'Waivers', rostered: 'Rostered' };
@@ -5991,35 +6030,37 @@ function trackerView(d, st) {
           </button>
           ${starBtn(isStarred(d, st, p.name), p.name)}
         </div>
-        <p class="trk-news"><span class="trk-st st-${p.status}">${STATUS[p.status]}</span>${esc(p.news)}${until}${p.at ? ` <i>${esc(ago(p.at, SAMPLE_NOW, st.tz))}</i>` : ''}</p>
+        <p class="trk-news"><span class="trk-st st-${p.status}">${STATUS[p.status]}</span>${fills(p).map((f) => `<span class="trk-st st-fit" title="Fills your ${esc(f)} need">${esc(f)}</span>`).join('')}${esc(p.news)}${until}${p.at ? ` <i>${esc(ago(p.at, SAMPLE_NOW, st.tz))}</i>` : ''}</p>
         ${open ? act : ''}
       </div>`;
     };
-    const mine = tr.needs.filter((n) => needs.includes(n.pos));
+    const whys = [...tr.needs.filter((n) => needs.includes(n.pos)).map((n) => n.why), ...tr.cats.filter((n) => cats.includes(n.cat)).map((n) => n.why)];
+    const tracking = needs.length + cats.length;
     /* No standing explanations (Max, 2026-12-01: "we need to limit
        readables"): the why sits behind an (i) beside the bold line, and
        the only lists on screen are the ones that call for a move. */
     return `
     <div class="cp-band trk-live">
       <p class="trk-on"><i class="trk-dot" aria-hidden="true"></i>Watching your league around the clock ${infoBtn(st, 'watch', 'How the tracker works')}</p>
-      ${tipBox(st, 'watch', `Last check ${ago(tr.checked, SAMPLE_NOW, st.tz)}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs. Unstar a player to stop his alerts.`)}
+      ${tipBox(st, 'watch', `Last check ${ago(tr.checked, SAMPLE_NOW, st.tz)}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs, a position or a category. Star a player, here or in Best adds, to follow him; unstar him to stop his alerts.`)}
     </div>
 
-    ${secTitle(`Your needs ${infoBtn(st, 'needs', 'Why these positions')}`, needs.length ? `${needs.length} position${needs.length === 1 ? '' : 's'}` : 'None set')}
-    ${tipBox(st, 'needs', [...mine.map((n) => n.why), 'The positions you’re short of. You get an alert when a free agent who plays one of them is dropped or comes off waivers.'].join(' '))}
+    ${secTitle(`Your needs ${infoBtn(st, 'needs', 'Why these needs')}`, tracking ? `${tracking} tracked` : 'None set')}
+    ${tipBox(st, 'needs', [...whys, 'The positions and categories you’re short of. You get an alert when a free agent who plays one of those positions, or helps one of those categories, is dropped or comes off waivers.'].join(' '))}
     <div class="slabs trk-needs">
       ${needs.map((p) => `<span class="slab">${esc(p)}</span>`).join('')}
-      <button type="button" class="slab panel" data-needs>${needs.length ? 'Edit' : 'Add a need'}</button>
+      ${cats.length && needs.length ? '<i class="trk-sep" aria-hidden="true"></i>' : ''}
+      ${cats.map((c) => `<span class="slab">${esc(c)}</span>`).join('')}
+      <button type="button" class="slab panel" data-needs>${tracking ? 'Edit' : 'Add a need'}</button>
     </div>
 
-    ${needs.length ? `
+    ${fits.length ? `
     ${secTitle('Fits your needs', 'Free agents and waivers')}
-    ${fits.length ? `<div class="fa-list">${fits.map(row).join('')}</div>`
-        : `<p class="cp-band foot">Nobody available plays ${esc(needs.join(' or '))} right now. You get an alert the moment someone does.</p>`}` : ''}
+    <div class="fa-list">${fits.map(row).join('')}</div>` : ''}
 
-    ${secTitle('Starred', starred.length ? `${starred.length} player${starred.length === 1 ? '' : 's'}` : '')}
-    ${starred.length ? `<div class="fa-list">${starred.map(row).join('')}</div>`
-        : `<p class="cp-band foot">Star a player, here or in Best adds, to follow him.</p>`}
+    ${starred.length ? `
+    ${secTitle('Starred', `${starred.length} player${starred.length === 1 ? '' : 's'}`)}
+    <div class="fa-list">${starred.map(row).join('')}</div>` : ''}
 
     <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
 }
