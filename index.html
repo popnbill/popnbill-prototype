@@ -3307,7 +3307,28 @@ html:root .cp-app :is(
    ============================================================ */
 
 /* ── Best adds / Tracker ── */
-html:root .cp-app .fa-views { margin-top: -4px; }
+/* A two-way switch, not filter slabs (Max, 2026-12-01: "make them more
+   visible so we understand we can switch"): full width, framed in the
+   slab colour, the side you're on filled, an icon on each side. */
+html:root .cp-app .fa-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px;
+  background: var(--pt-panel); border: 2px solid var(--pt-slab);
+}
+html:root .cp-app .fa-seg-b {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 10px; border: 0; background: transparent; cursor: pointer;
+  color: var(--pt-text-2); font: 700 14px/1 var(--type-text); letter-spacing: .06em; text-transform: uppercase;
+}
+html:root .cp-app .fa-seg-b:hover { color: var(--pt-text); }
+html:root .cp-app .fa-seg-b.on { background: var(--pt-slab); color: var(--pt-on-slab); }
+html:root .cp-app .fa-seg-b:focus-visible { outline: 2px solid var(--pt-text); outline-offset: 2px; }
+/* The unseen alert: ink, not blue (blue is the move) or red (a loss). */
+html:root .cp-app .fa-seg-n {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--pt-text); color: var(--pt-panel);
+  font: 700 11px/18px var(--type-text); font-style: normal; letter-spacing: 0; text-align: center;
+}
+html:root .cp-app .fa-seg-b.on .fa-seg-n { background: var(--pt-on-slab); color: var(--pt-slab); }
 
 /* A row's head and its star share a line; the star is its own button. */
 html:root .cp-app .fa-top { display: flex; align-items: center; gap: 6px; }
@@ -4701,12 +4722,13 @@ function mount(root, opts = {}) {
         if (fv) {
             st.faView = fv.dataset.faview;
             st.trk = null;
-            render(true);
             const a = DATA[st.coach].tracker?.alert;
-            if (st.faView === 'tracker' && a && !st.pushed) {
+            const first = st.faView === 'tracker' && !!a && !st.pushed;
+            if (first)
                 st.pushed = true;
+            render(true);
+            if (first)
                 pt = setTimeout(() => showPush(a), 1400);
-            }
             return;
         }
         /* The star is the only control (Max, 2026-12-01): starred, his
@@ -5867,11 +5889,19 @@ function trackerView(d, st) {
     <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
 }
 function marketScreen(d, st) {
-    /* Best adds or the Tracker: two slabs under the header. */
+    /* Best adds or the Tracker: a full-width two-way switch with icons
+       (Max, 2026-12-01: two slabs didn't read as modes; they looked like
+       the category filters under them). The Tracker carries a count while
+       its alert hasn't been seen. */
+    const seg = (v, icon, label, badge = '') => `
+      <button type="button" class="fa-seg-b${st.faView === v ? ' on' : ''}" data-faview="${v}" aria-pressed="${st.faView === v}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+        <span>${label}</span>${badge}
+      </button>`;
     const views = d.tracker ? `
-    <div class="slabs fa-views" role="group" aria-label="Free agents view">
-      <button type="button" class="slab${st.faView === 'adds' ? '' : ' panel'}" data-faview="adds" aria-pressed="${st.faView === 'adds'}">Best adds</button>
-      <button type="button" class="slab${st.faView === 'tracker' ? '' : ' panel'}" data-faview="tracker" aria-pressed="${st.faView === 'tracker'}">Tracker</button>
+    <div class="fa-seg" role="group" aria-label="Free agents view">
+      ${seg('adds', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>', 'Best adds')}
+      ${seg('tracker', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.6-5.6"/>', 'Tracker', st.pushed ? '' : '<i class="fa-seg-n" aria-label="1 new alert">1</i>')}
     </div>` : '';
     const header = `${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}${views}`;
     if (d.tracker && st.faView === 'tracker')
