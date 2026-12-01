@@ -3234,12 +3234,16 @@ html:root .cp-app .cp-tab.on .cp-tab-i { background: var(--apron-pill); color: v
 /* ── the brand bar: the logo left, the team circle right (Max, 2026-11-30) ── */
 html:root .cp-app .cp-brand {
   flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-  padding: 2px 20px 6px 18px;
+  padding: 4px 20px 10px 18px;
 }
-html:root .cp-app .cp-logo { display: inline-flex; align-items: center; gap: 7px; color: var(--apron-ink); }
-html:root .cp-app .cp-logo-mark { display: block; width: 25px; height: 24px; }
+/* Bigger and wider (Max, 2026-12-01: "le logo et le nom en plus étendu
+   sur la largeur, en plus gros", in every style): 36px, which fills the
+   bar up to the buttons on the right (the lockup is ~235px of the
+   ~240 free). */
+html:root .cp-app .cp-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--apron-ink); }
+html:root .cp-app .cp-logo-mark { display: block; width: 41px; height: 39px; }
 html:root .cp-app .cp-logo-word {
-  font: 400 22px/1 'Permanent Marker', 'Schibsted Grotesk', cursive; letter-spacing: .01em;
+  font: 400 36px/1 'Permanent Marker', 'Schibsted Grotesk', cursive; letter-spacing: .01em;
   color: var(--apron-ink); white-space: nowrap;
 }
 html:root .cp-app .cp-logo-word b { font-weight: inherit; color: var(--pt-move); }
