@@ -229,7 +229,9 @@
 }
 .cp-app .btn.pri { background: var(--pt-slab); color: var(--pt-on-slab); }
 .cp-app .btn.pri:hover { transform: translateX(2px); }
-.cp-app .btn.sec { border: 2px solid var(--pt-text); color: var(--pt-text); }
+/* The outline takes 2px off the padding, so Save it stands as tall as
+   Run it beside it (2026-12-01 check: it was 4px taller). */
+.cp-app .btn.sec { padding: 10px 22px; border: 2px solid var(--pt-text); color: var(--pt-text); }
 .cp-app .btn.sec:hover { background: var(--pt-panel); }
 .cp-app .btn:active { opacity: .9; transform: none; }
 .cp-app .btn.grow { flex: 1 1 0; }
@@ -605,6 +607,11 @@
   display: flex; flex-wrap: wrap; gap: 4px;
   margin: 0 -16px -24px; padding: 8px 16px 12px; background: var(--pt-ground);
 }
+/* One row that scrolls sideways, so no question hides under the composer
+   (2026-12-01 check: the third wrapped out of sight); each one outlined
+   so it reads as a button. */
+html:root .cp-app .as-prompts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html:root .cp-app .as-prompts .slab { flex: 0 0 auto; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--pt-text-2); }
 .cp-app .cp-composer {
   flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
   padding: 10px 10px 10px 14px;
@@ -2866,6 +2873,8 @@ html:root .cp-app .cp-gear {
   position: relative; display: grid; place-items: center; flex: 0 0 auto;
   width: 34px; height: 34px; border-radius: 50%;
   color: var(--pt-text-2); background: var(--pt-panel);
+  /* The cards' hairline, so the button reads on the plain cream ground. */
+  box-shadow: inset 0 0 0 1px var(--pt-line);
 }
 html:root .cp-app .cp-gear:hover { color: var(--pt-text); }
 html:root .cp-app .cp-gear svg { display: block; }
@@ -3574,6 +3583,11 @@ html:root .cp-app :is(.lt-body p, .hm-b, .fa-sim-p > p, .fa-body > p, .msg .bub,
   .trk-news, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub) {
   font-family: var(--type-text); font-size: 14px; line-height: 20px; letter-spacing: 0;
 }
+/* The Assistant's suggested questions read as questions, not labels:
+   sentence case at the note size (they were tracked caps). */
+html:root .cp-app .as-prompts .slab.panel {
+  font: 500 14px/20px var(--type-text); letter-spacing: 0; text-transform: none; padding: 6px 10px;
+}
 /* The alert banner's body, like a note. */
 html:root .cp-app .cp-push-t > span:last-child { font-size: 14px; line-height: 20px; }
 /* 12, the meta line under a name or a value. */
@@ -3945,7 +3959,8 @@ const DATA = {
                games, and 1.5 × 2 = 3 has to flip it. */
             { k: 'STL', mine: '15', theirs: '17', gap: '−2', state: 'l', dir: 1, lock: .46, play: {
                     stand: 'Steals are 2 back with 4 days left. One add closes the gap.', move: 'q1',
-                    start: ['Keep M. Bridges in tonight: 1.1 a game, and he tips off at 10 PM ET.', 'Start J. Suggs every night he plays: 1.6 a game, 3 games left.']
+                    /* No bare ET time: times follow the reader's zone (the GM's rule). */
+                    start: ['Keep M. Bridges in today: 1.1 a game, and his game hasn’t tipped off yet.', 'Start J. Suggs every night he plays: 1.6 a game, 3 games left.']
                 } },
             { k: 'BLK', mine: '13', theirs: '8', gap: '+5', state: 'w', dir: 1, lock: .88 },
             { k: 'TO', mine: '33', theirs: '33', gap: 'even', state: 't', dir: -1, lock: .50, play: {
@@ -3955,12 +3970,14 @@ const DATA = {
         ],
         read: {
             head: 'Steals are the only losing category still in reach.',
-            body: 'You’re 2 steals back with 4 days left and 18 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more times, so leave them.',
+            body: 'You’re 2 steals back with 4 days left and 18 games still to come from your starters. One add closes the gap, and no other losing category is reachable this week. Rebounds need +13 and their center plays 3 more games, so leave them.',
+            /* TO benches Simons alone: Suggs starts every night for steals (the
+               STL advice), so benching him Sunday would contradict it. */
             bullets: [
                 ['STL', '−2 · one add closes the gap', 'go'],
                 ['FT%', '−.023 · Curry’s three games can swing them back', 'hold'],
                 ['REB', '−13 · not winnable this week', 'concede'],
-                ['TO', 'level · sit Simons and Suggs on Sunday', 'watch']
+                ['TO', 'level · sit Simons on Sunday', 'watch']
             ]
         },
         queue: [
@@ -3977,25 +3994,28 @@ const DATA = {
            (Hauser had replaced DiVincenzo on 2026-10-19, who was out long-term:
            no real player is shown as available when he isn't.) Nothing here
            claims anyone's health either way. */
+        /* One stat-line format in both basketball leagues (2026-12-01 check):
+           points / rebounds / assists with their letters, then the player's
+           category in its code, upper case as everywhere else (STL, 3PM). */
         roster: [
-            player('PG', 'D. Garland', 'LAC', '18.2 / 4.1 / 7.8', '1.3 stl'),
-            player('SG', 'A. Simons', 'PHI', '21.4 / 3.2 / 2.9', '2.9 3pm'),
-            player('SF', 'M. Bridges', 'NYK', '16.9 / 6.4 / 3.1', '1.1 stl'),
-            player('PF', 'J. Johnson', 'ATL', '14.2 / 9.8 / 1.4', '1.1 blk'),
-            player('C', 'W. Kessler', 'LAL', '12.8 / 11.2 / 1.6', '2.4 blk'),
-            player('G', 'J. Suggs', 'ORL', '13.6 / 2.8 / 5.2', '1.6 stl'),
-            player('F', 'M. Porter Jr.', 'BKN', '22.6 / 7.4 / 2.8', '3.1 3pm'),
-            player('UT', 'S. Curry', 'GSW', '26.4 / 4.5 / 6.2', '4.5 3pm'),
-            player('BN', 'A. Gordon', 'DEN', '11.4 / 7.1 / 1.9', '.512 fg', 'drop'),
+            player('PG', 'D. Garland', 'LAC', '18.2p / 4.1r / 7.8a', '1.3 STL'),
+            player('SG', 'A. Simons', 'PHI', '21.4p / 3.2r / 2.9a', '2.9 3PM'),
+            player('SF', 'M. Bridges', 'NYK', '16.9p / 6.4r / 3.1a', '1.1 STL'),
+            player('PF', 'J. Johnson', 'ATL', '14.2p / 9.8r / 1.4a', '1.1 BLK'),
+            player('C', 'W. Kessler', 'LAL', '12.8p / 11.2r / 1.6a', '2.4 BLK'),
+            player('G', 'J. Suggs', 'ORL', '13.6p / 2.8r / 5.2a', '1.6 STL'),
+            player('F', 'M. Porter Jr.', 'BKN', '22.6p / 7.4r / 2.8a', '3.1 3PM'),
+            player('UT', 'S. Curry', 'GSW', '26.4p / 4.5r / 6.2a', '4.5 3PM'),
+            player('BN', 'A. Gordon', 'DEN', '11.4p / 7.1r / 1.9a', '.512 FG%', 'drop'),
             /* The full bench (Max, 2026-11-30): real players, on teams whose
                Week 12 games are in GAMES; their lines are sample like the rest. */
-            player('BN', 'P. Pritchard', 'BOS', '14.1 / 3.8 / 3.6', '2.6 3pm'),
-            player('BN', 'C. Braun', 'DEN', '15.3 / 5.9 / 2.4', '.551 fg'),
-            player('BN', 'O. Okongwu', 'ATL', '13.2 / 8.4 / 2.3', '1.2 blk'),
+            player('BN', 'P. Pritchard', 'BOS', '14.1p / 3.8r / 3.6a', '2.6 3PM'),
+            player('BN', 'C. Braun', 'DEN', '15.3p / 5.9r / 2.4a', '.551 FG%'),
+            player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '1.2 BLK'),
             /* The IL holds a retired player, not a current one (Max, 2026-11-30),
                so it says nothing about a real active player's health (the GM's
                guardrail, 2026-10-19). No team, so no games left. */
-            player('IL', 'G. Oden', '', 'Retired', 'placeholder')
+            player('IL', 'G. Oden', '', 'Retired', 'example')
         ],
         /* Removed 2026-10-19: no screen has rendered pathways since the Prime
            Time restyle, and theirs was the old invented week (Thybulle on the
@@ -4022,8 +4042,12 @@ const DATA = {
             chips: [
                 { k: 'STL', need: '+2', verdict: 'Only flip worth a claim.', tone: 'go' },
                 { k: 'FT%', need: '+.024', verdict: 'Free throws are volatile. They can swing back on their own, so don’t spend a move on them.', tone: 'hold' },
-                { k: 'REB', need: '+13', verdict: 'Takes 3 moves and gives back FG%.', tone: 'no' },
-                { k: 'TO', need: '−7', verdict: 'Free: bench Simons and Suggs on Sunday.', tone: 'go' }
+                /* Bigs shoot a high percentage, so rebounders would lift FG%, not
+                   cost it (Max, 2026-12-01). The case against is the moves. */
+                { k: 'REB', need: '+13', verdict: '13 back takes about 3 moves. Bigs would help FG% too, but steals flip with one.', tone: 'no' },
+                /* TO is level (33–33), as the Roster's cell says: "level", not a
+                   gap; and Simons alone sits, Suggs starts for steals. */
+                { k: 'TO', need: 'level', verdict: 'Free: bench Simons on Sunday.', tone: 'go' }
             ],
             picked: 'STL',
             headline: 'You need 2 more steals in the 4 days left.',
@@ -4036,7 +4060,7 @@ const DATA = {
                 { name: 'K. Ellis', team: 'BKN', stat: '1.4 STL/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', why: 'Flips steals on paper too, and nobody else is after him. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
                 { name: 'K. Dunn', team: 'LAC', stat: '1.2 STL/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', why: 'More minutes, but his 2.4 steals only draw you level. Two other managers are in on him too.' }
             ],
-            compare: 'Rebounds would need +13 in four days, roughly three moves, and they would cost you field goals. Free throws can swing on their own. Steals are the only category here that one move decides.'
+            compare: 'Rebounds would need +13 in four days, roughly three moves. Free throws can swing on their own. Steals are the only category here that one move decides.'
         },
         /* The tracker (Max, 2026-12-01). The need is the real week's: Saturday
            has no center (Kessler's Lakers play Thu and Fri, Okongwu's Hawks Thu
@@ -4053,10 +4077,10 @@ const DATA = {
                 { cat: 'STL', why: 'Steals are 2 back with 4 days left: one add flips them.' }
             ],
             players: [
-                { name: 'J. Valanciunas', team: 'DEN', elig: ['C'], status: 'waivers', line: '9.8 / 7.6 / 0.8 blk · 22 mpg',
+                { name: 'J. Valanciunas', team: 'DEN', elig: ['C'], status: 'waivers', line: '9.8p / 7.6r · 0.8 BLK · 22 mpg',
                     news: 'Just dropped in your league. He plays Saturday at Cleveland, your night with no center.',
                     at: '2027-01-06T21:38:00-05:00', until: '2027-01-07T23:00:00-05:00', cost: '1 waiver claim', worth: '+1 GP Saturday', helps: ['REB'] },
-                { name: 'D. Sharpe', team: 'BKN', elig: ['C'], status: 'fa', helps: ['REB'], line: '8.1 / 6.9 / 0.7 blk · 12% rostered',
+                { name: 'D. Sharpe', team: 'BKN', elig: ['C'], status: 'fa', helps: ['REB'], line: '8.1p / 6.9r · 0.7 BLK · 12% rostered',
                     news: 'Free agent. Brooklyn plays Thursday and Saturday.',
                     at: '2027-01-06T09:15:00-05:00', cost: 'Uncontested', worth: '+1 GP Saturday' },
                 { name: 'M. Thybulle', team: 'LAL', elig: ['SG', 'SF'], status: 'fa', starred: true, helps: ['STL'], line: '1.5 STL/g · 31% rostered',
@@ -4065,7 +4089,7 @@ const DATA = {
                 { name: 'K. Dunn', team: 'LAC', elig: ['SG', 'SF'], status: 'fa', starred: true, helps: ['STL'], line: '1.2 STL/g · 44% rostered',
                     news: 'Two managers have claims in on him.',
                     at: '2027-01-05T11:30:00-05:00', cost: 'Contested', worth: 'Ties STL' },
-                { name: 'N. Claxton', team: 'BKN', elig: ['C'], status: 'rostered', starred: true, helps: ['BLK', 'REB'], line: '10.2 / 8.9 / 1.9 blk',
+                { name: 'N. Claxton', team: 'BKN', elig: ['C'], status: 'rostered', starred: true, helps: ['BLK', 'REB'], line: '10.2p / 8.9r · 1.9 BLK',
                     news: 'Rostered in your league. You’ll know the minute he’s dropped.',
                     at: '2027-01-04T09:00:00-05:00' }
             ],
@@ -4085,12 +4109,12 @@ const DATA = {
            facts are the real week's; everything else is sample. */
         alerts: [
             { at: '2027-01-06T21:38:00-05:00', sev: 'ok', head: 'J. Valanciunas was just dropped', body: 'He plays center Saturday, the one night you have none. He’s on waivers, so a claim puts you in line. He’s in your Tracker under Free agents.', act: '', kind: 'wire' },
-            { at: '2027-01-06T21:26:00-05:00', sev: 'warn', head: 'Rookie Get Cookie’s top scorer plays twice more this week', body: 'Their scoring slows after Friday. Your +14 lead in PTS should hold without a move.', act: '', kind: 'star' },
+            { at: '2027-01-06T21:26:00-05:00', sev: 'warn', head: 'Rookie Get Cookie’s top scorer plays 2 more games this week', body: 'Their scoring slows after Friday. Your +14 lead in PTS should hold without a move.', act: '', kind: 'star' },
             { at: '2027-01-06T21:00:00-05:00', sev: 'warn', head: 'M. Bridges plays tonight', body: 'The Knicks are at Golden State, the last tip-off of the night. He’s already in your lineup, so there’s nothing to do.', act: '', kind: 'star' },
             { at: '2027-01-06T20:40:00-05:00', sev: 'auto', head: 'Example: how an injury alert reads', body: 'When a starter is ruled out, you get one alert with the replacement already picked, and only if it changes your week. Nobody on this sample roster is injured.', act: '', kind: 'injury' },
             { at: '2027-01-06T19:40:00-05:00', sev: 'ok', head: 'M. Thybulle is still on the wire', body: '31% rostered and nobody has claimed him. The Lakers play Thursday and Friday, and his steals flip STL.', act: '', kind: 'wire' },
-            { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more times this week', body: 'Rebounds stay out of reach at −13. PopnBill isn’t spending a move on them.', act: '', kind: 'trend' },
-            { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'S. Curry and J. Suggs play three more times each', body: 'Golden State plays tonight, Thursday and Saturday; Orlando Thursday, Friday and Sunday. They carry more of your points, threes and assists from here than anyone else.', act: '', kind: 'star' },
+            { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more games this week', body: 'Rebounds stay out of reach at −13. PopnBill isn’t spending a move on them.', act: '', kind: 'trend' },
+            { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'S. Curry and J. Suggs play 3 more games each', body: 'Golden State plays tonight, Thursday and Saturday; Orlando Thursday, Friday and Sunday. They carry more of your points, threes and assists from here than anyone else.', act: '', kind: 'star' },
             { at: '2027-01-06T13:40:00-05:00', sev: 'info', head: 'Thursday is the big night: 12 games', body: 'Six of your starters play. With Thybulle, seven of your eight slots are full.', act: '', kind: 'trend' },
             { at: '2027-01-05T18:10:00-05:00', sev: 'ok', head: 'Waiver claim processed: you won M. Bridges', body: 'Claim placed Sunday. Two other managers were in on him, and you had the higher waiver priority.', act: '', kind: 'wire' },
             { at: '2027-01-05T11:30:00-05:00', sev: 'ok', head: 'Two managers have claims in on K. Dunn', body: 'That’s why PopnBill has him third, behind two players you can actually get.', act: '', kind: 'wire' },
@@ -4099,7 +4123,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'why not just trade for a center instead of streaming?' },
             { who: 'pop', text: 'Because you don’t need rebounds, you need one week of steals. A center trade costs you a top-30 player for a category you’re down 13 in. You’d still lose REB, and you’d weaken AST and STL doing it.' },
-            { who: 'pop', text: 'If you want a center, look again after Week 16, when the two teams below you start selling. Right now the whole matchup is one waiver claim.', card: { title: 'Add M. Thybulle · drop A. Gordon', meta: 'Flips STL · +1 cat' } }
+            { who: 'pop', text: 'If you want a center, look again after Week 16, when the two teams below you start selling. Right now the whole matchup is one waiver claim.', card: { title: 'Add M. Thybulle, drop A. Gordon', meta: 'Flips STL · +1 cat' } }
         ]
     },
     /* ───────────────────  POP · BASKETBALL · POINTS LEAGUE  ───────────────────
@@ -4203,7 +4227,7 @@ const DATA = {
             player('BN', 'P. Pritchard', 'BOS', '14.1p / 3.8r / 3.6a', '24.7 FP'),
             player('BN', 'C. Braun', 'DEN', '15.3p / 5.9r / 2.4a', '26.1 FP'),
             player('BN', 'O. Okongwu', 'ATL', '13.2p / 8.4r / 2.3a', '27.3 FP'),
-            player('IL', 'G. Oden', '', 'Retired', 'placeholder')
+            player('IL', 'G. Oden', '', 'Retired', 'example')
         ],
         /* Removed 2026-10-19, as in the 9-CAT league above. */
         pathways: [],
@@ -4246,7 +4270,7 @@ const DATA = {
             { at: '2027-01-06T21:26:00-05:00', sev: 'warn', head: 'M. Bridges plays three times this week', body: 'Monday, tonight and Friday. At 29.4 points a game, he’s a big part of your games edge.', act: '', kind: 'star' },
             { at: '2027-01-06T21:00:00-05:00', sev: 'ok', head: 'M. Thybulle is still on the wire', body: 'Uncontested, and the Lakers play Thursday and Friday, both nights you have an open slot.', act: '', kind: 'wire' },
             { at: '2027-01-06T20:40:00-05:00', sev: 'auto', head: 'Example: how an injury alert reads', body: 'When a starter is ruled out, you get one alert with a replacement who plays that night, picked before lineups lock. Nobody on this sample roster is injured.', act: '', kind: 'injury' },
-            { at: '2027-01-06T19:40:00-05:00', sev: 'warn', head: 'J. Suggs plays three more times', body: 'Orlando has Thursday, Friday and Sunday. At 26.9 a game, he’s worth about 80 points to you from here.', act: '', kind: 'star' },
+            { at: '2027-01-06T19:40:00-05:00', sev: 'warn', head: 'J. Suggs plays 3 more games', body: 'Orlando has Thursday, Friday and Sunday. At 26.9 a game, he’s worth about 80 points to you from here.', act: '', kind: 'star' },
             { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Desert Foxes are out of waiver moves', body: 'They used their last add this morning. Their 13 games are locked, so anything you add from here is a straight gain.', act: '', kind: 'trend' },
             { at: '2027-01-06T16:40:00-05:00', sev: 'ok', head: 'K. Ellis is free on the wire', body: '8% rostered. Brooklyn plays Thursday and Saturday. He’s the backup if Thybulle goes.', act: '', kind: 'wire' },
             { at: '2027-01-06T13:40:00-05:00', sev: 'warn', head: 'W. Kessler plays Thursday and Friday', body: 'Back-to-back home games. At 33.6 a game, that’s about 67 points.', act: '', kind: 'star' },
@@ -4257,7 +4281,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'is thybulle really worth my top claim? he’s not that good' },
             { who: 'pop', text: 'In a points league, you’re not buying his talent, you’re buying his schedule. He plays Thursday and Friday, and you have an open slot both nights. That’s two games for one claim.' },
-            { who: 'pop', text: 'Gordon is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday and Sunday have five open slots each.', card: { title: 'Add M. Thybulle · drop A. Gordon', meta: '+2 GP · 1 claim' } }
+            { who: 'pop', text: 'Gordon is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday and Sunday have five open slots each.', card: { title: 'Add M. Thybulle, drop A. Gordon', meta: '+2 GP · 1 claim' } }
         ]
     },
     /* ─────────────────────────  BILL · FOOTBALL  ───────────────────────── */
@@ -4396,7 +4420,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'is it insane to drop my kicker on a wednesday' },
             { who: 'bill', text: 'It is the single most profitable thing you can do in a fantasy football week and almost nobody does it. A kicker scores 8 points. A starting tight end scores 12. You are trading a Sunday-morning inconvenience for four points a week.' },
-            { who: 'bill', text: 'The only real risk is a run on kickers in a 10-team league, which has happened twice in this league in three seasons. I will re-add one for you at 11:00 Sunday. If the wire is empty, I will tell you Saturday night and we abort.', card: { title: 'Add R. Castille · drop A. Lindqvist', meta: '+3.4 proj pts · 74% confidence' } }
+            { who: 'bill', text: 'The only real risk is a run on kickers in a 10-team league, which has happened twice in this league in three seasons. I will re-add one for you at 11:00 Sunday. If the wire is empty, I will tell you Saturday night and we abort.', card: { title: 'Add R. Castille, drop A. Lindqvist', meta: '+3.4 proj pts · 74% confidence' } }
         ]
     },
     /* ───────────────────  BILL · FOOTBALL · FULL PPR  ───────────────────
@@ -5385,7 +5409,8 @@ function mount(root, opts = {}) {
         if (!c?.play)
             return;
         const q = c.play.move ? d.queue.find((x) => x.id === c.play.move) : undefined;
-        const where = c.state === 'l' ? 'Losing, but in reach' : c.state === 'w' ? 'Winning, but close' : 'Tied';
+        /* The same words as My week's rows: trailing, leading, level. */
+        const where = c.state === 'l' ? 'Trailing, but in reach' : c.state === 'w' ? 'Leading, but close' : 'Level';
         openSheet(`
       <h3>${esc(catName(c.k))}: ${esc(c.mineNow)} vs ${esc(c.theirs)}</h3>
       <p class="sub">${where}. ${esc(c.play.stand)}</p>
@@ -6300,7 +6325,10 @@ function marketScreen(d, st) {
     /* The Tracker carries a count while its alert hasn't been seen. */
     const views = d.tracker ? segGroup('Free agents view', segBtn('data-faview="adds"', st.faView === 'adds', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>', 'Best adds')
         + segBtn('data-faview="tracker"', st.faView === 'tracker', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.6-5.6"/>', 'Tracker', st.pushed ? '' : '<i class="fa-seg-n" aria-label="1 new alert">1</i>')) : '';
-    const header = `${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}${views}`;
+    /* The title is the tab's name, and "moves", the word Home and My week
+       use (2026-12-01 check: "Free agent market" and "adds left" were the
+       odd ones out). */
+    const header = `${head(`${esc(d.league.platform)} waivers · ${d.league.moves} moves left`, 'Free agents')}${views}`;
     if (d.tracker && st.faView === 'tracker')
         return header + trackerView(d, st);
     const sp = d.specialist;
@@ -6577,7 +6605,7 @@ function weekScreen(d, st) {
        standing note called them "settled" beside tiles that say "Likely"). */
     const left = daysLeft(SAMPLE_NOW, SAMPLE_WEEK.end);
     const byCat = `
-    ${secTitle(`${pr.rows.length} categories ${infoBtn(st, 'cats', 'What Likely won means')}`, `${esc(left)} days left`)}
+    ${secTitle(`${pr.rows.length} categories ${infoBtn(st, 'cats', 'What Likely won means')}`, 'You · them')}
     ${tipBox(st, 'cats', `Likely won or lost: the gap is too wide to close in the ${left} days left, barring a surprise. Leading, trailing and toss-up can still swing. Nothing is final until the week ends.`)}
     <div class="cp-band wk-cats">
       ${pr.rows.map((c) => {
@@ -6667,8 +6695,9 @@ function coachScreen(d, st) {
            says so instead of offering it again. */
         cls: 'done', tag: 'Done', title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
     }) : m.card ? lowerThird({
-        cls: 'hot',
-        tag: `Suggested move${m.card.meta ? ` · ${esc(m.card.meta.split('·')[0].trim())}` : ''}`,
+        /* "Best move", as on My week; the card's line already says what
+           it flips, so the tag doesn't repeat it (2026-12-01 check). */
+        cls: 'hot', tag: 'Best move',
         title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
         actions: `
             <button type="button" class="btn pri move" data-run="chat${i}" data-label="${esc(m.card.title)}"
