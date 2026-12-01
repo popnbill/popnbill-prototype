@@ -3030,6 +3030,18 @@ html:root .cp-app .rs-opp {
 html:root .cp-app .rs-opp-n { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--pt-text); }
 html:root .cp-app .rs-opp-n .micro { color: var(--pt-text-2); }
 html:root .cp-app .rs-gm b { color: var(--pt-text); }
+
+/* My week's total games line (Max, 2026-12-01): the label, then
+   "26 vs 22 (+4)" big, the edge green ahead and red behind. */
+html:root .cp-app .wk-gl { display: flex; flex-direction: column; gap: 2px; }
+html:root .cp-app .wk-gl .micro { color: var(--pt-text-2); }
+html:root .cp-app .wk-gl b { color: var(--pt-text); white-space: nowrap; }
+html:root .cp-app .wk-gl i { font-style: normal; color: var(--pt-text-2); }
+html:root .cp-app .wk-gl em { font-style: normal; color: var(--pt-text-2); }
+html:root .cp-app .wk-gl em.up { color: var(--pt-win); }
+html:root .cp-app .wk-gl em.down { color: var(--pt-loss); }
+/* The Assistant's own alert sits first in the chat, a kicker over it. */
+html:root .cp-app .msg.alert .bub { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--pt-text); }
 html:root .cp-app .rs-row {
   display: flex; align-items: center; gap: 10px;
   padding: 0 12px 0 10px; border: 0; border-radius: 0;
@@ -3510,7 +3522,7 @@ html:root .cp-app .cp-push-t > span:last-child { font: 400 13px/17px var(--type-
 html:root .cp-app { text-wrap: pretty; }
 
 /* ── display: Anton ── */
-html:root .cp-app :is(.hm-head h1, .cp-sheet h3, .cp-sheet .lead, .vs-v b, .rs-col b, .fa-sim-b .now) {
+html:root .cp-app :is(.hm-head h1, .cp-sheet h3, .cp-sheet .lead, .vs-v b, .rs-col b, .fa-sim-b .now, .wk-gl b) {
   font-family: var(--type-display); font-weight: 400; font-style: normal;
   font-size: 34px; line-height: 38px; letter-spacing: .01em;
 }
@@ -3984,12 +3996,13 @@ const DATA = {
             /* Filled from the real schedule below DATA: see weekDays(). */
             days: [],
             /* Games left from now on: your starters 18 (real), theirs 15
-               (sample). Open slots Thu 2, Fri 4, Sat 5, Sun 5: 16. */
-            gpMine: 18, gpTheirs: 15,
+               (sample); with the bench, your 26 (real) against their 22
+               (sample). Open slots Thu 2, Fri 4, Sat 5, Sun 5: 16. The lanes
+               no longer repeat the games edge: My week shows it once, big. */
+            gpMine: 18, gpTheirs: 15, gpTheirsAll: 22,
             lanes: [
                 { label: 'Empty slots you can fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
-                { label: 'Opponent empty slots', value: '2 · near-capped', tone: 'n' },
-                { label: 'Games-played edge', value: '+3 · Thursday adds can widen it', tone: 'go' }
+                { label: 'Opponent empty slots', value: '2 · near-capped', tone: 'n' }
             ],
             note: 'Thursday is the big night: twelve games, and six of your starters play. The weekend is where your open slots are.'
         },
@@ -4046,6 +4059,14 @@ const DATA = {
                     at: '2027-01-04T09:00:00-05:00' }
             ],
             alert: { name: 'J. Valanciunas', head: 'J. Valanciunas was just dropped', body: 'A center who plays Saturday, your night with none. He’s on waivers: claim him before they clear.' }
+        },
+        /* True to the schedule: Gordon (DEN) plays Thu @ CHA and Sat @ CLE,
+           from the bench; Thybulle (LAL) plays Thu and Fri and flips steals. */
+        idle: {
+            name: 'A. Gordon',
+            head: 'Drop A. Gordon?',
+            body: '2 games left, both from your bench. M. Thybulle would start and flip steals.',
+            say: 'Heads-up on A. Gordon: 2 games left and he sits on your bench, so they only count on a night a starter is off. M. Thybulle plays Thursday and Friday and flips steals. Worth the drop: the move is below.',
         },
         /* Three stories a shelf, so every filter shows more than one (the
            client, 2026-10-19). No injury news about a real player: the one
@@ -4104,8 +4125,9 @@ const DATA = {
             mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+250',
             gpMine: 18, gpTheirs: 13, slots: 2,
             tiles: [
-                { l: 'Margin now', v: '+43.4', n: '', tone: 'go' },
-                { l: 'Games edge', v: '+5', n: '', tone: 'go' }
+                /* The games edge tile is gone: My week's total games line says it
+                   once (Max, 2026-12-01, no repeated games-left counts). */
+                { l: 'Margin now', v: '+43.4', n: '', tone: 'go' }
             ]
         },
         /* Drafting. Remove this block, or set live:false, once the season starts.
@@ -4177,7 +4199,8 @@ const DATA = {
         week: {
             /* The 9-CAT bars: the same schedule, the same players. */
             days: [],
-            gpMine: 18, gpTheirs: 13,
+            /* With the bench: your 26 (real) against their 20 (sample). */
+            gpMine: 18, gpTheirs: 13, gpTheirsAll: 20,
             lanes: [
                 { label: 'Empty slots you can still fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
                 { label: 'Opponent moves left', value: '0 · out of moves', tone: 'n' },
@@ -4719,6 +4742,7 @@ function initialState(opts) {
         needCats: null,
         trk: null,
         pushed: false,
+        idled: false,
         tip: null,
         weekView: 'total',
         savedOpen: false,
@@ -4829,7 +4853,18 @@ function mount(root, opts = {}) {
             if (g.dataset.view)
                 st.weekView = g.dataset.view;
             st.moving = null;
+            /* The first visit to the Roster drops in the app's own alert about
+               a player not worth his spot, once (Max, 2026-12-01: the app warns,
+               the rows don't count games). Tapping it opens the Assistant. */
+            const idle = DATA[st.coach].idle;
+            const firstRoster = st.screen === 'roster' && !!idle && !st.idled;
+            if (firstRoster)
+                st.idled = true;
             render();
+            if (firstRoster) {
+                clearTimeout(pt);
+                pt = setTimeout(() => showPush(idle, 'coach'), 1400);
+            }
             return;
         }
         const pw = t.closest('[data-pw]');
@@ -4972,6 +5007,12 @@ function mount(root, opts = {}) {
         if (t.closest('[data-pushopen]')) {
             const a = DATA[st.coach].tracker?.alert;
             hidePush();
+            if (pushTo === 'coach') {
+                closeSheet();
+                st.screen = 'coach';
+                render();
+                return;
+            }
             if (a) {
                 closeSheet();
                 st.screen = 'market';
@@ -5423,7 +5464,7 @@ function mount(root, opts = {}) {
          aria-label="${h}${ok ? '' : `, ${why}`}" title="${ok ? h : why}"></button>`;
         return `
       <div class="wl-brand">${BRAND}</div>
-      <div class="cs-slab">Projected final · 18 games left</div>
+      <div class="cs-slab">Projected final · Leading</div>
       <h3>Your colours</h3>
       <p class="micro cs-h">Main colour</p>
       <div class="cs-grid" role="group" aria-label="Main colour">${PALETTE().map((h) => sw('cmain', h, mainOk(h), h === c.dark || nearTwin(h, c.dark), 'too light: the text on it wouldn’t read')).join('')}</div>
@@ -5491,7 +5532,11 @@ function mount(root, opts = {}) {
        it opens the Tracker on that player. It goes after 6 s. */
     let pt;
     let ph;
-    function showPush(a) {
+    /* Where a tap on the banner leads: the Tracker (a player moved on the
+       wire) or the Assistant (a player of yours worth dropping). */
+    let pushTo = 'tracker';
+    function showPush(a, to = 'tracker') {
+        pushTo = to;
         const el = $('.cp-push');
         el.innerHTML = `
       <span class="cp-push-i" aria-hidden="true">${PUSH_MARK}</span>
@@ -5500,7 +5545,7 @@ function mount(root, opts = {}) {
         <b>${esc(a.head)}</b>
         <span>${esc(a.body)}</span>
       </span>`;
-        el.setAttribute('aria-label', `Alert: ${a.head}. ${a.body} Open it in the Tracker.`);
+        el.setAttribute('aria-label', `Alert: ${a.head}. ${a.body} Open it in the ${to === 'coach' ? 'Assistant' : 'Tracker'}.`);
         el.hidden = false;
         requestAnimationFrame(() => el.classList.add('on'));
         clearTimeout(ph);
@@ -6041,7 +6086,11 @@ function rosterScreen(d, st) {
     };
     const idx = (want) => slots.map((s, i) => (want(s) ? i : -1)).filter((i) => i >= 0);
     const starters = idx(isStartSlot), bench = idx((s) => s === 'BN'), il = idx((s) => s === 'IL');
-    const gpOf = (ix) => ix.reduce((n, i) => n + (byName(seats[i])?.gp ?? 0), 0);
+    /* A section's title says who plays today, or nothing when nobody does. */
+    const today = (ix) => {
+        const n = ix.filter((i) => playsToday(byName(seats[i])?.team)).length;
+        return n ? `${n} play${n === 1 ? 's' : ''} today` : '';
+    };
     const moving = st.moving ? `
     <div class="rs-moving" role="status">
       <span>Moving <b>${esc(st.moving)}</b>: tap a lit position to swap.</span>
@@ -6067,7 +6116,9 @@ function rosterScreen(d, st) {
     /* Under the score, the opponent big and the games each side has left
        (Max, 2026-12-01: replaces the roster's games paragraph and the
        "You vs" label). Mine are the starters' games, the ones that count,
-       so they follow every lineup edit. */
+       so they follow every lineup edit. This block is the Roster's only
+       games-left count: the Starters and Bench titles say who plays today,
+       and a row shows none (it's in the player's sheet). */
     return `
     ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
 
@@ -6097,11 +6148,11 @@ function rosterScreen(d, st) {
     </section>
 
     ${moving}
-    ${secTitle('Starters', `${pr.gp} games left · ${starters.filter((i) => playsToday(byName(seats[i])?.team)).length} today`)}
+    ${secTitle('Starters', today(starters))}
     <div class="rs-list">${starters.map(row).join('')}</div>
 
     ${bench.length ? `
-      ${secTitle('Bench', `${games(gpOf(bench))} left`)}
+      ${secTitle('Bench', today(bench))}
       <div class="rs-list">${bench.map(row).join('')}</div>` : ''}
 
     ${il.length ? `
@@ -6413,6 +6464,12 @@ function draftScreen(d, st) {
    moves; Save drops it into the queue directly underneath, where it can
    still be run or discarded. A points league has no categories, so it
    loses the toggle and reads its margin instead of a record. */
+/** Games left on the roster, starters + bench, as seated now (the
+    injured list's don't count). */
+function rosterGp(d, st) {
+    const seats = seatsOf(d, st);
+    return slotsOf(d).reduce((n, s, i) => n + (s === 'IL' || !seats[i] ? 0 : d.roster.find((r) => r.name === seats[i])?.gp ?? 0), 0);
+}
 function weekScreen(d, st) {
     const pr = project(d, st);
     const pace = d.board === 'pace' ? d.pace : undefined;
@@ -6444,10 +6501,22 @@ function weekScreen(d, st) {
       ${d.week.days.some((x) => x.first) ? `<p>First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
       <div class="lanes">${d.week.lanes.map((l) => `
         <div class="lane"><span class="l">${esc(l.label)}</span><span class="v">${esc(l.value)}</span></div>`).join('')}</div>`);
-    const gpLine = `${pr.gp} games left · ${esc(d.opponent.name)} ${d.week.gpTheirs}`;
-    const final = pace
+    /* Total games left, starters + bench, mine against theirs, with the
+       edge in green or red (Max, 2026-12-01: "fais-le ressortir", no
+       names). It replaces the games line in the scorebug's header; a
+       league without the opponent's total (football) keeps that line. */
+    const theirsAll = d.week.gpTheirsAll;
+    const mineAll = rosterGp(d, st);
+    const edge = theirsAll == null ? 0 : mineAll - theirsAll;
+    const gamesLine = theirsAll == null ? '' : `
+    <div class="cp-band wk-gl">
+      <span class="micro">Total games left · starters + bench</span>
+      <b>${mineAll} <i>vs</i> ${theirsAll} <em class="${edge > 0 ? 'up' : edge < 0 ? 'down' : ''}">(${edge > 0 ? '+' : edge < 0 ? '−' : ''}${Math.abs(edge)})</em></b>
+    </div>`;
+    const gpLine = theirsAll == null ? `${pr.gp} games left · ${esc(d.opponent.name)} ${d.week.gpTheirs}` : '';
+    const final = (pace
         ? scorebug('Projected final', gpLine, esc(pace.proj), `Leading<i>Projected margin</i>`)
-        : scorebug('Projected final', gpLine, esc(pr.record), pr.w > pr.l ? 'Leading' : pr.w < pr.l ? 'Trailing' : 'Tied');
+        : scorebug('Projected final', gpLine, esc(pr.record), pr.w > pr.l ? 'Leading' : pr.w < pr.l ? 'Trailing' : 'Tied')) + gamesLine;
     /* Won is green, lost red — the same rule as everywhere. A
        points league's two tiles are the margin and the games edge. */
     const tiles = pace
@@ -6500,7 +6569,7 @@ function weekScreen(d, st) {
     const q = d.queue[0];
     const savedIds = Object.keys(st.saved);
     return `
-    ${head(`vs ${esc(d.opponent.name)} · ${esc(clockLeft)}`, 'My week')}
+    ${head(esc(clockLeft), 'My week')}
 
     ${pace ? '' : segGroup('How to read the week', 
     /* Total: a scoreboard split in two; By category: a list. */
@@ -6553,10 +6622,15 @@ function coachScreen(d, st) {
         d.queue[0] ? 'What does that move cost me?' : 'Anything urgent today?',
     ];
     const q = d.queue[0];
+    /* The app's own word about a player not worth his spot (the push's
+       twin), first in the chat until the move that drops him has run. */
+    const idle = d.idle && !(q && st.ran[q.id]) && !Object.keys(st.ran).some((k) => k.startsWith('chat'))
+        ? `<div class="msg coach alert"><div class="bub"><span class="micro">Roster alert</span>${esc(d.idle.say)}</div></div>` : '';
     return `
     ${head('Reads your roster, matchup and the wire', 'Assistant', '', false)}
 
     <div class="chat">
+      ${idle}
       ${d.chat.map((m, i) => `
         <div class="msg ${m.who === 'me' ? 'me' : 'coach'}"><div class="bub">${esc(m.text)}</div></div>
         ${m.card && (st.ran[`chat${i}`] || (q && st.ran[q.id])) ? lowerThird({
