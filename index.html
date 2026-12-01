@@ -3547,7 +3547,7 @@ html:root .cp-app .fa-seg-b {
 }
 /* 14, notes and the body of a card. */
 html:root .cp-app :is(.lt-body p, .hm-b, .fa-sim-p > p, .fa-body > p, .msg .bub, .cp-composer .in,
-  .recap-r .v, .ip-list, .tz-r .c, .pick p, .vs-more, .rs-more, .trk-on, .cp-tip, .cp-tip p,
+  .recap-r .v, .ip-list, .tz-r .c, .pick p, .vs-more, .trk-on, .cp-tip, .cp-tip p,
   .trk-news, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub) {
   font-family: var(--type-text); font-size: 14px; line-height: 20px; letter-spacing: 0;
 }
@@ -6087,8 +6087,7 @@ function rosterScreen(d, st) {
       </div>
       ${pace
         ? `<p class="rs-scoring">${esc(d.scoring || '')}</p>`
-        : `<div class="rs-cats">${cells}</div>
-           <button type="button" class="rs-more" data-go="week" data-view="cats">Every category in My week →</button>`}
+        : `<div class="rs-cats">${cells}</div>`}
     </section>
 
     ${moving}
@@ -6216,21 +6215,23 @@ function trackerView(d, st) {
 
     <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
 }
-function marketScreen(d, st) {
-    /* Best adds or the Tracker: a full-width two-way switch with icons
-       (Max, 2026-12-01: two slabs didn't read as modes; they looked like
-       the category filters under them). The Tracker carries a count while
-       its alert hasn't been seen. */
-    const seg = (v, icon, label, badge = '') => `
-      <button type="button" class="fa-seg-b${st.faView === v ? ' on' : ''}" data-faview="${v}" aria-pressed="${st.faView === v}">
+/* A screen's two views as one full-width switch with icons (Max,
+   2026-12-01: two slabs didn't read as modes; they looked like the
+   category filters under them). Free agents (Best adds / Tracker) and
+   My week (Total / By category) share it. `attr` is the button's
+   data attribute, e.g. data-faview="adds". */
+const segBtn = (attr, on, icon, label, badge = '') => `
+      <button type="button" class="fa-seg-b${on ? ' on' : ''}" ${attr} aria-pressed="${on}">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
         <span>${label}</span>${badge}
       </button>`;
-    const views = d.tracker ? `
-    <div class="fa-seg" role="group" aria-label="Free agents view">
-      ${seg('adds', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>', 'Best adds')}
-      ${seg('tracker', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.6-5.6"/>', 'Tracker', st.pushed ? '' : '<i class="fa-seg-n" aria-label="1 new alert">1</i>')}
-    </div>` : '';
+const segGroup = (label, buttons) => `
+    <div class="fa-seg" role="group" aria-label="${esc(label)}">${buttons}
+    </div>`;
+function marketScreen(d, st) {
+    /* The Tracker carries a count while its alert hasn't been seen. */
+    const views = d.tracker ? segGroup('Free agents view', segBtn('data-faview="adds"', st.faView === 'adds', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>', 'Best adds')
+        + segBtn('data-faview="tracker"', st.faView === 'tracker', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.6-5.6"/>', 'Tracker', st.pushed ? '' : '<i class="fa-seg-n" aria-label="1 new alert">1</i>')) : '';
     const header = `${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}${views}`;
     if (d.tracker && st.faView === 'tracker')
         return header + trackerView(d, st);
@@ -6495,11 +6496,10 @@ function weekScreen(d, st) {
     return `
     ${head(`vs ${esc(d.opponent.name)} · ${esc(clockLeft)}`, 'My week')}
 
-    ${pace ? '' : `
-    <div class="slabs" role="group" aria-label="How to read the week">
-      <button type="button" class="slab${view === 'total' ? '' : ' panel'}" data-weekview="total" aria-pressed="${view === 'total'}">Total</button>
-      <button type="button" class="slab${view === 'cats' ? '' : ' panel'}" data-weekview="cats" aria-pressed="${view === 'cats'}">By category</button>
-    </div>`}
+    ${pace ? '' : segGroup('How to read the week', 
+    /* Total: a scoreboard split in two; By category: a list. */
+    segBtn('data-weekview="total"', view === 'total', '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12"/>', 'Total')
+        + segBtn('data-weekview="cats"', view === 'cats', '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17" r="1"/>', 'By category'))}
 
     ${view === 'total' ? total : byCat}
 
