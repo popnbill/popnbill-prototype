@@ -3643,6 +3643,9 @@ html:root .cp-app .rs-vs em { font: 500 10px/14px var(--type-label); font-style:
 html:root .cp-app .cp-info { font: 700 14px/1 var(--type-text); font-style: normal; }
 
 /* ============================================================
+   Soft and Hybrid, trial styles (Hybrid = Soft's type on Classic's
+   shapes; see the two parts below).
+
    Soft, a trial style (Max, 2026-12-01: "au niveau police et
    harmonisation readability, est-ce que ça serait pas bien de tendre
    vers le screenshot de droite ?"). Shown only when the app carries
@@ -3670,8 +3673,13 @@ html:root .cp-app .cp-style-btn {
 }
 html:root .cp-app .v1 { font-style: normal; }
 
+/* ════ TYPE: Soft and Hybrid ════
+   Hybrid (Max, same day: "I like fonts from Soft but keep the squares /
+   rectangles from Classic") takes this part only: Soft's type on
+   Classic's square shapes and solid chips. */
+
 /* ── labels: Inter, sentence case, no tracking ── */
-html:root .cp-app.cp-app[data-style="soft"] :is(
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) :is(
   .slab, .micro, .hm-kicker, .sec-title p, .bug-h, .bug-l, .vs-rec, .vs-cap, .lt-tag span,
   .hm-kick, .hm-when, .hm-act, .rs-pos, .rs-cat i, .rs-cat b, .rs-vs b, .rs-vs em, .rs-scoring,
   .fact span, .wk-cat, .wk-cat .st, .wk-cat .v > i, .wk-saved, .lane .v, .fa-meta, .fa-imp i,
@@ -3682,12 +3690,23 @@ html:root .cp-app.cp-app[data-style="soft"] :is(
   letter-spacing: 0; text-transform: none;
 }
 /* A card's header band reads at the note size, like a heading. */
-html:root .cp-app.cp-app[data-style="soft"] :is(.bug-h, .lt-tag span) { font-size: 14px; line-height: 20px; font-weight: 600; }
-html:root .cp-app.cp-app[data-style="soft"] .cp-demo { font-size: 12px; line-height: 16px; }
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) :is(.bug-h, .lt-tag span) { font-size: 14px; line-height: 20px; font-weight: 600; }
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .cp-demo { font-size: 12px; line-height: 16px; }
 /* Every list row's lines at the note size, as the Roster's already are. */
-html:root .cp-app.cp-app[data-style="soft"] .rs-nm > span { font-size: 14px; line-height: 20px; }
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .rs-nm > span { font-size: 14px; line-height: 20px; }
 /* A row's key number in bold, the rest in grey: "1.5 STL/g · 31% rostered". */
-html:root .cp-app.cp-app[data-style="soft"] .v1 { font-weight: 700; color: var(--pt-text); }
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .v1 { font-weight: 700; color: var(--pt-text); }
+/* A free agent's impact in the text face on one line: "+1 cat", in green
+   when it gains. Soft adds a pill around it (below); Hybrid keeps it bare. */
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .fa-imp {
+  display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px;
+  font: 600 14px/20px var(--type-text); letter-spacing: 0; white-space: nowrap; text-align: left;
+  color: var(--pt-text);
+}
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .fa-imp.up { color: var(--pt-win); }
+html:root .cp-app.cp-app:is([data-style="soft"], [data-style="hybrid"]) .fa-imp i { font: inherit; color: inherit; }
+
+/* ════ SHAPES: Soft only ════ */
 
 /* ── round corners ── */
 /* Cards; the ones with a coloured header band clip it to the corner. */
@@ -3725,15 +3744,12 @@ html:root .cp-app.cp-app[data-style="soft"] :is(.slab.lost, .wk-cat .slab.lost) 
 }
 /* A free agent's impact as a pill: "+1 cat" green, "Tie" neutral. */
 html:root .cp-app.cp-app[data-style="soft"] .fa-imp {
-  display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px; padding: 4px 12px; border-radius: 999px;
-  white-space: nowrap; text-align: left;
-  font: 600 14px/20px var(--type-text); letter-spacing: 0;
-  background: color-mix(in srgb, var(--pt-text) 8%, var(--pt-panel)); color: var(--pt-text);
+  padding: 4px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--pt-text) 8%, var(--pt-panel));
 }
 html:root .cp-app.cp-app[data-style="soft"] .fa-imp.up {
-  background: color-mix(in srgb, var(--pt-win) 16%, var(--pt-panel)); color: var(--pt-win);
+  background: color-mix(in srgb, var(--pt-win) 16%, var(--pt-panel));
 }
-html:root .cp-app.cp-app[data-style="soft"] .fa-imp i { font: inherit; color: inherit; }
 
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
@@ -4935,19 +4951,26 @@ function mount(root, opts = {}) {
     /* Classic or Soft (Max, 2026-12-01: "tendre vers le screenshot de
        droite", a trial to compare before he decides). CSS only, in
        app-soft.css; remembered on this device; the button is temporary. */
+    /* Hybrid (Max, same day: "I like fonts from Soft but keep the squares /
+       rectangles from Classic"): Soft's type on Classic's shapes. */
     let style = 'classic';
     try {
-        if (localStorage.getItem(STYLE_KEY) === 'soft')
-            style = 'soft';
+        const s = localStorage.getItem(STYLE_KEY);
+        if (s && STYLES.includes(s))
+            style = s;
     }
     catch { /* private mode */ }
     root.dataset.style = style;
     root.innerHTML = shell();
     const $ = (sel) => root.querySelector(sel);
-    const styleLabel = () => { const b = $('.cp-style-btn'); if (b) {
-        b.textContent = root.dataset.style === 'soft' ? 'Soft' : 'Classic';
-        b.setAttribute('aria-label', `Style: ${b.textContent}. Tap to switch`);
-    } };
+    const styleLabel = () => {
+        const b = $('.cp-style-btn');
+        if (!b)
+            return;
+        const s = root.dataset.style || 'classic';
+        b.textContent = s[0].toUpperCase() + s.slice(1);
+        b.setAttribute('aria-label', `Style: ${b.textContent}. Tap for the next one`);
+    };
     styleLabel();
     const body = () => $('.cp-body');
     /* ---------- render ---------- */
@@ -5278,7 +5301,8 @@ function mount(root, opts = {}) {
             return;
         }
         if (t.closest('[data-styletoggle]')) {
-            root.dataset.style = root.dataset.style === 'soft' ? 'classic' : 'soft';
+            const i = STYLES.indexOf(root.dataset.style || 'classic');
+            root.dataset.style = STYLES[(i + 1) % STYLES.length];
             try {
                 localStorage.setItem(STYLE_KEY, root.dataset.style);
             }
@@ -6066,8 +6090,10 @@ const TEAM_THEMES = [
    landing theme neutral everywhere"); it was purple & gold. */
 const DEFAULT_TEAM = 'neutral';
 const TEAM_KEY = 'popnbill-team';
-/** Classic or Soft, the trial style (Max, 2026-12-01). */
+/** Classic, Soft or Hybrid, the trial styles (Max, 2026-12-01); the
+    button cycles through them in this order. */
 const STYLE_KEY = 'popnbill-style';
+const STYLES = ['classic', 'soft', 'hybrid'];
 /** The day the welcome was last shown on this device, local YYYY-MM-DD. */
 const WELCOME_KEY = 'popnbill-welcome-day';
 const localDay = () => new Date().toLocaleDateString('en-CA');
