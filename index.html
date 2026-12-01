@@ -3642,6 +3642,99 @@ html:root .cp-app .rs-vs em { font: 500 10px/14px var(--type-label); font-style:
 /* ── the (i): Inter like the text around it, not a serif of its own ── */
 html:root .cp-app .cp-info { font: 700 14px/1 var(--type-text); font-style: normal; }
 
+/* ============================================================
+   Soft, a trial style (Max, 2026-12-01: "au niveau police et
+   harmonisation readability, est-ce que ça serait pas bien de tendre
+   vers le screenshot de droite ?"). Shown only when the app carries
+   data-style="soft"; the temporary Classic / Soft button in the brand
+   bar switches it, and Max decides after comparing on his phone.
+
+   What changes: the small labels leave tracked mono caps for Inter in
+   sentence case; cards, cells, chips and buttons get round corners;
+   status chips (+1 cat, Likely won, Tie) become soft pills; a row's key
+   number is bold. What doesn't: the colours, the team themes, the
+   apron, the Anton titles and numbers, the solid (i), the sizes of
+   app-type.css, and every piece of content.
+
+   S = html:root .cp-app.cp-app[data-style="soft"]: the doubled class
+   outweighs app-type.css's role lists, so this file wins without
+   !important. Imported last.
+   ============================================================ */
+
+/* ── the temporary switch, in the brand bar (both styles) ── */
+html:root .cp-app .cp-brand-r { display: flex; align-items: center; gap: 12px; }
+html:root .cp-app .cp-style-btn {
+  padding: 3px 10px; border: 1px solid var(--apron-ink); border-radius: 999px;
+  background: transparent; color: var(--apron-ink); cursor: pointer;
+  font: 600 11px/14px var(--type-text); letter-spacing: 0; text-transform: none;
+}
+html:root .cp-app .v1 { font-style: normal; }
+
+/* ── labels: Inter, sentence case, no tracking ── */
+html:root .cp-app.cp-app[data-style="soft"] :is(
+  .slab, .micro, .hm-kicker, .sec-title p, .bug-h, .bug-l, .vs-rec, .vs-cap, .lt-tag span,
+  .hm-kick, .hm-when, .hm-act, .rs-pos, .rs-cat i, .rs-cat b, .rs-vs b, .rs-vs em, .rs-scoring,
+  .fact span, .wk-cat, .wk-cat .st, .wk-cat .v > i, .wk-saved, .lane .v, .fa-meta, .fa-imp i,
+  .recap-r .l, .tz-r .o, .back, .cp-toast b, .pick-n span, .wk-saved-r span i, .cs-slab,
+  .fa-cat span, .cp-demo, .wk-d .d, .wk-d .tag, .wk-nums span, .rs-tag, .trk-st, .cp-status
+) {
+  font-family: var(--type-text); font-style: normal; font-weight: 500;
+  letter-spacing: 0; text-transform: none;
+}
+/* A card's header band reads at the note size, like a heading. */
+html:root .cp-app.cp-app[data-style="soft"] :is(.bug-h, .lt-tag span) { font-size: 14px; line-height: 20px; font-weight: 600; }
+html:root .cp-app.cp-app[data-style="soft"] .cp-demo { font-size: 12px; line-height: 16px; }
+/* Every list row's lines at the note size, as the Roster's already are. */
+html:root .cp-app.cp-app[data-style="soft"] .rs-nm > span { font-size: 14px; line-height: 20px; }
+/* A row's key number in bold, the rest in grey: "1.5 STL/g · 31% rostered". */
+html:root .cp-app.cp-app[data-style="soft"] .v1 { font-weight: 700; color: var(--pt-text); }
+
+/* ── round corners ── */
+/* Cards; the ones with a coloured header band clip it to the corner. */
+html:root .cp-app.cp-app[data-style="soft"] :is(.bug, .lt, .vs, .fa-sim) { border-radius: 16px; overflow: hidden; }
+html:root .cp-app.cp-app[data-style="soft"] :is(
+  .rs-top, .cp-band, .rs-row, .fa-row, .hm-story, .wk-gl, .cp-tip, .rs-moving, .wk-saved-box
+) { border-radius: 16px; }
+html:root .cp-app.cp-app[data-style="soft"] :is(.fact, .wk-d, .rs-cat, .vs-pic, .tm, .cp-toast) { border-radius: 12px; }
+html:root .cp-app.cp-app[data-style="soft"] .facts { gap: 8px; }
+html:root .cp-app.cp-app[data-style="soft"] .wk { gap: 4px; }
+html:root .cp-app.cp-app[data-style="soft"] .fa-cats { gap: 10px; }
+html:root .cp-app.cp-app[data-style="soft"] .fa-cat { border-radius: 14px; }
+html:root .cp-app.cp-app[data-style="soft"] .btn { border-radius: 12px; }
+html:root .cp-app.cp-app[data-style="soft"] .msg .bub { border-radius: 16px; }
+html:root .cp-app.cp-app[data-style="soft"] .cp-sheet { border-radius: 22px 22px 0 0; }
+html:root .cp-app.cp-app[data-style="soft"] .trk-st { border-radius: 6px; }
+/* Chips, filters, counts and the Assistant's questions are pills. */
+html:root .cp-app.cp-app[data-style="soft"] .slab { border-radius: 999px; padding: 4px 12px; }
+html:root .cp-app.cp-app[data-style="soft"] .as-prompts .slab.panel { border-radius: 999px; padding: 6px 14px; }
+
+/* ── the two-way switch: a soft track, the side you're on a rounded pill
+   in the team's colour, as now ── */
+html:root .cp-app.cp-app[data-style="soft"] .fa-seg {
+  padding: 4px; gap: 4px; border: 0; border-radius: 14px;
+  background: color-mix(in srgb, var(--pt-text) 8%, var(--pt-panel));
+}
+html:root .cp-app.cp-app[data-style="soft"] .fa-seg-b { border-radius: 10px; }
+
+/* ── status chips: soft pills, the colour in the text ── */
+html:root .cp-app.cp-app[data-style="soft"] :is(.slab.won, .wk-cat .slab.won) {
+  background: color-mix(in srgb, var(--pt-win) 16%, var(--pt-panel)); color: var(--pt-win); font-weight: 600;
+}
+html:root .cp-app.cp-app[data-style="soft"] :is(.slab.lost, .wk-cat .slab.lost) {
+  background: color-mix(in srgb, var(--pt-loss) 14%, var(--pt-panel)); color: var(--pt-loss); font-weight: 600;
+}
+/* A free agent's impact as a pill: "+1 cat" green, "Tie" neutral. */
+html:root .cp-app.cp-app[data-style="soft"] .fa-imp {
+  display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px; padding: 4px 12px; border-radius: 999px;
+  white-space: nowrap; text-align: left;
+  font: 600 14px/20px var(--type-text); letter-spacing: 0;
+  background: color-mix(in srgb, var(--pt-text) 8%, var(--pt-panel)); color: var(--pt-text);
+}
+html:root .cp-app.cp-app[data-style="soft"] .fa-imp.up {
+  background: color-mix(in srgb, var(--pt-win) 16%, var(--pt-panel)); color: var(--pt-win);
+}
+html:root .cp-app.cp-app[data-style="soft"] .fa-imp i { font: inherit; color: inherit; }
+
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -4839,8 +4932,23 @@ function mount(root, opts = {}) {
         }
         catch { /* private mode */ }
     applyTeam(root, savedTeam);
+    /* Classic or Soft (Max, 2026-12-01: "tendre vers le screenshot de
+       droite", a trial to compare before he decides). CSS only, in
+       app-soft.css; remembered on this device; the button is temporary. */
+    let style = 'classic';
+    try {
+        if (localStorage.getItem(STYLE_KEY) === 'soft')
+            style = 'soft';
+    }
+    catch { /* private mode */ }
+    root.dataset.style = style;
     root.innerHTML = shell();
     const $ = (sel) => root.querySelector(sel);
+    const styleLabel = () => { const b = $('.cp-style-btn'); if (b) {
+        b.textContent = root.dataset.style === 'soft' ? 'Soft' : 'Classic';
+        b.setAttribute('aria-label', `Style: ${b.textContent}. Tap to switch`);
+    } };
+    styleLabel();
     const body = () => $('.cp-body');
     /* ---------- render ---------- */
     /* `keep` holds the scroll position for a toggle that happens in place
@@ -5167,6 +5275,15 @@ function mount(root, opts = {}) {
            repaints the apron and slabs at once and is remembered. */
         if (t.closest('[data-teampick]')) {
             openTeams();
+            return;
+        }
+        if (t.closest('[data-styletoggle]')) {
+            root.dataset.style = root.dataset.style === 'soft' ? 'classic' : 'soft';
+            try {
+                localStorage.setItem(STYLE_KEY, root.dataset.style);
+            }
+            catch { /* private mode */ }
+            styleLabel();
             return;
         }
         const tm = t.closest('[data-teamtheme]');
@@ -5681,7 +5798,7 @@ const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
   </span>`;
 const shell = () => `
   <div class="cp-status"><span>9:40</span></div>
-  <div class="cp-brand">${BRAND}<button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></div>
+  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-style-btn" data-styletoggle>Classic</button><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
@@ -5949,6 +6066,8 @@ const TEAM_THEMES = [
    landing theme neutral everywhere"); it was purple & gold. */
 const DEFAULT_TEAM = 'neutral';
 const TEAM_KEY = 'popnbill-team';
+/** Classic or Soft, the trial style (Max, 2026-12-01). */
+const STYLE_KEY = 'popnbill-style';
 /** The day the welcome was last shown on this device, local YYYY-MM-DD. */
 const WELCOME_KEY = 'popnbill-welcome-day';
 const localDay = () => new Date().toLocaleDateString('en-CA');
@@ -6127,7 +6246,7 @@ function rosterScreen(d, st) {
         const main = r
             ? `<span class="rs-nm">
           <b>${esc(r.name)} ${elig}</b>
-          <span>${esc(r.line)} · ${esc(r.tag)}</span>
+          <span>${esc(r.line)} · <em class="v1">${esc(r.tag)}</em></span>
           <span class="rs-when${playsToday(r.team) ? ' on' : ''}">${todayLine(r.team, st.tz, sw.in.has(r.name) ? 'in' : sw.out.has(r.name) ? 'out' : '')}</span>
         </span>`
             /* No games-left count on the row (Max, 2026-12-01: "too much"):
@@ -6462,7 +6581,7 @@ function marketScreen(d, st) {
             <button type="button" class="fa-head" data-fa="${esc(o.name)}" aria-expanded="${open}">
               <span class="rs-nm">
                 <b>${esc(o.name)}</b>
-                <span>${esc(o.stat)} · ${esc(o.own)} · ${esc(o.team ? gamesShort(o.team) : o.gp)}</span>
+                <span><em class="v1">${esc(o.stat)}</em> · ${esc(o.own)} · ${esc(o.team ? gamesShort(o.team) : o.gp)}</span>
               </span>
               <span class="fa-imp ${n.startsWith('+') ? 'up' : ''}${n === '+1' && u === 'cat' ? ' flip' : ''}">${esc(n)}<i>${esc(u)}</i></span>
             </button>
