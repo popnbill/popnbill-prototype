@@ -3296,6 +3296,92 @@ html:root .cp-app :is(
   backdrop-filter: var(--glass-blur);
 }
 
+/* ============================================================
+   The free-agent tracker (Max, 2026-12-01): FA Market's second view,
+   the star on every free agent, and the alert banner.
+
+   The star is the only control: starred, a player's changes alert you;
+   unstarred, they don't (no bell per player). It is ink, not a colour:
+   blue is the move, green/red win/loss, gold reads as a rank.
+   Imported last; scoped to html:root .cp-app.
+   ============================================================ */
+
+/* ── Best adds / Tracker ── */
+html:root .cp-app .fa-views { margin-top: -4px; }
+
+/* A row's head and its star share a line; the star is its own button. */
+html:root .cp-app .fa-top { display: flex; align-items: center; gap: 6px; }
+html:root .cp-app .fa-top .fa-head { flex: 1 1 auto; min-width: 0; }
+html:root .cp-app .fa-top > .rs-nm { flex: 1 1 auto; }
+
+html:root .cp-app .cp-star {
+  flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px;
+  margin: -6px -10px -6px 0; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--pt-text-2);
+}
+html:root .cp-app .cp-star svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+html:root .cp-app .cp-star:hover { color: var(--pt-text); }
+html:root .cp-app .cp-star.on { color: var(--pt-text); }
+html:root .cp-app .cp-star.on svg { fill: currentColor; }
+html:root .cp-app .cp-star:focus-visible { outline: 2px solid var(--pt-text); outline-offset: -4px; }
+
+/* ── the Tracker ── */
+html:root .cp-app .trk-on {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 600 14px/20px var(--type-text); color: var(--pt-text);
+}
+/* A slow pulse: the league is being watched. Ink, not green (green is a win). */
+html:root .cp-app .trk-dot {
+  flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--pt-text);
+  animation: trk-pulse 2.4s ease-out infinite;
+}
+@keyframes trk-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pt-text) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--pt-text) 0%, transparent); }
+}
+html:root .cp-app .trk-needs { align-items: center; }
+html:root .cp-app .trk-news { margin: 0; font-size: 13px; line-height: 18px; color: var(--pt-text-2); }
+html:root .cp-app .trk-news i { font-style: normal; color: var(--pt-text-dim); white-space: nowrap; }
+html:root .cp-app .trk-st {
+  display: inline-block; margin-right: 6px; padding: 0 6px; vertical-align: 1px;
+  border: 1px solid var(--pt-text); color: var(--pt-text);
+  font: 600 10px/16px var(--type-text); letter-spacing: .06em; text-transform: uppercase;
+}
+html:root .cp-app .trk-st.st-waivers { border-style: dashed; }
+html:root .cp-app .trk-st.st-rostered { border-color: var(--pt-line); color: var(--pt-text-2); }
+html:root .cp-app .trk-foot { align-items: flex-start; }
+html:root .cp-app .nd-pos { justify-content: center; }
+html:root .cp-app .cp-sheet .hint b { color: var(--pt-text); }
+
+/* ── the alert, as the phone shows a push ── */
+/* Rounded like the system's own banners: it is the phone's, not ours. */
+html:root .cp-app .cp-push {
+  position: absolute; z-index: 70; top: 8px; left: 8px; right: 8px;
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+  background: color-mix(in srgb, var(--pt-panel) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .06);
+  color: var(--pt-text); font: inherit;
+  transform: translateY(-140%); transition: transform .38s cubic-bezier(.2, .8, .2, 1);
+}
+html:root .cp-app .cp-push.on { transform: none; }
+html:root .cp-app .cp-push:focus-visible { outline: 2px solid var(--pt-text); outline-offset: 2px; }
+html:root .cp-app .cp-push-i {
+  flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 9px; background: #15161A;
+}
+html:root .cp-app .cp-push-i svg { width: 26px; height: 25px; }
+html:root .cp-app .cp-push-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+html:root .cp-app .cp-push-k { font: 500 11px/14px var(--type-text); color: var(--pt-text-2); }
+html:root .cp-app .cp-push-t b { font: 600 14px/18px var(--type-text); color: var(--pt-text); }
+html:root .cp-app .cp-push-t > span:last-child { font: 400 13px/17px var(--type-text); color: var(--pt-text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  html:root .cp-app .cp-push { transition: none; }
+  html:root .cp-app .trk-dot { animation: none; }
+}
+
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -3717,11 +3803,40 @@ const DATA = {
             ],
             compare: 'Rebounds would need +13 in four days, roughly three moves, and they would cost you field goals. Free throws can swing on their own. Steals are the only category here that one move decides.'
         },
+        /* The tracker (Max, 2026-12-01). The need is the real week's: Saturday
+           has no center (Kessler's Lakers play Thu and Fri, Okongwu's Hawks Thu
+           and Sun). The two centers who fill it play Saturday in GAMES. Statuses
+           and lines are sample; nothing here is about anyone's health. */
+        tracker: {
+            checked: '2027-01-06T21:38:00-05:00',
+            needs: [
+                { pos: 'C', why: 'Saturday has no center: W. Kessler and O. Okongwu are both off.' }
+            ],
+            players: [
+                { name: 'J. Valanciunas', team: 'DEN', elig: ['C'], status: 'waivers', line: '9.8 / 7.6 / 0.8 blk · 22 mpg',
+                    news: 'Just dropped in your league. He plays Saturday at Cleveland, your night with no center.',
+                    at: '2027-01-06T21:38:00-05:00', until: '2027-01-07T23:00:00-05:00', cost: '1 waiver claim', worth: '+1 GP Saturday' },
+                { name: 'D. Sharpe', team: 'BKN', elig: ['C'], status: 'fa', line: '8.1 / 6.9 / 0.7 blk · 12% rostered',
+                    news: 'Free agent. Brooklyn plays Thursday and Saturday.',
+                    at: '2027-01-06T09:15:00-05:00', cost: 'Uncontested', worth: '+1 GP Saturday' },
+                { name: 'M. Thybulle', team: 'LAL', elig: ['SG', 'SF'], status: 'fa', starred: true, line: '1.5 STL/g · 31% rostered',
+                    news: 'Still on the wire. Nobody has claimed him, and the Lakers play Thursday and Friday.',
+                    at: '2027-01-06T19:40:00-05:00', cost: 'Top claim', worth: '+1 cat' },
+                { name: 'K. Dunn', team: 'LAC', elig: ['SG', 'SF'], status: 'fa', starred: true, line: '1.2 STL/g · 44% rostered',
+                    news: 'Two managers have claims in on him.',
+                    at: '2027-01-05T11:30:00-05:00', cost: 'Contested', worth: 'Ties STL' },
+                { name: 'N. Claxton', team: 'BKN', elig: ['C'], status: 'rostered', starred: true, line: '10.2 / 8.9 / 1.9 blk',
+                    news: 'Rostered in your league. You’ll know the minute he’s dropped.',
+                    at: '2027-01-04T09:00:00-05:00' }
+            ],
+            alert: { name: 'J. Valanciunas', head: 'J. Valanciunas was just dropped', body: 'A center who plays Saturday, your night with none. He’s on waivers: claim him before they clear.' }
+        },
         /* Three stories a shelf, so every filter shows more than one (the
            client, 2026-10-19). No injury news about a real player: the one
            injury story is labelled an example and names nobody. The schedule
            facts are the real week's; everything else is sample. */
         alerts: [
+            { at: '2027-01-06T21:38:00-05:00', sev: 'ok', head: 'J. Valanciunas was just dropped', body: 'He plays center Saturday, the one night you have none. He’s on waivers, so a claim puts you in line. He’s in your Tracker under Free agents.', act: '', kind: 'wire' },
             { at: '2027-01-06T21:26:00-05:00', sev: 'warn', head: 'Rookie Get Cookie’s top scorer plays twice more this week', body: 'Their scoring slows after Friday. Your +14 lead in PTS should hold without a move.', act: '', kind: 'star' },
             { at: '2027-01-06T21:00:00-05:00', sev: 'warn', head: 'M. Bridges plays tonight', body: 'The Knicks are at Golden State, the last tip-off of the night. He’s already in your lineup, so there’s nothing to do.', act: '', kind: 'star' },
             { at: '2027-01-06T20:40:00-05:00', sev: 'auto', head: 'Example: how an injury alert reads', body: 'When a starter is ruled out, you get one alert with the replacement already picked, and only if it changes your week. Nobody on this sample roster is injured.', act: '', kind: 'injury' },
@@ -4382,6 +4497,11 @@ function initialState(opts) {
         seats: null,
         moving: null,
         fa: null,
+        faView: 'adds',
+        stars: {},
+        needs: null,
+        trk: null,
+        pushed: false,
         weekView: 'total',
         savedOpen: false,
         drafted: false,
@@ -4410,12 +4530,15 @@ function mount(root, opts = {}) {
     root.dataset.theme = opts.theme || 'dark';
     /* The reader's team colours, remembered on this device only. */
     let savedTeam = DEFAULT_TEAM;
-    try {
-        const s = localStorage.getItem(TEAM_KEY);
-        if (s && TEAM_THEMES.some((t) => t.id === s))
-            savedTeam = s;
-    }
-    catch { /* private mode */ }
+    if (opts.team && TEAM_THEMES.some((t) => t.id === opts.team))
+        savedTeam = opts.team;
+    else
+        try {
+            const s = localStorage.getItem(TEAM_KEY);
+            if (s && TEAM_THEMES.some((t) => t.id === s))
+                savedTeam = s;
+        }
+        catch { /* private mode */ }
     applyTeam(root, savedTeam);
     root.innerHTML = shell();
     const $ = (sel) => root.querySelector(sel);
@@ -4540,6 +4663,74 @@ function mount(root, opts = {}) {
             render(true);
             return;
         }
+        /* FA Market's two views. The first visit to the Tracker drops the
+           sample alert in, once, so the push is seen without hunting for it. */
+        const fv = t.closest('[data-faview]');
+        if (fv) {
+            st.faView = fv.dataset.faview;
+            st.trk = null;
+            render(true);
+            const a = DATA[st.coach].tracker?.alert;
+            if (st.faView === 'tracker' && a && !st.pushed) {
+                st.pushed = true;
+                pt = setTimeout(() => showPush(a), 1400);
+            }
+            return;
+        }
+        /* The star is the only control (Max, 2026-12-01): starred, his
+           changes alert you; unstarred, they don't. */
+        const star = t.closest('[data-star]');
+        if (star) {
+            const n = star.dataset.star;
+            const on = !isStarred(DATA[st.coach], st, n);
+            st.stars[n] = on;
+            render(true);
+            toast(on ? `Starred · ${n}` : `Unstarred · ${n}`, on ? 'You get an alert when he’s dropped, put on waivers or claimed.' : 'No more alerts about him.');
+            return;
+        }
+        const trk = t.closest('[data-trk]');
+        if (trk) {
+            const n = trk.dataset.trk;
+            st.trk = st.trk === n ? null : n;
+            render(true);
+            return;
+        }
+        if (t.closest('[data-needs]')) {
+            openNeeds();
+            return;
+        }
+        const need = t.closest('[data-need]');
+        if (need) {
+            const p = need.dataset.need;
+            const cur = needsOf(DATA[st.coach], st);
+            st.needs = cur.includes(p) ? cur.filter((x) => x !== p) : NEED_POS.filter((x) => x === p || cur.includes(x));
+            root.querySelectorAll('.cp-sheet [data-need]').forEach((b) => {
+                const on = st.needs.includes(b.dataset.need);
+                b.classList.toggle('panel', !on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            render(true);
+            return;
+        }
+        if (t.closest('[data-pushdemo]')) {
+            const a = DATA[st.coach].tracker?.alert;
+            if (a)
+                showPush(a);
+            return;
+        }
+        if (t.closest('[data-pushopen]')) {
+            const a = DATA[st.coach].tracker?.alert;
+            hidePush();
+            if (a) {
+                closeSheet();
+                st.screen = 'market';
+                st.faView = 'tracker';
+                st.trk = a.name;
+                st.pushed = true;
+                render();
+            }
+            return;
+        }
         const wv = t.closest('[data-weekview]');
         if (wv) {
             st.weekView = wv.dataset.weekview;
@@ -4603,6 +4794,8 @@ function mount(root, opts = {}) {
             st.spCat = null;
             st.openPath = null;
             st.fa = null;
+            st.faView = 'adds';
+            st.trk = null;
             st.seats = null;
             st.moving = null;
             st.drafted = false;
@@ -4724,7 +4917,7 @@ function mount(root, opts = {}) {
     let refocus = null;
     /** A selector that finds the same control after a redraw: its action
         attribute and value, e.g. [data-player="M. Bridges"]. */
-    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-zones'];
+    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-zones', 'data-star', 'data-faview', 'data-needs', 'data-trk'];
     const twinOf = (el) => {
         const a = TWIN_ATTRS.find((n) => el.hasAttribute(n));
         return a ? `[${a}="${CSS.escape(el.getAttribute(a) || '')}"]` : '';
@@ -4757,8 +4950,9 @@ function mount(root, opts = {}) {
         focusables()[0]?.focus({ preventScroll: true });
     }
     function closeSheet() {
-        /* The welcome counts as seen today however it closes. */
-        if ($('.cp-sheet').dataset.kind === 'welcome') {
+        /* The welcome counts as seen today however it closes (the daily one
+           only: the site's tap-to-open welcome leaves the prototype's alone). */
+        if ($('.cp-sheet').dataset.kind === 'welcome' && opts.welcome) {
             try {
                 localStorage.setItem(WELCOME_KEY, localDay());
             }
@@ -4979,11 +5173,61 @@ function mount(root, opts = {}) {
         clearTimeout(tid);
         tid = setTimeout(() => el.classList.remove('on'), 2500);
     }
+    /* ---------- the alert, as the phone shows it ---------- */
+    /* A banner from the top, the way iOS and Android show a push: tapping
+       it opens the Tracker on that player. It goes after 6 s. */
+    let pt;
+    let ph;
+    function showPush(a) {
+        const el = $('.cp-push');
+        el.innerHTML = `
+      <span class="cp-push-i" aria-hidden="true">${PUSH_MARK}</span>
+      <span class="cp-push-t">
+        <span class="cp-push-k">PopnBill · now</span>
+        <b>${esc(a.head)}</b>
+        <span>${esc(a.body)}</span>
+      </span>`;
+        el.setAttribute('aria-label', `Alert: ${a.head}. ${a.body} Open it in the Tracker.`);
+        el.hidden = false;
+        requestAnimationFrame(() => el.classList.add('on'));
+        clearTimeout(ph);
+        ph = setTimeout(hidePush, 6000);
+    }
+    function hidePush() {
+        const el = $('.cp-push');
+        clearTimeout(ph);
+        el.classList.remove('on');
+        ph = setTimeout(() => { el.hidden = true; }, 400);
+    }
+    /* Your needs: the positions you're short of. The coach suggests them
+       from the lineup and the week; the reader adds or removes any. */
+    function openNeeds() {
+        const d = DATA[st.coach];
+        const cur = needsOf(d, st);
+        openSheet(`
+      <h3>Your needs</h3>
+      <p class="sub">The positions you’re short of. You get an alert when a free agent who plays one of them is dropped or comes off waivers.</p>
+      <div class="slabs nd-pos" role="group" aria-label="Positions">
+        ${NEED_POS.map((p) => `<button type="button" class="slab${cur.includes(p) ? '' : ' panel'}" data-need="${p}" aria-pressed="${cur.includes(p)}">${p}</button>`).join('')}
+      </div>
+      ${(d.tracker?.needs ?? []).map((n) => `<p class="hint"><b>Suggested: ${esc(n.pos)}.</b> ${esc(n.why)}</p>`).join('')}
+      <div class="rs"><button type="button" class="btn pri" data-closesheet>Done</button></div>`);
+    }
     render();
     /* After the first frame, so the app is already there behind the sheet. */
     let wt;
     if (opts.welcome && welcomeDue())
         wt = setTimeout(openWelcome, 450);
+    /* On the site, the first tap anywhere in the phone opens the welcome
+       instead of doing what it landed on. A capture listener on the root
+       runs before the app's own click handler and stops it, once. */
+    if (opts.welcomeOnTap) {
+        root.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openWelcome();
+        }, { capture: true, once: true, signal: ac.signal });
+    }
     return {
         el: root,
         go(screen, coach) { if (coach) {
@@ -4993,7 +5237,7 @@ function mount(root, opts = {}) {
         openPath(id) { st.openPath = id; render(); },
         resetDraft() { st.drafted = false; render(); },
         state: st,
-        destroy() { ac.abort(); clearTimeout(tid); clearTimeout(wt); },
+        destroy() { ac.abort(); clearTimeout(tid); clearTimeout(wt); clearTimeout(pt); clearTimeout(ph); },
     };
 }
 /* ================= markup ================= */
@@ -5024,7 +5268,15 @@ const shell = () => `
   <div class="cp-tabs" role="tablist"></div>
   <div class="cp-scrim"></div>
   <div class="cp-sheet" role="dialog" aria-modal="true" aria-label="Confirm move"><div class="grab"></div><div class="cp-sheet-b"></div></div>
-  <div class="cp-toast" role="status" aria-live="polite"></div>`;
+  <div class="cp-toast" role="status" aria-live="polite"></div>
+  <button type="button" class="cp-push" data-pushopen hidden></button>`;
+/** The app's icon in a push: the C1 mark on the dark tile. */
+const PUSH_MARK = `<svg viewBox="0 0 275 265" fill="none" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#2E9BFF" d="M107.656 198.75H182.188C212 198.75 227.734 177.219 227.734 149.062V103.516"/>
+    <path stroke="#2E9BFF" d="M194.609 136.641L227.734 99.375L260.859 136.641"/>
+    <path stroke="#F7F1EA" stroke-linecap="butt" d="M107.656 198.75C107.656 221.618 89.118 240.156 66.25 240.156C43.382 240.156 24.8438 221.618 24.8438 198.75C24.8438 175.882 43.382 157.344 66.25 157.344C89.118 157.344 107.656 175.882 107.656 198.75Z"/>
+    <path stroke="#F7F1EA" d="M74.5312 49.6875L97.3047 72.4609M97.3047 72.4609L120.078 95.2344M97.3047 72.4609L120.078 49.6875M97.3047 72.4609L74.5312 95.2344"/>
+  </svg>`;
 const topbar = (d) => `
   <div class="cp-top-row">
     <button class="cp-coach-btn" data-coachpick>
@@ -5462,7 +5714,107 @@ function rosterScreen(d, st) {
    and after, and what changes hands. In a category league that is
    computed from the rate model; a points league buys games, not
    categories, so its strip and its impacts are authored in the data. */
+/* ── the Tracker (Max, 2026-12-01) ──────────────────────────────
+   FA Market's second view: the league watched around the clock. Your
+   needs and the free agents who fill them, then the players you starred.
+   The star is the only control: no bell per player (Max: "unchecking
+   the star is enough for now"). */
+/** The positions a need can name, in the platform's order. */
+const NEED_POS = ['PG', 'SG', 'SF', 'PF', 'C'];
+const needsOf = (d, st) => st.needs ?? (d.tracker?.needs.map((n) => n.pos) ?? []);
+const isStarred = (d, st, name) => st.stars[name] ?? !!d.tracker?.players.find((p) => p.name === name)?.starred;
+const STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68L3.75 9.63l5.7-.83z"/></svg>';
+const starBtn = (on, name) => `
+  <button type="button" class="cp-star${on ? ' on' : ''}" data-star="${esc(name)}" aria-pressed="${on}"
+          aria-label="Star ${esc(name)}" title="${on ? 'Starred: you get his alerts. Tap to stop them.' : 'Star him to get an alert when his status changes.'}">${STAR}</button>`;
+/** Everyone the Tracker can show: its own list, then the market's free
+    agents, so a star given in Best adds shows up here too. */
+function tracked(d) {
+    const all = [...(d.tracker?.players ?? [])];
+    for (const o of d.specialist.options) {
+        if (all.some((p) => p.name === o.name))
+            continue;
+        all.push({ name: o.name, team: o.team || '', elig: [], status: 'fa', line: `${o.stat} · ${o.own}`,
+            news: `Free agent · ${o.cost}.`, at: '', cost: o.cost, worth: o.impact || '' });
+    }
+    return all;
+}
+function trackerView(d, st) {
+    const tr = d.tracker;
+    const needs = needsOf(d, st);
+    const all = tracked(d);
+    const starred = all.filter((p) => isStarred(d, st, p.name));
+    const fits = all.filter((p) => !isStarred(d, st, p.name) && p.status !== 'rostered' && p.elig.some((e) => needs.includes(e)));
+    const q = d.queue[0];
+    const claimed = (n) => !!st.ran[`fa-${n}`] || (!!q && q.fa === n && !!st.ran[q.id]);
+    const STATUS = { fa: 'Free agent', waivers: 'Waivers', rostered: 'Rostered' };
+    const row = (p) => {
+        const elig = p.elig.length ? ` <em class="rs-elig">${p.elig.map((e) => `<i class="rs-${posGroup(e)}">${esc(e)}</i>`).join('/')}</em>` : '';
+        const until = p.status === 'waivers' && p.until ? ` Clears ${esc(localStamp(p.until, st.tz))}.` : '';
+        const act = p.status === 'rostered' ? ''
+            : claimed(p.name) ? `<div class="rs"><span class="slab">Claimed</span></div>`
+                : `<div class="rs">
+          <button type="button" class="btn pri grow move" data-run="fa-${esc(p.name)}" data-label="${p.status === 'waivers' ? 'Claim' : 'Add'} ${esc(p.name)}"
+                  data-meta="${moveMeta(p.cost || '1 waiver claim', p.worth || 'depth')}" data-team="${esc(p.team)}">Run it</button>
+          ${saveBtn(st, `fa-${p.name}`)}
+        </div>`;
+        /* Like Best adds, a row opens on a tap and only the open one shows
+           Run it / Save it, so the list stays light. An alert opens its row. */
+        const open = st.trk === p.name;
+        return `
+      <div class="fa-row trk-row${open ? ' on' : ''}">
+        <div class="fa-top">
+          <button type="button" class="fa-head" data-trk="${esc(p.name)}" aria-expanded="${open}">
+            <span class="rs-nm">
+              <b>${esc(p.name)}${elig}</b>
+              <span>${esc(p.team)} · ${esc(p.line)}</span>
+              <span>${esc(gamesShort(p.team))}</span>
+            </span>
+          </button>
+          ${starBtn(isStarred(d, st, p.name), p.name)}
+        </div>
+        <p class="trk-news"><span class="trk-st st-${p.status}">${STATUS[p.status]}</span>${esc(p.news)}${until}${p.at ? ` <i>${esc(ago(p.at, SAMPLE_NOW, st.tz))}</i>` : ''}</p>
+        ${open ? act : ''}
+      </div>`;
+    };
+    const mine = tr.needs.filter((n) => needs.includes(n.pos));
+    return `
+    <div class="cp-band trk-live">
+      <p class="trk-on"><i class="trk-dot" aria-hidden="true"></i>Watching your league around the clock</p>
+      <p class="foot">Last check ${esc(ago(tr.checked, SAMPLE_NOW, st.tz))}. You get an alert when a starred player is dropped, put on waivers or claimed, and when a free agent fills one of your needs.</p>
+    </div>
+
+    ${secTitle('Your needs', needs.length ? `${needs.length} position${needs.length === 1 ? '' : 's'}` : 'None set')}
+    <div class="slabs trk-needs">
+      ${needs.map((p) => `<span class="slab">${esc(p)}</span>`).join('')}
+      <button type="button" class="slab panel" data-needs>${needs.length ? 'Edit' : 'Add a need'}</button>
+    </div>
+    ${mine.map((n) => `<p class="cp-band foot">${esc(n.why)}</p>`).join('')}
+
+    ${needs.length ? `
+    ${secTitle('Fits your needs', 'Free agents and waivers')}
+    ${fits.length ? `<div class="fa-list">${fits.map(row).join('')}</div>`
+        : `<p class="cp-band foot">Nobody available plays ${esc(needs.join(' or '))} right now. You get an alert the moment someone does.</p>`}` : ''}
+
+    ${secTitle('Starred', starred.length ? `${starred.length} player${starred.length === 1 ? '' : 's'}` : '')}
+    ${starred.length ? `<div class="fa-list">${starred.map(row).join('')}</div>`
+        : `<p class="cp-band foot">Star a player, here or in Best adds, to follow him.</p>`}
+
+    <div class="cp-band trk-foot">
+      <p class="foot">Unstar a player to stop his alerts.</p>
+      <button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button>
+    </div>`;
+}
 function marketScreen(d, st) {
+    /* Best adds or the Tracker: two slabs under the header. */
+    const views = d.tracker ? `
+    <div class="slabs fa-views" role="group" aria-label="Free agents view">
+      <button type="button" class="slab${st.faView === 'adds' ? '' : ' panel'}" data-faview="adds" aria-pressed="${st.faView === 'adds'}">Best adds</button>
+      <button type="button" class="slab${st.faView === 'tracker' ? '' : ' panel'}" data-faview="tracker" aria-pressed="${st.faView === 'tracker'}">Tracker</button>
+    </div>` : '';
+    const header = `${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}${views}`;
+    if (d.tracker && st.faView === 'tracker')
+        return header + trackerView(d, st);
     const sp = d.specialist;
     const cat = st.spCat || sp.picked;
     const pr = project(d, st);
@@ -5512,7 +5864,7 @@ function marketScreen(d, st) {
             line: `${catName(top.s.cat)} go from ${state(top.s.from)} to ${state(top.s.to)}.`,
         } : null;
     return `
-    ${head(`${esc(d.league.platform)} waivers · ${d.league.moves} adds left`, 'Free agent market')}
+    ${header}
 
     ${top && strip ? `
     <section class="fa-sim">
@@ -5543,13 +5895,16 @@ function marketScreen(d, st) {
         const [n, u] = impact(r);
         return `
         <div class="fa-row ${open ? 'on' : ''}">
-          <button type="button" class="fa-head" data-fa="${esc(o.name)}" aria-expanded="${open}">
-            <span class="rs-nm">
-              <b>${esc(o.name)}</b>
-              <span>${esc(o.stat)} · ${esc(o.own)} · ${esc(o.team ? gamesShort(o.team) : o.gp)}</span>
-            </span>
-            <span class="fa-imp ${n.startsWith('+') ? 'up' : ''}${n === '+1' && u === 'cat' ? ' flip' : ''}">${esc(n)}<i>${esc(u)}</i></span>
-          </button>
+          <div class="fa-top">
+            <button type="button" class="fa-head" data-fa="${esc(o.name)}" aria-expanded="${open}">
+              <span class="rs-nm">
+                <b>${esc(o.name)}</b>
+                <span>${esc(o.stat)} · ${esc(o.own)} · ${esc(o.team ? gamesShort(o.team) : o.gp)}</span>
+              </span>
+              <span class="fa-imp ${n.startsWith('+') ? 'up' : ''}${n === '+1' && u === 'cat' ? ' flip' : ''}">${esc(n)}<i>${esc(u)}</i></span>
+            </button>
+            ${d.tracker ? starBtn(isStarred(d, st, o.name), o.name) : ''}
+          </div>
           ${open ? `
             <div class="fa-body">
               <p>${esc(o.why)}</p>
