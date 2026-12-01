@@ -3558,6 +3558,9 @@ html:root .cp-app :is(.rs-nm span, .rs-when, .wk-d .n, .cp-sheet .hint, .cp-shee
   .wk-legend span, .lane .l, .cp-toast span, .cp-coach-btn span, .draft-banner span, .tm b) {
   font-family: var(--type-text); font-size: 12px; line-height: 16px;
 }
+/* A roster row's stat line and today line read at 14 (Max, 2026-12-01:
+   "a bit bigger", the time and the opponent too); other lists keep 12. */
+html:root .cp-app .rs-main .rs-nm > span { font-size: 14px; line-height: 20px; }
 /* 11, the smallest text: tab names, position letters, tip-off times,
    the colours under a theme, a count badge. */
 html:root .cp-app :is(.cp-tab-l, .rs-slot span, .rs-elig, .rs-g, .rs-f, .rs-c, .tm span, .fa-seg-n) {
@@ -6019,8 +6022,11 @@ function rosterScreen(d, st) {
           <b>${esc(r.name)} ${elig}</b>
           <span>${esc(r.line)} · ${esc(r.tag)}</span>
           <span class="rs-when${playsToday(r.team) ? ' on' : ''}">${todayLine(r.team, st.tz, sw.in.has(r.name) ? 'in' : sw.out.has(r.name) ? 'out' : '')}</span>
-        </span>
-        <span class="slab${r.gp >= 3 ? '' : ' panel'}">${r.gp}G</span>`
+        </span>`
+            /* No games-left count on the row (Max, 2026-12-01: "too much"):
+               it is in his sheet. A player who barely plays is the app's to
+               flag, by an alert or a word in the chat, not a number on
+               every row. */
             : `<span class="rs-nm"><b>Empty</b></span>`;
         return `
     <div class="rs-row${mode}${moved}${r ? '' : ' empty'}">
