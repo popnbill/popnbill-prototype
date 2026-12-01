@@ -3661,25 +3661,13 @@ html:root .cp-app .cp-info { font: 700 14px/1 var(--type-text); font-style: norm
    on the square shapes and solid chips of the earlier look. The rounded
    "Soft" trial and the mono-caps look are gone.
 
-   Hugo, the review's version, sits on top of this (app-hugo.css).
+   Home and Roster take Hugo's layout on top of this (app-hugo.css; Max,
+   2026-12-01: "Home and Roster from Hugo, the rest Classic").
    The doubled .cp-app.cp-app outweighs app-type.css's role lists, so
    this file wins without !important. Imported after app-type.css.
    ============================================================ */
 
-/* ── the temporary Classic | Hugo switch, in the brand bar ── */
 html:root .cp-app .cp-brand-r { display: flex; align-items: center; gap: 10px; }
-/* While the switch is here the lockup steps down from 36 to 33px so the
-   two never touch; back to 36 when the switch goes. */
-html:root .cp-app .cp-brand .cp-logo-word { font-size: 33px; }
-html:root .cp-app .cp-brand .cp-logo-mark { width: 38px; height: 36px; }
-html:root .cp-app .cp-brand .cp-logo { gap: 9px; }
-html:root .cp-app .cp-style-sw { display: inline-flex; border: 1px solid var(--apron-ink); }
-html:root .cp-app .cp-style-sw button {
-  padding: 3px 5px; border: 0; border-radius: 0; background: transparent; color: var(--apron-ink); cursor: pointer;
-  font: 600 10px/14px var(--type-text); letter-spacing: 0; text-transform: none;
-}
-html:root .cp-app .cp-style-sw button[aria-pressed="true"] { background: var(--apron-ink); color: var(--apron-fill, #15161A); }
-html:root .cp-app[data-team="neutral"] .cp-style-sw button[aria-pressed="true"] { color: var(--pt-poster, #EFE7DD); }
 html:root .cp-app .v1 { font-style: normal; }
 
 /* ── labels: Inter, sentence case, no tracking ── */
@@ -3711,28 +3699,23 @@ html:root .cp-app.cp-app .fa-imp.up { color: var(--pt-win); }
 html:root .cp-app.cp-app .fa-imp i { font: inherit; color: inherit; }
 
 /* ============================================================
-   Hugo, the review's version (Max, 2026-12-01: the PDF "Revue des cinq
-   onglets", with the points he struck left out). Classic plus:
+   Home and Roster as "Hugo" designed them (Max, 2026-12-01: "Home and
+   Roster from Hugo, the rest Classic"). From the review "Revue des cinq
+   onglets", the points Max kept:
 
    Home     1 the league's name a normal-size title on one line
             2 the score in two lines, one per team, "Season" records
             4 "Alerts": three up front, the rest behind "See all"
    Roster   2 each player on two lines, positions without colour
             3 who plays today on the right, local time only
-   My week  3 days without the first tip-off time
-            4 Saved moves only when something is saved
-   Free agents 2 the four verdicts as a list
-            3 "If you add…" folded into the open row
-            4 saved moves in the Tracker
 
-   The structure is the runtime's (st.style === 'hugo'); this file only
-   styles what Hugo adds. H = html:root .cp-app.cp-app[data-style="hugo"].
-   Imported last.
+   The structure is the runtime's (homeScreen, rosterScreen, todayChip);
+   this file styles it on Classic's type and square shapes. Imported last.
    ============================================================ */
 
 /* ── Home 1: the league on one line, the week under it ── */
-html:root .cp-app.cp-app[data-style="hugo"] .hg-league h1 { font-size: 26px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html:root .cp-app.cp-app[data-style="hugo"] .hg-league .hm-kicker { color: var(--pt-text-2); font-size: 14px; line-height: 20px; }
+html:root .cp-app.cp-app .hg-league h1 { font-size: 26px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .cp-app.cp-app .hg-league .hm-kicker { color: var(--pt-text-2); font-size: 14px; line-height: 20px; }
 
 /* ── Home 2: the score, one line per team ── */
 html:root .cp-app .hg-score {
@@ -3741,6 +3724,9 @@ html:root .cp-app .hg-score {
 }
 html:root .cp-app .hg-score-h { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
 html:root .cp-app .hg-score-h .micro { color: var(--pt-text-2); }
+/* Leading in the win colour, trailing in the loss colour, as everywhere. */
+html:root .cp-app .hg-score-h .slab.won { background: var(--pt-win); color: var(--pt-on-win); }
+html:root .cp-app .hg-score-h .slab.lost { background: var(--pt-loss); color: var(--pt-on-loss); }
 html:root .cp-app .hg-team {
   display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px;
   padding: 10px 0; border-bottom: 1px solid var(--pt-line);
@@ -3749,9 +3735,6 @@ html:root .cp-app .hg-team .vs-pic { width: 40px; height: 40px; margin: 0; }
 html:root .cp-app .hg-team.them .vs-pic { background: var(--pt-ground); color: var(--pt-text-2); }
 html:root .cp-app .hg-nm { display: flex; flex-direction: column; min-width: 0; }
 html:root .cp-app .hg-nm .vs-nm { align-self: flex-start; text-align: left; color: var(--pt-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-/* Leading in the win colour, trailing in the loss colour, as everywhere. */
-html:root .cp-app .hg-score-h .slab.won { background: var(--pt-win); color: var(--pt-on-win); }
-html:root .cp-app .hg-score-h .slab.lost { background: var(--pt-loss); color: var(--pt-on-loss); }
 html:root .cp-app .hg-nm > span { font: 400 12px/16px var(--type-text); color: var(--pt-text-2); }
 html:root .cp-app .hg-n { font: 400 34px/38px var(--type-display); color: var(--pt-text); }
 html:root .cp-app .hg-n.up { color: var(--pt-win); }
@@ -3760,7 +3743,7 @@ html:root .cp-app .hg-score-f { display: flex; align-items: center; justify-cont
 html:root .cp-app .hg-score-f .vs-more { display: inline; width: auto; padding: 0; background: none; }
 
 /* ── Home 4: Alerts, three in one card, "See all" beside the title ── */
-html:root .cp-app.cp-app[data-style="hugo"] .hg-all {
+html:root .cp-app.cp-app .hg-all {
   padding: 0; border: 0; background: none; cursor: pointer; color: var(--pt-text);
   font: 600 14px/20px var(--type-text); text-decoration: underline; text-underline-offset: 3px;
 }
@@ -3769,47 +3752,21 @@ html:root .cp-app.cp-app .hg-alerts .hm-story { background: transparent; box-sha
 html:root .cp-app.cp-app .hg-alerts .hm-story:last-child { border-bottom: 0; }
 html:root .cp-app.cp-app .hg-alerts .hm-story.on { box-shadow: inset 3px 0 0 var(--pt-text); }
 
-/* ── Roster 2 and 3: positions without colour, today on the right ── */
-html:root .cp-app.cp-app[data-style="hugo"] .rs-slot { --c: var(--pt-text); border-radius: 0; border-width: 1px; }
-html:root .cp-app.cp-app[data-style="hugo"] .rs-slot svg { display: none; }
-html:root .cp-app.cp-app[data-style="hugo"] .rs-elig i { color: var(--pt-text-2); }
+/* ── Roster 2 and 3: positions without colour, today on the name's line ── */
+html:root .cp-app.cp-app .rs-slot { --c: var(--pt-text); border-radius: 0; border-width: 1px; }
+html:root .cp-app.cp-app .rs-slot svg { display: none; }
+html:root .cp-app.cp-app .rs-elig i { color: var(--pt-text-2); }
 /* The chip sits on the name's line, top right, so the stat line below has
    the full width and every player keeps to two lines. */
-html:root .cp-app.cp-app[data-style="hugo"] .rs-main { position: relative; }
+html:root .cp-app.cp-app .rs-main { position: relative; }
 html:root .cp-app .hg-today { position: absolute; top: 10px; right: 0; text-align: right; }
-html:root .cp-app.cp-app[data-style="hugo"] .rs-main .rs-nm > b { padding-right: 92px; }
+html:root .cp-app.cp-app .rs-main .rs-nm > b { padding-right: 92px; }
 html:root .cp-app .hg-chip {
   display: inline-block; padding: 2px 6px; border: 1px solid var(--pt-text); white-space: nowrap;
   font: 600 12px/16px var(--type-text); color: var(--pt-text);
 }
 html:root .cp-app .hg-chip.on { background: var(--pt-text); color: var(--pt-panel); }
 html:root .cp-app .hg-when { font: 400 12px/16px var(--type-text); color: var(--pt-text-2); white-space: nowrap; }
-
-/* ── Free agents 2: the four verdicts as a list; the picked one filled ── */
-html:root .cp-app .hg-cats { display: flex; flex-direction: column; gap: 0; padding: 0; }
-html:root .cp-app .hg-cat {
-  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px;
-  border: 0; border-bottom: 1px solid var(--pt-line); background: none; cursor: pointer; text-align: left;
-  color: var(--pt-text-2);
-}
-html:root .cp-app .hg-cat:last-child { border-bottom: 0; }
-html:root .cp-app .hg-code {
-  flex: 0 0 64px; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 8px;
-  outline: 1px dashed var(--pt-text); outline-offset: -1px; color: var(--pt-text);
-}
-html:root .cp-app .hg-code b { font: 400 18px/22px var(--type-display); }
-html:root .cp-app .hg-code i { font: 500 12px/16px var(--type-text); font-style: normal; color: var(--pt-text-2); }
-html:root .cp-app .hg-v { flex: 1 1 auto; min-width: 0; font: 400 14px/20px var(--type-text); padding-top: 2px; }
-html:root .cp-app .hg-cat.on .hg-code { background: var(--pt-slab); color: var(--pt-on-slab); outline-style: solid; outline-color: var(--pt-slab); }
-html:root .cp-app .hg-cat.on .hg-code i { color: var(--pt-on-slab); opacity: .85; }
-html:root .cp-app .hg-cat.on .hg-v { color: var(--pt-text); font-weight: 600; }
-
-/* ── Free agents 3: the add's result, once, above Run it ── */
-html:root .cp-app .hg-res {
-  margin: 0; padding: 8px 10px; background: var(--pt-ground);
-  font: 400 14px/20px var(--type-text); color: var(--pt-text-2);
-}
-html:root .cp-app .hg-res b { margin-right: 6px; font: 400 18px/22px var(--type-display); color: var(--pt-text); }
 
 
 html, body { margin: 0; height: 100%; background: #FFFFFF; }
@@ -4964,7 +4921,6 @@ function initialState(opts) {
         trk: null,
         pushed: false,
         idled: false,
-        style: 'classic',
         alertsAll: false,
         tip: null,
         weekView: 'total',
@@ -5010,24 +4966,8 @@ function mount(root, opts = {}) {
         }
         catch { /* private mode */ }
     applyTeam(root, savedTeam);
-    /* Classic or Hugo (Max, 2026-12-01). Classic is the base since that
-       day: the old "Hybrid" trial, Inter labels on square shapes (the old
-       mono-caps Classic and the rounded Soft are gone). Hugo is Classic plus
-       the review "Revue des cinq onglets" (its points Max kept): some
-       screens change structure, so it lives in `st.style` and re-renders.
-       Remembered on this device; the two-way switch is temporary. */
-    try {
-        if (localStorage.getItem(STYLE_KEY) === 'hugo')
-            st.style = 'hugo';
-    }
-    catch { /* private mode */ }
-    root.dataset.style = st.style;
     root.innerHTML = shell();
     const $ = (sel) => root.querySelector(sel);
-    const styleLabel = () => {
-        root.querySelectorAll('[data-style-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stylePick === st.style)));
-    };
-    styleLabel();
     const body = () => $('.cp-body');
     /* ---------- render ---------- */
     /* `keep` holds the scroll position for a toggle that happens in place
@@ -5354,18 +5294,6 @@ function mount(root, opts = {}) {
            repaints the apron and slabs at once and is remembered. */
         if (t.closest('[data-teampick]')) {
             openTeams();
-            return;
-        }
-        const spk = t.closest('[data-style-pick]');
-        if (spk) {
-            st.style = spk.dataset.stylePick === 'hugo' ? 'hugo' : 'classic';
-            root.dataset.style = st.style;
-            try {
-                localStorage.setItem(STYLE_KEY, st.style);
-            }
-            catch { /* private mode */ }
-            styleLabel();
-            render(true);
             return;
         }
         if (t.closest('[data-alertsall]')) {
@@ -5886,7 +5814,7 @@ const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
   </span>`;
 const shell = () => `
   <div class="cp-status"><span>9:40</span></div>
-  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><span class="cp-style-sw" role="group" aria-label="Version"><button type="button" data-style-pick="classic">Classic</button><button type="button" data-style-pick="hugo">Hugo</button></span><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
+  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
@@ -6009,18 +5937,11 @@ const moveMeta = (cost, worth) => `Costs~${esc(cost)}|Worth~${esc(worth)}`;
     "Peace & Love" → PL, "Rookie Get Cookie" → RG (words that don't start
     with a letter, like "&", are skipped). */
 const initials = (name) => name.split(/[\s-]+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-/** One side of the versus block. The real app shows the manager's
-    league avatar (Yahoo managers[].manager.image_url, Sleeper `avatar`),
-    else the team logo (Yahoo team_logos[].team_logo.url, Sleeper
-    metadata.avatar), else these initials. The sample shows initials
-    only: no faces, no team or league logos (Prime Time spec §8). */
-const vsSide = (cls, name, record, score, ahead) => `
-  <div class="vs-side ${cls}">
-    <span class="vs-pic" aria-hidden="true">${esc(initials(name))}</span>
-    <b class="vs-nm">${esc(name)}</b>
-    <span class="vs-rec">${esc(record)}</span>
-    <b class="vs-n${ahead > 0 ? ' up' : ahead < 0 ? ' down' : ''}">${score}</b>
-  </div>`;
+/* A team's tile on Home's score: the real app shows the manager's league
+   avatar (Yahoo managers[].manager.image_url, Sleeper `avatar`), else the
+   team logo (Yahoo team_logos[].team_logo.url, Sleeper metadata.avatar),
+   else these initials. The sample shows initials only: no faces, no team
+   or league logos (Prime Time spec §8). */
 /* ---------- HOME ----------
    Panel 1. The versus block and nothing else at the top — no category
    breakdown, that is My Roster's and My Week's job — then one lower
@@ -6038,10 +5959,8 @@ function homeScreen(d, st) {
       </span>
       <span class="clk" aria-label="${esc(dr.clock)} left on the clock">${esc(dr.clock)}</span>
     </button>` : '';
-    /* The versus block: you on the left, them on the right, each side's
-       score under its name. A category league counts categories won (the
-       client could not read "5–3–1 · Category record"); a points league
-       shows each side's points. What is left of the week sits in its bar. */
+    /* The score: a category league counts categories won (the client could
+       not read "5–3–1 · Category record"); a points league shows points. */
     const pace = d.board === 'pace' ? d.pace : undefined;
     const gap = pace ? numOf(pace.mine) - numOf(pace.theirs) : d.score.mine - d.score.theirs;
     const stateLabel = gap > 0 ? 'Leading' : gap < 0 ? 'Trailing' : 'Tied';
@@ -6049,17 +5968,6 @@ function homeScreen(d, st) {
     const mineN = pace ? esc(pace.mine) : String(d.score.mine);
     const theirsN = pace ? esc(pace.theirs) : String(d.score.theirs);
     const caption = pace ? 'Points' : `Categories won${d.score.ties ? ` · ${d.score.ties} tied` : ''}`;
-    const versus = `
-    <section class="vs" aria-label="${esc(me)} ${mineN}, ${esc(d.opponent.name)} ${theirsN}. ${esc(caption)}. ${stateLabel}.">
-      <div class="bug-h"><span>${esc(weekLeft())}</span><span>${stateLabel}</span></div>
-      <div class="vs-b">
-        ${vsSide('me', me, d.league.record, mineN, gap)}
-        <span class="vs-v" aria-hidden="true"><b>VS</b></span>
-        ${vsSide('them', d.opponent.name, d.opponent.record, theirsN, -gap)}
-        <span class="vs-cap">${esc(caption)}</span>
-      </div>
-      <button type="button" class="vs-more" data-go="week">See the whole week →</button>
-    </section>`;
     const q = d.queue[0];
     const ran = q ? !!st.ran[q.id] : false;
     const badge = !q ? 'Clear'
@@ -6109,13 +6017,13 @@ function homeScreen(d, st) {
       ${KINDS.map(([k, l]) => `
         <button type="button" class="slab${st.feed === k ? '' : ' panel'}" data-feed="${k}" aria-pressed="${st.feed === k}">${l}</button>`).join('')}
     </div>`;
-    /* ── Hugo (the review "Revue des cinq onglets", Home 1, 2 and 4; Max
-       struck 3, so the card's line stays the gain) ──
-       1 The league's name a normal-size title on one line, the week under it.
-       2 The score in two lines, one per team, its season record labelled.
-       4 "Alerts": three to act on (`Alert.pin`), the rest behind "See all";
-         calendar news lives in My week. */
-    if (st.style === 'hugo') {
+    /* Home is the "Hugo" version (Max, 2026-12-01: "Home and Roster from
+       Hugo, the rest Classic"), from the review "Revue des cinq onglets",
+       Home 1, 2 and 4 (Max struck 3, so the card's line stays the gain):
+       1 the league's name a normal-size title on one line, the week under it;
+       2 the score in two lines, one per team, its season record labelled;
+       4 "Alerts": three to act on (`Alert.pin`), the rest behind "See all". */
+    {
         const team = (cls, name, record, score, ahead) => `
       <div class="hg-team ${cls}">
         <span class="vs-pic" aria-hidden="true">${esc(initials(name))}</span>
@@ -6151,18 +6059,6 @@ function homeScreen(d, st) {
     ${secTitle('Alerts', allBtn)}
     ${st.alertsAll ? `${filters}<div class="hm-feed">${feed}</div>` : `<div class="hg-alerts">${rows}</div>`}`;
     }
-    return `
-    ${head(`${esc(d.league.week)} · ${esc(stamp(SAMPLE_NOW, st.tz))}`, esc(d.league.name))}
-
-    ${draftBanner}
-
-    ${versus}
-
-    ${move}
-
-    ${secTitle('Around the league', '')}
-    ${filters}
-    <div class="hm-feed">${feed}</div>`;
 }
 const TEAM_THEMES = [
     /* Neutral (Max, 2026-11-30): no team, the apron in a darker shade of
@@ -6204,9 +6100,6 @@ const TEAM_THEMES = [
    landing theme neutral everywhere"); it was purple & gold. */
 const DEFAULT_TEAM = 'neutral';
 const TEAM_KEY = 'popnbill-team';
-/** Classic or Hugo (Max, 2026-12-01). Old saved values (soft, hybrid)
-    read as Classic. */
-const STYLE_KEY = 'popnbill-style';
 /** The day the welcome was last shown on this device, local YYYY-MM-DD. */
 const WELCOME_KEY = 'popnbill-welcome-day';
 const localDay = () => new Date().toLocaleDateString('en-CA');
@@ -6325,12 +6218,8 @@ const catName = (k) => CAT_NAME[k] ?? k;
 /** A position's colour family, as on Yahoo: guards, forwards, center,
     utility, bench / IL. */
 const posGroup = (p) => /^(PG|SG|G)$/.test(p) ? 'g' : /^(SF|PF|F)$/.test(p) ? 'f' : p === 'C' ? 'c' : p === 'UT' ? 'u' : 'b';
-/** Yahoo's third line under a player (Max, 2026-11-30, IMG_9845): does
-    he play today, and when. "Today" is the league's day, the one My week
-    marks TODAY (the NBA date of SAMPLE_NOW); the time follows the zone
-    rule in time.ts, so a reader in Europe sees "tips Thu 4:00 AM CET
-    (10:00 PM ET)". No game today names his next one. */
-/** His game on the league's today, whether it has tipped off yet or not. */
+/** His game on the league's today (the NBA date of SAMPLE_NOW, the day My
+    week highlights), whether it has tipped off yet or not. */
 const todaysGame = (team) => (team ? GAMES[team] ?? [] : []).find((x) => ymd(x.tip, ET) === ymd(SAMPLE_NOW, ET));
 const playsToday = (team) => !!todaysGame(team);
 /** He plays today and his game hasn't tipped yet: he can still be started. */
@@ -6338,25 +6227,11 @@ const playsLaterToday = (team) => {
     const g = todaysGame(team);
     return !!g && new Date(g.tip).getTime() > new Date(SAMPLE_NOW).getTime();
 };
-function todayLine(team, tz, swap = '') {
-    const left = gamesLeft(team);
-    if (swap === 'out' && left.length)
-        return `No game today, so he sits tonight · back ${esc(weekday(ymd(left[0].tip, ET)))} ${left[0].home ? 'vs' : '@'} ${esc(left[0].opp)}`;
-    const vs = (x) => `${x.home ? 'vs' : '@'} ${x.opp}`;
-    const g = todaysGame(team);
-    /* A game already under way or over says so, without a score: the
-       prototype has no live results (and no LIVE, the 2026-10-18 ruling). */
-    if (g)
-        return new Date(g.tip).getTime() > new Date(SAMPLE_NOW).getTime()
-            ? `<strong class="rs-today">Today</strong> ${esc(vs(g))} · ${esc(timeOn(g.tip, tz, { ref: true, verb: 'tips' }))}${swap === 'in' ? ' · <strong class="rs-today">starts tonight only</strong>' : ''}`
-            : `<strong class="rs-today">Today</strong> ${esc(vs(g))} · tipped off ${esc(timeOn(g.tip, tz, { ref: true }))}`;
-    if (!left.length)
-        return 'No games left this week';
-    return `No game today · next ${esc(weekday(ymd(left[0].tip, ET)))} ${esc(vs(left[0]))}`;
-}
-/** Hugo's roster row, right side (the review, Roster 3): who plays today,
-    read at a glance, in local time only. A game still to come is a dark
-    chip with its time, one under way or over an outlined "Tipped off",
+/** A roster row's right side (the review "Revue des cinq onglets",
+    Roster 3, kept by Max 2026-12-01): who plays today at a glance, in
+    local time only. A game still to come is a dark chip with its time,
+    one under way or over an outlined "Tipped off" (no score: the
+    prototype has no live results, and no LIVE, the 2026-10-18 ruling),
     otherwise the next game in grey. */
 function todayChip(team, tz, swap = '') {
     const left = gamesLeft(team);
@@ -6402,24 +6277,19 @@ function rosterScreen(d, st) {
         const elig = r?.elig?.length
             ? `<em class="rs-elig">${r.elig.map((p) => `<i class="rs-${posGroup(p)}">${esc(p)}</i>`).join('/')}</em>` : '';
         const swap = r ? (sw.in.has(r.name) ? 'in' : sw.out.has(r.name) ? 'out' : '') : '';
-        const main = r && st.style === 'hugo'
-            /* Hugo (the review, Roster 2 and 3): two lines, today on the right. */
+        /* The "Hugo" row (Max, 2026-12-01: Home and Roster from Hugo), from
+           the review, Roster 2 and 3: two lines, who plays today top right. */
+        const main = r
             ? `<span class="rs-nm">
           <b>${esc(r.name)} ${elig}</b>
           <span>${esc(r.line)} · <em class="v1">${esc(r.tag)}</em></span>
         </span>
         <span class="hg-today">${todayChip(r.team, st.tz, swap)}</span>`
-            : r
-                ? `<span class="rs-nm">
-          <b>${esc(r.name)} ${elig}</b>
-          <span>${esc(r.line)} · <em class="v1">${esc(r.tag)}</em></span>
-          <span class="rs-when${playsToday(r.team) ? ' on' : ''}">${todayLine(r.team, st.tz, swap)}</span>
-        </span>`
-                /* No games-left count on the row (Max, 2026-12-01: "too much"):
-                   it is in his sheet. A player who barely plays is the app's to
-                   flag, by an alert or a word in the chat, not a number on
-                   every row. */
-                : `<span class="rs-nm"><b>Empty</b></span>`;
+            /* No games-left count on the row (Max, 2026-12-01: "too much"):
+               it is in his sheet. A player who barely plays is the app's to
+               flag, by an alert or a word in the chat, not a number on
+               every row. */
+            : `<span class="rs-nm"><b>Empty</b></span>`;
         return `
     <div class="rs-row${mode}${moved}${r ? '' : ' empty'}">
       <button type="button" class="rs-slot rs-${grp}" ${slotAttr}>
@@ -6617,9 +6487,6 @@ function trackerView(d, st) {
     ${secTitle('Watchlist', `${starred.length} player${starred.length === 1 ? '' : 's'}`)}
     <div class="fa-list">${starred.map(row).join('')}</div>` : ''}
 
-    ${st.style === 'hugo' && Object.keys(st.saved).length ? `
-    ${secTitle('Saved moves', `${Object.keys(st.saved).length}`)}
-    <div class="cp-band wk-saved-box"><div class="wk-saved-b">${savedRows(d, st)}</div></div>` : ''}
 
     <div class="trk-foot"><button type="button" class="btn sec" data-pushdemo>See what an alert looks like</button></div>`;
 }
@@ -6708,32 +6575,11 @@ function marketScreen(d, st) {
             gain: top.s.gain >= 1 ? '+1 cat' : top.s.gain > 0 ? 'Tie' : 'No flip',
             line: `${catName(top.s.cat)} go from ${state(top.s.from)} to ${state(top.s.to)}.`,
         } : null;
-    /* Hugo (the review, Free agents 2, 3 and 4; Max struck 1):
-       2 the categories become a list, so the four verdicts read without a
-         tap (a tap still picks the list below);
-       3 the "If you add…" block folds into the open row: its result, once,
-         just above Run it;
-       4 Save it's moves show in the Tracker, beside the watchlist. */
-    const hugo = st.style === 'hugo';
     const keyTip = tipHtml(st, 'fa-key', `<p>${esc(sp.compare)}</p>${d.board === 'pace' ? '' : '<p><b>+1 cat</b> the add wins you one more category this week. <b>Tie</b> it draws one level.</p>'}`);
-    const hugoCats = `
-    ${secTitle(`${d.board === 'pace' ? 'What to shop for' : 'In play'} ${infoBtn(st, 'fa-key', 'Why these categories, and how to read the list')}`, '')}
-    ${keyTip}
-    <div class="cp-band hg-cats" role="group" aria-label="${d.board === 'pace' ? 'What to shop for' : 'Categories in play: pick one to shop for'}">
-      ${sp.chips.map((c) => `
-        <button type="button" class="hg-cat${c.k === cat ? ' on' : ''}" data-sp="${esc(c.k)}" aria-pressed="${c.k === cat}">
-          <span class="hg-code"><b>${esc(c.k)}</b><i>${esc(c.need)}</i></span>
-          <span class="hg-v">${esc(c.verdict)}</span>
-        </button>`).join('')}
-    </div>
-    ${shown.length ? secTitle(d.board === 'pace' ? 'Best adds' : `Best adds for ${esc(catName(cat).toLowerCase())}`, '') : ''}`;
-    const result = hugo && strip ? `<p class="hg-res"><b>${esc(strip.was)} → ${esc(strip.now)}</b> ${esc(strip.line)}</p>` : '';
     return `
     ${header}
 
-    ${hugo ? hugoCats : ''}
-
-    ${top && strip && !hugo ? `
+    ${top && strip ? `
     <section class="fa-sim">
       <div class="bug-h"><span>If you add ${esc(top.o.name)}</span></div>
       <div class="fa-sim-p">
@@ -6749,7 +6595,6 @@ function marketScreen(d, st) {
       </div>
     </section>` : ''}
 
-    ${hugo ? '' : `
     ${d.board === 'pace' ? '' : secTitle('In play', '')}
     <div class="fa-cats" role="group" aria-label="${d.board === 'pace' ? 'What to shop for' : 'Categories in play: pick one to shop for'}">
       ${sp.chips.map((c) => `
@@ -6760,7 +6605,7 @@ function marketScreen(d, st) {
     <div class="cp-band fa-need">
       <p>${esc(chip?.verdict || sp.intro)} ${shown.length ? infoBtn(st, 'fa-key', 'Why this category, and how to read the list') : ''}</p>
       ${!shown.length ? '' : keyTip}
-    </div>`}
+    </div>
 
     ${shown.length ? `
     <div class="fa-list">
@@ -6784,7 +6629,6 @@ function marketScreen(d, st) {
           ${open ? `
             <div class="fa-body">
               ${tipHtml(st, `fa-${o.name}`, `<p>${esc(o.why)}</p><p><b>Costs</b> ${esc(o.cost)} · <b>Minutes</b> ${esc(o.mins)}</p>`)}
-              ${top && o.name === top.o.name ? result : ''}
               ${claimed(o.name) ? `
               <div class="rs"><span class="slab">Claimed</span></div>` : `
               <div class="rs">
@@ -6892,10 +6736,6 @@ function weekScreen(d, st) {
     /* The days read in numbers, not bars (Max, 2026-12-01): your starters'
        games that day, played and left; the football weeks keep the bars. */
     const nums = d.week.days.some((x) => x.played != null);
-    /* Hugo (the review, My week 3 and 4; Max struck 1 and 2, so the switch
-       and the tiles stay): the days lose their first tip-off time, and
-       Saved moves shows only when something is saved. */
-    const hugo = st.style === 'hugo';
     /* Today's cell ends on its open spots like the days to come; the
        highlight says it's today, so no "today" word (Max, 2026-12-01).
        Football's own notes (lock 18:00, MNF) stay. */
@@ -6906,7 +6746,7 @@ function weekScreen(d, st) {
         <span><i class="tot"></i>League games that day</span>
         <span><i class="me"></i>Your players</span>
       </div>`}
-      ${d.week.days.some((x) => x.first) && !hugo ? `<p>First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
+      ${d.week.days.some((x) => x.first) ? `<p>First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
       <div class="lanes">${d.week.lanes.map((l) => `
         <div class="lane"><span class="l">${esc(l.label)}</span><span class="v">${esc(l.value)}</span></div>`).join('')}</div>`);
     /* Total games left, starters + bench, mine against theirs, with the
@@ -6944,7 +6784,7 @@ function weekScreen(d, st) {
         <div class="wk-d${x.note === 'today' ? ' today' : ''}${x.date && x.date < ymd(SAMPLE_NOW, ET) ? ' past' : ''}"${x.note === 'today' ? ' aria-current="date"' : ''}>
           <div class="d">${x.d}</div>
           <div class="n">${x.n}</div>
-          ${x.first && !hugo ? `<div class="t">${esc(clock(x.first, st.tz))}${ymd(x.first, st.tz) > x.date ? '<sup>+1</sup>' : crosses ? '<sup aria-hidden="true">&nbsp;</sup>' : ''}</div>` : ''}
+          ${x.first ? `<div class="t">${esc(clock(x.first, st.tz))}${ymd(x.first, st.tz) > x.date ? '<sup>+1</sup>' : crosses ? '<sup aria-hidden="true">&nbsp;</sup>' : ''}</div>` : ''}
           ${x.played == null ? `
           <div class="wk-bars">
             <i class="tot" style="height:${bar(x.games)}"></i>
@@ -7005,7 +6845,6 @@ function weekScreen(d, st) {
             cls: 'done', tag: 'Clear', title: 'No move needed.',
             line: `${esc(d.name)} has nothing worth a claim from here. The week is yours to leave alone.`,
         })}
-      ${hugo && !savedIds.length ? '' : `
       <div class="cp-band wk-saved-box">
       <button type="button" class="wk-saved" data-savedtoggle aria-expanded="${st.savedOpen}">
         <span>Saved moves (${savedIds.length})</span><span>${st.savedOpen ? '−' : '+'}</span>
@@ -7014,12 +6853,10 @@ function weekScreen(d, st) {
         <div class="wk-saved-b">
           ${savedIds.length ? savedRows(d, st) : '<p class="foot">Nothing saved. A move you save sits here until you run it or the week ends.</p>'}
         </div>` : ''}
-      </div>`}
+      </div>
     </div>`;
 }
-/** The saved moves, one row each with its Run it: My week's box, and in
-    Hugo the Tracker too (the review, Free agents 4: the star follows a
-    player, Save it keeps a move, both found in the Tracker). */
+/** The saved moves, one row each with its Run it (My week's box). */
 function savedRows(d, st) {
     return Object.keys(st.saved).map((id) => {
         const item = d.queue.find((x) => x.id === id);
