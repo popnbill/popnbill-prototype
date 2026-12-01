@@ -3416,6 +3416,26 @@ html:root .cp-app .cp-tip {
   margin: 0; padding: 10px 12px; background: var(--pt-panel); border: 1px solid var(--pt-text);
   font: 400 13px/18px var(--type-text); color: var(--pt-text-2);
 }
+/* A box with several parts: the week's legend and lanes, a player's why. */
+html:root .cp-app div.cp-tip { display: flex; flex-direction: column; gap: 8px; }
+html:root .cp-app .cp-tip p { margin: 0; font: inherit; color: inherit; }
+html:root .cp-app .cp-tip b { font-weight: 600; color: var(--pt-text); }
+html:root .cp-app .cp-tip .lanes { display: flex; flex-direction: column; }
+html:root .cp-app .cp-tip .lane:last-child { border-bottom: 0; }
+/* The (i) on a row sits between the row's head and its star. */
+html:root .cp-app .fa-top > .cp-info { margin: 0 2px; }
+html:root .cp-app .fa-need p { margin: 0; }
+
+/* ── Home: "Around the league" is a window about five stories tall that
+   scrolls on its own (Max, 2026-12-01), not the full list. The bottom
+   fades so it reads as "more below"; the padding lets the last story
+   clear the fade at the end. ── */
+html:root .cp-app .hm-feed {
+  max-height: 418px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 22px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  scrollbar-width: thin;
+}
 html:root .cp-app .nd-pos { justify-content: center; flex-wrap: wrap; }
 html:root .cp-app .nd-h { margin: 4px 0 -2px; text-align: center; color: var(--pt-text-2); }
 /* Positions, a thin rule, then categories, in the needs row. */
@@ -4630,6 +4650,8 @@ function mount(root, opts = {}) {
     function render(keep = false) {
         const d = DATA[st.coach];
         const y = keep ? body().scrollTop : 0;
+        /* Home's feed scrolls on its own: a story opening keeps its place. */
+        const fy = keep ? root.querySelector('.cp-screen.on .hm-feed')?.scrollTop ?? 0 : 0;
         /* The lower thirds wipe in when a panel arrives, and only then: every
            tap re-renders, and a caption that re-ran on each filter change
            would read as a glitch, not a graphic. */
@@ -4656,6 +4678,9 @@ function mount(root, opts = {}) {
            for the draft room, which is not part of the five. */
         $('.cp-top').style.display = st.screen === 'draft' ? '' : 'none';
         body().scrollTop = y;
+        const feed = root.querySelector('.cp-screen.on .hm-feed');
+        if (feed)
+            feed.scrollTop = fy;
         restoreFocus();
     }
     /* ---------- interactions ---------- */
@@ -5978,6 +6003,8 @@ const starBtn = (on, name) => `
 /** An (i) in a bubble beside a bold line, and the box it opens. */
 const infoBtn = (st, id, label) => `<button type="button" class="cp-info" data-info="${id}" aria-expanded="${st.tip === id}" aria-controls="tip-${id}" aria-label="${esc(label)}" title="${esc(label)}">i</button>`;
 const tipBox = (st, id, text) => st.tip === id ? `<p class="cp-tip" id="tip-${id}" role="note">${esc(text)}</p>` : '';
+/** The same box around markup the caller has already escaped. */
+const tipHtml = (st, id, html) => st.tip === id ? `<div class="cp-tip" id="tip-${id}" role="note">${html}</div>` : '';
 /** Everyone the Tracker can show: its own list, then the market's free
     agents, so a star given in Best adds shows up here too. */
 function tracked(d) {
@@ -6153,7 +6180,10 @@ function marketScreen(d, st) {
       ${sp.chips.map((c) => `
         <button type="button" class="slab${c.k === cat ? '' : ' panel'}" data-sp="${esc(c.k)}" aria-pressed="${c.k === cat}">${esc(c.k)}</button>`).join('')}
     </div>
-    <p class="cp-band fa-need">${esc(sp.chips.find((c) => c.k === cat)?.verdict || sp.intro)}</p>
+    <div class="cp-band fa-need">
+      <p>${esc(sp.chips.find((c) => c.k === cat)?.verdict || sp.intro)} ${infoBtn(st, 'fa-key', 'Why this category, and how to read the list')}</p>
+      ${tipHtml(st, 'fa-key', `<p>${esc(sp.compare)}</p>${d.board === 'pace' ? '' : '<p><b>+1 cat</b> the add wins you one more category this week. <b>Tie</b> it draws one level.</p>'}`)}
+    </div>
 
     <div class="fa-list">
       ${ranked.map((r) => {
@@ -6170,15 +6200,12 @@ function marketScreen(d, st) {
               </span>
               <span class="fa-imp ${n.startsWith('+') ? 'up' : ''}${n === '+1' && u === 'cat' ? ' flip' : ''}">${esc(n)}<i>${esc(u)}</i></span>
             </button>
+            ${open ? infoBtn(st, `fa-${o.name}`, `Why ${o.name}`) : ''}
             ${d.tracker ? starBtn(isStarred(d, st, o.name), o.name) : ''}
           </div>
           ${open ? `
             <div class="fa-body">
-              <p>${esc(o.why)}</p>
-              <div class="facts">
-                <div class="fact panel"><span>Costs</span><b>${esc(o.cost)}</b></div>
-                <div class="fact panel"><span>Minutes</span><b>${esc(o.mins)}</b></div>
-              </div>
+              ${tipHtml(st, `fa-${o.name}`, `<p>${esc(o.why)}</p><p><b>Costs</b> ${esc(o.cost)} · <b>Minutes</b> ${esc(o.mins)}</p>`)}
               ${claimed(o.name) ? `
               <div class="rs"><span class="slab">Claimed</span></div>` : `
               <div class="rs">
@@ -6189,11 +6216,6 @@ function marketScreen(d, st) {
             </div>` : ''}
         </div>`;
     }).join('')}
-    </div>
-
-    <div class="cp-band">
-      ${d.board === 'pace' ? '' : `<p class="foot fa-key"><b>+1 cat</b> the add wins you one more category this week. <b>Tie</b> it draws one level.</p>`}
-      <p class="foot">${esc(sp.compare)}</p>
     </div>`;
 }
 /* ---------- DRAFT ROOM ---------- */
@@ -6273,12 +6295,23 @@ function weekScreen(d, st) {
     const settled = pr.rows.filter((c) => c.lock >= .8);
     const won = settled.filter((c) => c.state === 'w');
     const lost = settled.filter((c) => c.state === 'l');
-    const label = (c) => c.lock >= .8 ? (c.state === 'w' ? 'Won' : c.state === 'l' ? 'Lost' : 'Level')
+    const label = (c) => c.lock >= .8 ? (c.state === 'w' ? 'Likely won' : c.state === 'l' ? 'Likely lost' : 'Level')
         : c.state === 'w' ? 'Leading' : c.state === 'l' ? 'Trailing' : 'Toss-up';
     /* Four pixels a game, so the twelve-game Thursday nearly fills the
        52px lane. The lane gave back the height the tip-off line took, so
        the strip's last row clears the pinned move at rest (QA-008). */
     const bar = (n) => `${Math.max(2, Math.min(52, n * 4))}px`;
+    /* Limit readables (Max, 2026-12-01): the legend, the tip-off note and
+       the three lanes sit behind the (i) beside "Games per day"; the days
+       already say how many slots are open. */
+    const weekTip = tipHtml(st, 'week', `
+      <div class="wk-legend">
+        <span><i class="tot"></i>League games that day</span>
+        <span><i class="me"></i>Your players</span>
+      </div>
+      ${d.week.days.some((x) => x.first) ? `<p>First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
+      <div class="lanes">${d.week.lanes.map((l) => `
+        <div class="lane"><span class="l">${esc(l.label)}</span><span class="v">${esc(l.value)}</span></div>`).join('')}</div>`);
     const gpLine = `${pr.gp} games left · ${esc(d.opponent.name)} ${d.week.gpTheirs}`;
     const final = pace
         ? scorebug('Projected final', gpLine, esc(pace.proj), `Leading<i>Projected margin</i>`)
@@ -6287,13 +6320,16 @@ function weekScreen(d, st) {
        points league's two tiles are the margin and the games edge. */
     const tiles = pace
         ? pace.tiles.map((t, i) => `<div class="fact${i ? ' panel' : ''}"><span>${esc(t.l)}</span><b>${esc(t.v)}</b></div>`).join('')
-        : `<div class="fact ${won.length ? 'won' : 'panel'}"><span>Already won</span><b>${won.length ? won.map((c) => esc(c.k)).join(', ') : 'Nothing yet'}</b></div>
-       <div class="fact ${lost.length ? 'lost' : 'panel'}"><span>Already lost</span><b>${lost.length ? lost.map((c) => esc(c.k)).join(', ') : 'Nothing yet'}</b></div>`;
+        /* "Likely", not "Already" (Max, 2026-12-01): a category is settled
+           by the odds (lock ≥ .8), not decided until the week ends. */
+        : `<div class="fact ${won.length ? 'won' : 'panel'}"><span>Likely won</span><b>${won.length ? won.map((c) => esc(c.k)).join(', ') : 'None for now'}</b></div>
+       <div class="fact ${lost.length ? 'lost' : 'panel'}"><span>Likely lost</span><b>${lost.length ? lost.map((c) => esc(c.k)).join(', ') : 'None for now'}</b></div>`;
     const total = `
     ${final}
     <div class="facts">${tiles}</div>
 
-    ${secTitle('Games per day', `${esc(d.league.week)} · ${esc(range(SAMPLE_WEEK.start, SAMPLE_WEEK.end))}`)}
+    ${secTitle(`Games per day ${infoBtn(st, 'week', 'How to read the week')}`, `${esc(d.league.week)} · ${esc(range(SAMPLE_WEEK.start, SAMPLE_WEEK.end))}`)}
+    ${weekTip}
     <div class="wk">
       ${d.week.days.map((x) => `
         <div class="wk-d${x.note === 'today' ? ' today' : ''}${x.date && x.date < ymd(SAMPLE_NOW, ET) ? ' past' : ''}">
@@ -6306,17 +6342,6 @@ function weekScreen(d, st) {
           </div>
           <div class="tag">${x.note || (x.slots ? x.slots + ' open' : '&nbsp;')}</div>
         </div>`).join('')}
-    </div>
-    <div class="cp-band">
-      <div class="wk-legend">
-        <span><i class="tot"></i>League games that day</span>
-        <span><i class="me"></i>Your players</span>
-      </div>
-      ${d.week.days.some((x) => x.first) ? `<p class="foot">First tip, your time (${esc(zoneAbbr(st.tz, SAMPLE_NOW))}).${crosses ? ' +1: after midnight, the next morning.' : ''}</p>` : ''}
-    </div>
-    <div class="cp-band lanes">
-      ${d.week.lanes.map((l) => `
-        <div class="lane"><span class="l">${esc(l.label)}</span><span class="v">${esc(l.value)}</span></div>`).join('')}
     </div>`;
     const byCat = `
     <div class="cp-band wk-cats">
