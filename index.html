@@ -3753,6 +3753,29 @@ html:root .cp-app .cp-league-btn {
 }
 html:root .cp-app .cp-league-btn::after { content: ''; position: absolute; inset: -9px -4px; }
 html:root .cp-app .cp-league-btn:focus-visible { outline: 2px solid var(--apron-line); outline-offset: 2px; }
+/* The brand bar holds everything now (Max, 2026-12-02: "add the settings
+   and moon switch to the purple bar"): the logo, then the team switch, the
+   team colours, light / dark and Settings. The logo steps down from 36px
+   to 27px so the four fit at 390. */
+html:root .cp-app .cp-brand { gap: 8px; padding: 4px 14px 10px; }
+html:root .cp-app .cp-brand .cp-logo { gap: 7px; min-width: 0; }
+html:root .cp-app .cp-brand .cp-logo-mark { width: 31px; height: 30px; }
+html:root .cp-app .cp-brand .cp-logo-word { font-size: 27px; }
+html:root .cp-app .cp-brand-r { gap: 8px; }
+html:root .cp-app .cp-ab { position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--apron-ink); }
+html:root .cp-app .cp-ab svg { width: 21px; height: 21px; }
+html:root .cp-app .cp-ab::after { content: ''; position: absolute; inset: -9px -5px; }
+html:root .cp-app .cp-ab:focus-visible { outline: 2px solid var(--apron-line); outline-offset: 2px; }
+/* It hides on the way down and comes back on the way up (`cp-bar-off`,
+   set by the runtime's scroll listener); the clock strip stays. */
+html:root .cp-app .cp-brand, html:root .cp-app .cp-demo {
+  max-height: 80px; overflow: hidden; transition: max-height .25s ease, padding .25s ease, opacity .2s ease;
+}
+html:root .cp-app.cp-bar-off .cp-brand, html:root .cp-app.cp-bar-off .cp-demo {
+  max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0;
+}
+html:root .cp-app.cp-bar-off .cp-demo { opacity: 1; }
+
 /* The "Your teams" sheet: one card per team, the current one outlined. */
 html:root .cp-app .tp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 html:root .cp-app.cp-app .tp {
@@ -5062,6 +5085,22 @@ function mount(root, opts = {}) {
             feed.scrollTop = fy;
         restoreFocus();
     }
+    /* The apron's brand bar hides on the way down and comes back on the way
+       up, like a browser's address bar (Max, 2026-12-02: "it must not stay
+       at the top all the time… disappear to show the most info"). The clock
+       strip stays. Back at the top, or on a new screen, it is always shown. */
+    let lastY = 0, run = 0;
+    body().addEventListener('scroll', () => {
+        const y = body().scrollTop, dy = y - lastY;
+        lastY = y;
+        run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
+        if (y < 24)
+            root.classList.remove('cp-bar-off');
+        else if (run > 14)
+            root.classList.add('cp-bar-off');
+        else if (run < -14)
+            root.classList.remove('cp-bar-off');
+    }, { passive: true, signal: ac.signal });
     /* ---------- interactions ---------- */
     root.addEventListener('click', (e) => {
         const t = e.target;
@@ -5872,7 +5911,7 @@ const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
   </span>`;
 const shell = () => `
   <div class="cp-status"><span>9:40</span></div>
-  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-league-btn" data-coachpick title="Switch team"><b></b>${SWITCH_ICO}</button><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
+  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-league-btn" data-coachpick title="Switch team"><b></b>${SWITCH_ICO}</button><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button><button type="button" class="cp-ab cp-theme" data-themetoggle aria-label="Dark mode" title="Light / dark">${THEME_ICONS}</button><button type="button" class="cp-ab" data-settings aria-label="Settings" title="Settings">${GEAR}</button></span></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
@@ -5939,9 +5978,10 @@ const SWITCH_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" 
 const THEME_ICONS = '<svg class="ic-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>'
     + '<svg class="ic-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 /** A panel's header: the kicker over the title, the slabs beside the
-    title, and Settings always last, in the same place on every panel.
-    The kicker has the full width to itself: with the date and time in
-    it, it no longer fits beside the slabs. */
+    title. Light / dark and Settings moved to the apron (Max, 2026-12-02),
+    beside the team switch and the team colours. The kicker has the full
+    width to itself: with the date and time in it, it no longer fits
+    beside the slabs. */
 const head = (kicker, title, aside = '', kickerFirst = true) => {
     const k = `<div class="hm-kicker">${kicker}</div>`;
     return `
@@ -5949,7 +5989,7 @@ const head = (kicker, title, aside = '', kickerFirst = true) => {
     ${kickerFirst ? k : ''}
     <div class="hm-row">
       <h1>${title}</h1>
-      <div class="slabs hm-aside">${aside}<button type="button" class="cp-gear cp-theme" data-themetoggle aria-label="Dark mode" title="Light / dark">${THEME_ICONS}</button><button type="button" class="cp-gear" data-settings aria-label="Settings" title="Settings">${GEAR}</button></div>
+      ${aside ? `<div class="slabs hm-aside">${aside}</div>` : ''}
     </div>
     ${kickerFirst ? '' : k}
   </header>`;
