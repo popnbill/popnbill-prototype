@@ -2590,6 +2590,35 @@ html:root .cp-app .pc-more .recap { padding-bottom: 4px; }
 html:root .cp-app .pc-more .recap-r:last-child { border-bottom: 0; }
 
 
+html:root .cp-app .pc-gain b { font-weight: 700; color: var(--pt-text); }
+html:root .cp-app .pc-tm-saved { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+html:root .cp-app .pc-pw { display: flex; flex-direction: column; gap: 8px; }
+html:root .cp-app .pc-pw-p {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--pt-panel); border: 1px solid var(--pt-line);
+}
+html:root .cp-app .pc-pw-p.best { border-color: var(--pt-text); box-shadow: inset 0 0 0 1px var(--pt-text); }
+html:root .cp-app .pc-pw-top { display: flex; align-items: center; gap: 8px; }
+html:root .cp-app .pc-pw-top .cp-info { margin-left: auto; }
+html:root .cp-app .pc-pw-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+html:root .cp-app .pc-pw-s {
+  display: flex; flex-direction: column; gap: 2px; padding: 5px 8px;
+  border: 1px solid var(--pt-line); background: var(--pt-ground); color: var(--pt-text);
+}
+html:root .cp-app .pc-pw-s i { color: var(--pt-text-2); }
+html:root .cp-app .pc-pw-s b { font-weight: 600; }
+html:root .cp-app .pc-pw-s em { color: var(--pt-text-2); }
+html:root .cp-app .pc-pw-s.done { background: var(--pt-slab); border-color: var(--pt-slab); color: var(--pt-on-slab); }
+html:root .cp-app .pc-pw-s.done :is(i, em) { color: var(--pt-on-slab); }
+html:root .cp-app .pc-pw-s.saved { border: 1px dashed var(--pt-text); }
+html:root .cp-app .pc-pw-arw { color: var(--pt-text-2); }
+html:root .cp-app .pc-pw-net { margin: 0; color: var(--pt-text-2); }
+html:root .cp-app .pc-pw-net b { font-weight: 700; color: var(--pt-text); }
+html:root .cp-app .pc-pw-net .won { font-weight: 600; color: var(--pt-win); }
+html:root .cp-app .pc-pw-net .lost { font-weight: 600; color: var(--pt-loss); }
+
+
 html:root .cp-app .cp-band {
   display: flex; flex-direction: column; gap: 8px;
   padding: 12px 14px; background: var(--pt-panel);
@@ -2974,7 +3003,8 @@ html:root .cp-app .fa-seg-b {
 
 html:root .cp-app :is(.lt-body p, .hm-b, .fa-sim-p > p, .fa-body > p, .msg .bub, .cp-composer .in,
   .recap-r .v, .ip-list, .tz-r .c, .pick p, .vs-more, .trk-on, .cp-tip, .cp-tip p,
-  .trk-news, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub, .pc-links .btn, .pc-done, .pc-more-n) {
+  .trk-news, .rs-moving span, .fact b, .wl-mode button, .cp-clipboard .sub, .pc-links .btn, .pc-done, .pc-more-n,
+  .pc-pw-net) {
   font-family: var(--type-text); font-size: 14px; line-height: 20px; letter-spacing: 0;
 }
 
@@ -2985,7 +3015,7 @@ html:root .cp-app .as-prompts .slab.panel {
 html:root .cp-app .cp-push-t > span:last-child { font-size: 14px; line-height: 20px; }
 
 html:root .cp-app :is(.rs-nm span, .rs-when, .wk-d .n, .cp-sheet .hint, .cp-sheet .guard, .foot,
-  .wk-legend span, .lane .l, .cp-toast span, .cp-coach-btn span, .draft-banner span, .tm b) {
+  .wk-legend span, .lane .l, .cp-toast span, .cp-coach-btn span, .draft-banner span, .tm b, .pc-pw-s b, .pc-pw-arw) {
   font-family: var(--type-text); font-size: 12px; line-height: 16px;
 }
 
@@ -3009,7 +3039,7 @@ html:root .cp-app :is(.cp-status, .slab, .micro, .hm-kicker, .sec-title p, .bug-
 }
 html:root .cp-app .wk-d .d { font-family: var(--type-label); font-weight: 500; font-size: 12px; line-height: 16px; }
 
-html:root .cp-app :is(.rs-tag, .wk-d .tag, .trk-st, .cp-demo, .wk-nums span) {
+html:root .cp-app :is(.rs-tag, .wk-d .tag, .trk-st, .cp-demo, .wk-nums span, .pc-pw-s i, .pc-pw-s em) {
   font-family: var(--type-label); font-style: normal; font-weight: 500;
   font-size: 10px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase;
 }
@@ -3500,9 +3530,9 @@ const DATA = {
             headline: 'You need 2 more steals in the 4 days left.',
             sub: 'That is one player, not a rebuild. Three candidates are available in your league right now.',
             options: [
-                { name: 'M. Thybulle', team: 'LAL', stat: '1.5 STL/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Top claim', why: 'Best steal rate per minute of anyone available, and he plays Thursday and Friday. Costs you .004 of FG%, and you lead field goals by .011, so your lead holds.', best: true },
-                { name: 'K. Ellis', team: 'BKN', stat: '1.4 STL/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', why: 'Flips steals on paper too, and nobody else is after him. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
-                { name: 'K. Dunn', team: 'LAC', stat: '1.2 STL/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', why: 'More minutes, but his 2.4 steals only draw you level. Two other managers are in on him too.' }
+                { name: 'M. Thybulle', elig: ['SG', 'SF'], team: 'LAL', stat: '1.5 STL/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Top claim', why: 'Best steal rate per minute of anyone available, and he plays Thursday and Friday. Costs you .004 of FG%, and you lead field goals by .011, so your lead holds.', best: true },
+                { name: 'K. Ellis', elig: ['SG'], team: 'BKN', stat: '1.4 STL/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', why: 'Flips steals on paper too, and nobody else is after him. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
+                { name: 'K. Dunn', elig: ['SG', 'SF'], team: 'LAC', stat: '1.2 STL/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', why: 'More minutes, but his 2.4 steals only draw you level. Two other managers are in on him too.' }
             ],
             compare: 'Rebounds would need +13 in four days, roughly three moves. Free throws can swing on their own. Steals are the only category here that one move decides.'
         },
@@ -3664,9 +3694,9 @@ const DATA = {
             sub: 'That is worth about 110 fantasy points, nearly double the margin you are protecting. Three available players each add two.',
             strip: { from: '18', to: '20', unit: 'games left', gain: '+2 GP', line: 'Fills your open slots on Thu, Jan 7 and Fri, Jan 8.' },
             options: [
-                { name: 'M. Thybulle', team: 'LAL', stat: '21.4 FP/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Uncontested', impact: '+2 GP', why: 'Plays Thursday and Friday, both nights you have an open slot. His season average is unremarkable, which is why nobody in your league has looked at his schedule.', best: true },
-                { name: 'K. Ellis', team: 'BKN', stat: '16.2 FP/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', impact: '+2 GP', why: 'Free, and plays Thursday and Saturday. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
-                { name: 'K. Dunn', team: 'LAC', stat: '24.9 FP/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', impact: '+2 GP', why: 'The most points of the three, about 50 over his two games. But two other managers are in on him, so the claim probably won’t land. Thybulle is the one you’ll actually get.' }
+                { name: 'M. Thybulle', elig: ['SG', 'SF'], team: 'LAL', stat: '21.4 FP/g', mins: '26 mpg', gp: `${gamesLeft('LAL').length} GP left`, own: '31% rostered', cost: 'Uncontested', impact: '+2 GP', why: 'Plays Thursday and Friday, both nights you have an open slot. His season average is unremarkable, which is why nobody in your league has looked at his schedule.', best: true },
+                { name: 'K. Ellis', elig: ['SG'], team: 'BKN', stat: '16.2 FP/g', mins: '19 mpg', gp: `${gamesLeft('BKN').length} GP left`, own: '8% rostered', cost: 'Uncontested', impact: '+2 GP', why: 'Free, and plays Thursday and Saturday. But his minutes have swung between 12 and 27 in his last five. Take him if Thybulle is claimed ahead of you.' },
+                { name: 'K. Dunn', elig: ['SG', 'SF'], team: 'LAC', stat: '24.9 FP/g', mins: '31 mpg', gp: `${gamesLeft('LAC').length} GP left`, own: '44% rostered', cost: 'Contested', impact: '+2 GP', why: 'The most points of the three, about 50 over his two games. But two other managers are in on him, so the claim probably won’t land. Thybulle is the one you’ll actually get.' }
             ],
             compare: 'Trading for a bigger name instead would add about 8 points a game and cost you a top-30 player. Buying games costs one waiver claim and adds nearly three times as much.'
         },
@@ -3973,6 +4003,275 @@ for (const id of ['pop', 'pts']) {
 
 
 
+const STAT_KEYS = ['PTS', 'REB', 'AST', 'STL', 'BLK', '3PM'];
+function parseLine(...parts) {
+    const out = {};
+    for (const s of parts) {
+        for (const [re, k] of [[/(\d+(?:\.\d+)?)p\b/, 'PTS'], [/(\d+(?:\.\d+)?)r\b/, 'REB'], [/(\d+(?:\.\d+)?)a\b/, 'AST']]) {
+            const m = re.exec(s);
+            if (m && out[k] === undefined)
+                out[k] = Number(m[1]);
+        }
+        for (const m of s.matchAll(/(\d*\.?\d+)\s*(STL|BLK|3PM)\b/gi)) {
+            const k = m[2].toUpperCase();
+            if (out[k] === undefined)
+                out[k] = Number(m[1]);
+        }
+        const fp = /(\d+(?:\.\d+)?)\s*FP/.exec(s);
+        if (fp && out.FP === undefined)
+            out.FP = Number(fp[1]);
+    }
+    return out;
+}
+const add = (a, b, sign = 1) => {
+    const o = { ...a };
+    for (const k of Object.keys(b))
+        o[k] = (o[k] ?? 0) + sign * (b[k] ?? 0);
+    return o;
+};
+const WEIGHT = { PTS: 1, REB: 1.2, AST: 1.5, STL: 3, BLK: 3, '3PM': 0.5 };
+const proxy = (l) => STAT_KEYS.reduce((n, k) => n + (l[k] ?? 0) * WEIGHT[k], 0);
+const NOW = new Date(SAMPLE_NOW).getTime();
+const nextDay = (date) => {
+    const t = new Date(`${date}T12:00:00Z`);
+    t.setUTCDate(t.getUTCDate() + 1);
+    return t.toISOString().slice(0, 10);
+};
+const DAYS = (() => { const o = []; for (let x = TODAY; x <= SAMPLE_WEEK.end; x = nextDay(x))
+    o.push(x); return o; })();
+const TOMORROW = DAYS[1];
+const gameOn = (team, date) => (team ? GAMES[team] ?? [] : []).find((g) => ymd(g.tip, ET) === date && new Date(g.tip).getTime() > NOW);
+const playsOn = (team, date) => (team ? GAMES[team] ?? [] : []).some((g) => ymd(g.tip, ET) === date);
+const asRow = (w) => ({ pos: 'BN', name: w.name, line: '', tag: '', gp: 1, status: '', team: w.team, elig: w.elig });
+function pool(d) {
+    const out = new Map();
+    const put = (name, team, elig, text, from, how, cost) => {
+        if (cost === 'Contested') {
+            out.set(name, { name, line: {}, from: '9999', how: 'contested' });
+            return;
+        }
+        const was = out.get(name);
+        if (was?.how === 'contested')
+            return;
+        out.set(name, { name, team: team ?? was?.team, elig: elig ?? was?.elig, line: add(was?.line ?? {}, parseLine(text)), fa: true, from: was?.from && was.from > from ? was.from : from, how: was?.how ?? how });
+    };
+    for (const o of d.specialist.options)
+        if (o.team)
+            put(o.name, o.team, o.elig, o.stat, TOMORROW, 'fa', o.cost);
+    for (const p of d.tracker?.players ?? []) {
+        if (p.status === 'rostered')
+            continue;
+        const from = p.status === 'waivers' && p.until ? nextDay(ymd(p.until, ET)) : TOMORROW;
+        if (out.has(p.name) && out.get(p.name).how !== 'contested') {
+            const w = out.get(p.name);
+            w.elig = w.elig ?? p.elig;
+            continue;
+        }
+        put(p.name, p.team, p.elig, p.line, from, p.status, p.cost);
+    }
+    return [...out.values()].filter((w) => w.how !== 'contested' && w.team);
+}
+const rosterWho = (r, pts) => ({ name: r.name, team: r.team, elig: r.elig, line: pts ? parseLine(r.tag) : parseLine(r.line, r.tag) });
+const isPts = (b) => b.d.board === 'pace';
+const lineOf = (b, name) => {
+    const r = b.d.roster.find((x) => x.name === name);
+    if (r)
+        return rosterWho(r, isPts(b)).line;
+    return pool(b.d).find((w) => w.name === name)?.line ?? {};
+};
+function fills(b) {
+    return [
+        ...b.tmrw.map((t) => ({ date: t.date, name: t.name, slot: t.slot, spot: t.name })),
+        ...b.plans.flatMap((p) => p.steps.flatMap((s) => s.fills)),
+    ];
+}
+function openSlots(b, date) {
+    const seats = date === TODAY ? b.tonight : b.week;
+    const team = (n) => b.d.roster.find((r) => r.name === n)?.team;
+    return b.slots.map((s, i) => i).filter((i) => isStartSlot(b.slots[i]) && (!seats[i] || !playsOn(team(seats[i]), date)));
+}
+const freeSlots = (b, date, except = '') => {
+    const held = new Set(fills(b).filter((f) => f.date === date && f.spot !== except).map((f) => f.slot));
+    return openSlots(b, date).filter((i) => !held.has(i));
+};
+const benchOf = (b) => b.week.map((n, i) => (b.slots[i] === 'BN' && n ? b.d.roster.find((r) => r.name === n) : undefined)).filter((r) => !!r);
+function pickSlot(b, w, date, free) {
+    const others = benchOf(b).filter((r) => r.name !== w.name && gameOn(r.team, date));
+    const ok = free.filter((i) => fits(asRow(w), b.slots[i]));
+    const crowd = (i) => others.filter((r) => fits(r, b.slots[i])).length + (b.slots[i] === 'UT' ? 10 : 0);
+    return ok.sort((x, y) => crowd(x) - crowd(y) || x - y)[0];
+}
+function tomorrowPairs(b) {
+    const date = TOMORROW;
+    if (!date)
+        return [];
+    const inPlan = new Set(b.plans.map((p) => p.spot));
+    const savedNames = new Set(b.tmrw.filter((t) => t.date === date).map((t) => t.name));
+    const free = freeSlots(b, date);
+    const bench = benchOf(b).filter((r) => !inPlan.has(r.name) && !savedNames.has(r.name) && gameOn(r.team, date));
+    const order = (r) => free.filter((i) => fits(r, b.slots[i]))
+        .sort((x, y) => Number(b.slots[y] === 'UT') - Number(b.slots[x] === 'UT') || x - y);
+    const owner = new Map();
+    const tryIt = (r, seen) => {
+        for (const i of order(r)) {
+            if (seen.has(i))
+                continue;
+            seen.add(i);
+            const o = owner.get(i);
+            if (!o || tryIt(o, seen)) {
+                owner.set(i, r);
+                return true;
+            }
+        }
+        return false;
+    };
+    for (const r of bench)
+        tryIt(r, new Set());
+    return [
+        ...b.tmrw.filter((t) => t.date === date).map((t) => ({ ...t, saved: true })),
+        ...[...owner].map(([slot, r]) => ({ date, name: r.name, out: b.week[slot] ?? '', slot, saved: false })),
+    ];
+}
+const days = (fs) => fs.map((f) => f.date);
+function evaluate(b, spot, segs, word) {
+    const pts = isPts(b);
+    const steps = [];
+    const dates = DAYS;
+    for (let s = 0; s < segs.length; s++) {
+        const { who, from } = segs[s];
+        const to = segs[s + 1]?.from ?? '9999';
+        const mine = [];
+        for (const date of dates) {
+            if (date < from || date >= to || !gameOn(who.team, date))
+                continue;
+            if (date === TODAY && (s > 0 || !b.tonight.some((n, i) => n === who.name && isStartSlot(b.slots[i]))))
+                continue;
+            const slot = date === TODAY ? b.tonight.indexOf(who.name) : pickSlot(b, who, date, freeSlots(b, date, spot.name));
+            if (slot !== undefined && slot >= 0)
+                mine.push({ date, name: who.name, slot, spot: spot.name });
+        }
+        const line = {};
+        for (const k of Object.keys(who.line))
+            line[k] = (who.line[k] ?? 0) * mine.length;
+        if (s === 0) {
+            for (const f of mine)
+                steps.push({ kind: 'start', date: f.date, name: who.name, fills: [f], games: 1, line: { ...who.line },
+                    why: `${who.name} plays ${word(f.date)}${gameOn(who.team, f.date)?.home ? ' vs ' : ' @ '}${gameOn(who.team, f.date)?.opp}, in ${b.slots[f.slot] === 'UT' ? 'UTIL' : b.slots[f.slot]}: its starter has no game.` });
+        }
+        else {
+            if (!mine.length)
+                return null;
+            const prev = segs[s - 1].who.name;
+            const later = s === 1 ? dates.filter((x) => x >= from && gameOn(spot.team, x)) : [];
+            const savedLost = later.filter((x) => b.tmrw.some((t) => t.name === prev && t.date === x)).map(word);
+            const benchLost = later.filter((x) => !b.tmrw.some((t) => t.name === prev && t.date === x)).map(word);
+            const gave = s !== 1 ? '' : (savedLost.length ? ` Dropping ${prev} gives up his saved start ${savedLost.join(' and ')}.` : '')
+                + (benchLost.length ? ` ${savedLost.length ? 'His other games' : `${prev}’s games from then`} (${benchLost.join(', ')}) are bench games, which your week doesn’t count.` : '')
+                + (!later.length ? ` ${prev} has no game left after that.` : '');
+            steps.push({ kind: 'add', date: from, name: who.name, drop: prev, fills: mine, games: mine.length, line,
+                why: `${who.name} (${who.team}) plays ${days(mine).map(word).join(' and ')}, with ${[...new Set(mine.map((f) => b.slots[f.slot] === 'UT' ? 'UTIL' : b.slots[f.slot]))].join(' / ')} open.`
+                    + gave });
+        }
+    }
+    const own = b.tmrw.filter((t) => t.name === spot.name);
+    const base = { games: own.length, line: own.reduce((l) => add(l, lineOf(b, spot.name)), {}) };
+    return total(b, { id: `${spot.name}|${segs.map((x) => `${x.who.name}@${x.from}`).join('>')}`, spot: spot.name, steps, base,
+        games: 0, line: {}, moves: segs.length - 1, cats: [], catGain: 0, value: 0 }, pts);
+}
+function total(b, p, pts = isPts(b)) {
+    const line = add(p.steps.reduce((l, s) => add(l, s.line), {}), p.base.line, -1);
+    const games = p.steps.reduce((n, s) => n + s.games, 0) - p.base.games;
+    const moves = p.steps.filter((s) => s.kind === 'add').length;
+    let cats = [], catGain = 0;
+    if (!pts) {
+        const own = new Set(b.plans.filter((x) => x.spot === p.spot).flatMap((x) => x.steps.flatMap((s) => s.fills)));
+        const extra = fills(b).filter((f) => !own.has(f)).reduce((l, f) => add(l, lineOf(b, f.name)), {});
+        const score = (s) => (s === 'w' ? 1 : s === 't' ? 0.5 : 0);
+        const conceded = new Set(b.d.read.bullets.filter((x) => x[2] === 'concede').map((x) => x[0]));
+        for (const c of b.cats) {
+            if (c.pct)
+                continue;
+            const k = c.k;
+            const dlt = line[k] ?? 0;
+            if (Math.abs(dlt) < 0.05)
+                continue;
+            const mine = c.mine + (extra[k] ?? 0);
+            const st = (m) => { const better = c.dir > 0 ? m - c.theirs : c.theirs - m; return Math.abs(better) < 0.5 ? 't' : better > 0 ? 'w' : 'l'; };
+            const from = Math.abs(extra[k] ?? 0) >= 0.5 ? st(mine) : c.state;
+            const to = Math.abs(dlt) >= 0.5 && !conceded.has(k) ? st(mine + dlt) : from;
+            cats.push({ k, d: dlt, from, to });
+            catGain += score(to) - score(from);
+        }
+    }
+    return { ...p, line, games, moves, cats, catGain, value: pts ? line.FP ?? 0 : proxy(line) };
+}
+function pathways(b, name, word) {
+    const spot = benchOf(b).find((r) => r.name === name);
+    if (!spot || b.plans.some((p) => p.spot === name))
+        return [];
+    const pts = isPts(b);
+    const me = rosterWho(spot, pts);
+    const fas = pool(b.d).filter((w) => !b.added.has(w.name));
+    const later = DAYS.filter((x) => x > TODAY);
+    const max = Math.min(3, b.movesLeft);
+    const out = [];
+    const rec = (segs) => {
+        const p = evaluate(b, spot, segs, word);
+        if (p)
+            out.push(p);
+        if (segs.length - 1 >= max)
+            return;
+        const last = segs[segs.length - 1].from;
+        for (const date of later) {
+            if (date <= last && segs.length > 1)
+                continue;
+            for (const f of fas) {
+                if (segs.some((x) => x.who.name === f.name) || (f.from ?? TOMORROW) > date)
+                    continue;
+                rec([...segs, { who: f, from: date }]);
+            }
+        }
+    };
+    rec([{ who: me, from: TODAY }]);
+    const worth = (p) => pts ? (p.line.FP ?? 0) > 0.05
+        : p.catGain > 0 || (p.catGain === 0 && p.games > 0 && !p.cats.some((c) => c.to !== c.from));
+    const better = (a, c) => pts
+        ? (a.line.FP ?? 0) - (c.line.FP ?? 0) || c.moves - a.moves
+        : a.catGain - c.catGain || a.games - c.games || c.moves - a.moves || a.value - c.value;
+    let list = out.filter(worth).sort((a, c) => better(c, a));
+    const sig = new Set();
+    list = list.filter((p) => { const k = pts ? `${p.moves}` : `${p.catGain}|${p.games}|${p.moves}`; if (sig.has(k))
+        return false; sig.add(k); return true; });
+    const beats = (q, p) => {
+        if (q === p || q.moves > p.moves)
+            return false;
+        if (pts && (q.line.FP ?? 0) >= (p.line.FP ?? 0))
+            return true;
+        if (q.moves === p.moves)
+            return !pts && q.catGain >= p.catGain && q.games >= p.games && q.value >= p.value;
+        return q.catGain >= p.catGain && p.games - q.games < p.moves - q.moves;
+    };
+    list = list.filter((p) => !list.some((q) => beats(q, p)));
+    return list.slice(0, 3);
+}
+function planOf(b, name, chain, word) {
+    const spot = b.d.roster.find((r) => r.name === name);
+    if (!spot)
+        return null;
+    const fas = pool(b.d);
+    const segs = [{ who: rosterWho(spot, isPts(b)), from: TODAY }];
+    for (const c of chain) {
+        const w = fas.find((f) => f.name === c.name);
+        if (!w)
+            return null;
+        segs.push({ who: w, from: c.from });
+    }
+    return evaluate(b, spot, segs, word);
+}
+
+
+
+
 const ICO = {
     bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 14.5 18 8.5Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>',
     sw: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M14 5l3 3-3 3"/><path d="M20 16H7M10 13l-3 3 3 3"/></svg>',
@@ -4071,6 +4370,8 @@ function initialState(opts) {
         drafted: false,
         ran: {},
         saved: {},
+        tmrw: {},
+        paths: {},
         tz: opts.tz && isZone(opts.tz) ? opts.tz : ET,
     };
 }
@@ -4200,11 +4501,13 @@ function mount(root, opts = {}) {
             const id = info.dataset.info;
             st.tip = st.tip === id ? null : id;
             render(true);
+            refreshPlayer();
             return;
         }
         if (st.tip && !t.closest('.cp-tip')) {
             st.tip = null;
             render(true);
+            refreshPlayer();
         }
         const go = t.closest('[data-go]');
         if (go) {
@@ -4280,7 +4583,55 @@ function mount(root, opts = {}) {
         }
         const player = t.closest('[data-player]');
         if (player) {
+            st.tip = null;
             openPlayer(player.dataset.player);
+            return;
+        }
+        const tmw = t.closest('[data-tmrw], [data-tmrwundo]');
+        if (tmw) {
+            const d = DATA[st.coach];
+            if (tmw.dataset.tmrwundo) {
+                const n = tmw.dataset.tmrwundo;
+                for (const k of Object.keys(st.tmrw))
+                    if (k.startsWith(`${d.id}:`) && st.tmrw[k].name === n)
+                        delete st.tmrw[k];
+            }
+            else {
+                const p = tomorrowPairs(boardOf(d, st)).find((x) => x.name === tmw.dataset.tmrw && !x.saved);
+                if (p) {
+                    st.tmrw[`${d.id}:${p.date}:${p.name}`] = { date: p.date, name: p.name, out: p.out, slot: p.slot };
+                    toast(`Saved for ${weekday(p.date)}.`, `${p.name} starts, ${p.out} sits. Tonight’s lineup doesn’t change.`);
+                }
+            }
+            refreshPlayer();
+            render(true);
+            return;
+        }
+        const pws = t.closest('[data-pwsave], [data-pwrun]');
+        if (pws) {
+            const run = !!pws.dataset.pwrun;
+            const p = commitPlan((pws.dataset.pwrun ?? pws.dataset.pwsave), run);
+            if (p)
+                toast(run ? 'Done, in the prototype.' : 'Saved to your plan.', run ? 'The first step is set; the rest wait for their days.' : 'Each step waits for its day. Undo it from his card.');
+            st.tip = null;
+            refreshPlayer();
+            render(true);
+            return;
+        }
+        const pwu = t.closest('[data-pwundo]');
+        if (pwu) {
+            const key = `${st.coach}:${pwu.dataset.pwundo}`;
+            const p = st.paths[key];
+            if (p) {
+                const kept = p.steps.filter((s) => s.status === 'done' && s.kind === 'add');
+                if (kept.length)
+                    st.paths[key] = total(boardOf(DATA[st.coach], { ...st, paths: Object.fromEntries(Object.entries(st.paths).filter(([k]) => k !== key)) }), { ...p, steps: kept });
+                else
+                    delete st.paths[key];
+            }
+            st.tip = null;
+            refreshPlayer();
+            render(true);
             return;
         }
         const inplay = t.closest('[data-inplay]');
@@ -4426,7 +4777,11 @@ function mount(root, opts = {}) {
         }
         const save = t.closest('[data-save]');
         if (save) {
-            st.saved[save.dataset.save] = true;
+            const id = save.dataset.save;
+            if (id.startsWith('pw:'))
+                commitPlan(id.slice(3), false);
+            else
+                st.saved[id] = true;
             closeSheet();
             toast('Saved to your plan.');
             render(true);
@@ -4549,7 +4904,10 @@ function mount(root, opts = {}) {
         const conf = t.closest('[data-confirm]');
         if (conf) {
             const id = conf.dataset.confirm;
-            st.ran[id] = true;
+            if (id.startsWith('pw:'))
+                commitPlan(id.slice(3), true);
+            else
+                st.ran[id] = true;
             const first = DATA[st.coach].queue[0];
             if (first && (id.startsWith('chat') || (first.fa && id === `fa-${first.fa}`)))
                 st.ran[first.id] = true;
@@ -4670,18 +5028,46 @@ function mount(root, opts = {}) {
       </div>
       <button type="button" class="btn link" data-save="${esc(id)}">Save it for later instead</button>`, 'clip');
     }
+    let cardOf = null;
+    function refreshPlayer() {
+        const sh = $('.cp-sheet');
+        if (!cardOf || !sh.classList.contains('on') || sh.dataset.kind !== 'player')
+            return;
+        const html = playerHtml(cardOf);
+        if (!html)
+            return;
+        const box = $('.cp-sheet-b');
+        const y = [sh.scrollTop, box.scrollTop];
+        const open = !!box.querySelector('.pc-more[open]');
+        const f = document.activeElement;
+        const sel = f && box.contains(f) ? [...f.attributes].find((a) => a.name.startsWith('data-')) : undefined;
+        box.innerHTML = html;
+        if (open)
+            box.querySelector('.pc-more')?.setAttribute('open', '');
+        [sh.scrollTop, box.scrollTop] = y;
+        (sel && box.querySelector(`[${sel.name}="${CSS.escape(sel.value)}"]`) || box.querySelector('h3'))?.focus({ preventScroll: true });
+    }
     function openPlayer(name) {
+        const html = playerHtml(name);
+        if (!html)
+            return;
+        cardOf = name;
+        openSheet(html, 'player');
+    }
+    function playerHtml(name) {
         const d = DATA[st.coach];
         const r = d.roster.find((x) => x.name === name);
         if (!r)
-            return;
+            return '';
         const at = slotsOf(d)[seatsOf(d, st).indexOf(r.name)] ?? r.pos;
         const c = contribution(r.tag, r.gp);
         const call = playerCall(d, st, r);
-        openSheet(`
+        return `
       <h3>${esc(r.name)}</h3>
       <p class="sub">${esc(at === 'BN' ? 'Bench' : at === 'UT' ? 'UTIL' : at)} · ${esc(r.line)} · ${esc(r.tag)}</p>
       ${call}
+      ${tomorrowCall(d, st, r)}
+      ${pathwaySection(d, st, r)}
       <details class="pc-more">
         <summary><span class="micro">His week</span><span class="pc-more-n">${esc(games(r.gp))} left</span></summary>
         <div class="recap">
@@ -4694,7 +5080,28 @@ function mount(root, opts = {}) {
       <div class="rs">
         <button type="button" class="btn sec" data-closesheet>Close</button>
         <button type="button" class="btn pri" data-pick="${esc(r.name)}">Move</button>
-      </div>`, 'player');
+      </div>`;
+    }
+    function commitPlan(id, run) {
+        const d = DATA[st.coach];
+        const spot = id.split('|')[0];
+        const b = boardOf(d, st);
+        const p = pathways(b, spot, dayWord).find((x) => x.id === id);
+        if (!p)
+            return null;
+        p.steps.forEach((s, i) => { s.status = run && i === 0 ? 'done' : 'saved'; });
+        for (const k of Object.keys(st.tmrw))
+            if (k.startsWith(`${d.id}:`) && st.tmrw[k].name === spot)
+                delete st.tmrw[k];
+        st.paths[`${d.id}:${spot}`] = p;
+        const first = p.steps[0];
+        if (run && first.kind === 'add') {
+            st.ran[`fa-${first.name}`] = true;
+            const q = d.queue.find((x) => x.fa === first.name && x.title.endsWith(`drop ${spot}`));
+            if (q && first.date === TOMORROW)
+                st.ran[q.id] = true;
+        }
+        return p;
     }
     function openPlay(k) {
         const d = DATA[st.coach];
@@ -4870,7 +5277,7 @@ function mount(root, opts = {}) {
     function arrivePush() {
         const d = DATA[st.coach];
         const on = st.screen;
-        const dropped = () => !!d.idle && d.queue.some((x) => st.ran[x.id] && x.title.endsWith(`drop ${d.idle.name}`));
+        const dropped = () => !!d.idle && d.queue.some((x) => (st.ran[x.id] || overtaken(d, st, x)) && x.title.endsWith(`drop ${d.idle.name}`));
         const due = on === 'home' ? (d.idle && !st.idled && !dropped() ? d.idle : null)
             : on === 'market' ? (d.tracker?.alert && !st.pushed ? d.tracker.alert : null) : null;
         if (!due)
@@ -5113,7 +5520,7 @@ function playerCall(d, st, r) {
       <div class="lt-body">${body}</div>
     </section>`;
     const q = d.queue.find((x) => x.fa && x.title.endsWith(`drop ${r.name}`));
-    if (q) {
+    if (q && !overtaken(d, st, q)) {
         const link = st.ran[q.id]
             ? `<span class="pc-done">Done</span>`
             : `<button type="button" class="btn link" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
@@ -5150,6 +5557,161 @@ function playerCall(d, st, r) {
     <div class="pc-links"><button type="button" class="btn link" data-inplay="${esc(tip.c.k)}">${esc(catName(tip.c.k))} in play →</button></div>`);
     return '';
 }
+const dayWord = (date) => (date === TODAY ? 'today' : weekday(date));
+const sgn = (n, dp = 1) => `${n >= 0 ? '+' : '−'}${Math.abs(Math.round(n * 10 ** dp) / 10 ** dp)}`;
+const fp = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
+const slotName = (s) => (s === 'UT' ? 'UTIL' : s);
+const gameWord = (team, date) => {
+    const g = gameOn(team, date);
+    return g ? `${weekday(date)} ${g.home ? 'vs' : '@'} ${g.opp}` : weekday(date);
+};
+function boardOf(d, st) {
+    const slots = slotsOf(d), lu = lineupOf(d), pre = `${d.id}:`;
+    const mine = (o) => Object.entries(o).filter(([k]) => k.startsWith(pre)).map(([, v]) => v);
+    const b = {
+        d, slots, week: st.seats ?? lu.platform, tonight: seatsOf(d, st),
+        cats: project(d, st).rows.map((c) => ({ k: c.k, mine: numOf(c.mineNow), theirs: numOf(c.theirs), dir: c.dir, state: c.state, pct: isPct(c) })),
+        tmrw: mine(st.tmrw), plans: mine(st.paths), added: new Set(), movesLeft: d.league.moves,
+    };
+    for (const q of d.queue) {
+        const drop = q.fa ? /drop (.+)$/.exec(q.title)?.[1] : undefined;
+        if (!drop || !st.ran[q.id] || b.plans.some((p) => p.spot === drop || p.steps.some((s) => s.kind === 'add' && s.name === q.fa)) || !TOMORROW)
+            continue;
+        const p = planOf(b, drop, [{ name: q.fa, from: TOMORROW }], dayWord);
+        if (p) {
+            p.steps.forEach((s) => { s.status = 'done'; });
+            b.plans.push(p);
+        }
+    }
+    const added = new Set(b.plans.flatMap((p) => p.steps.filter((s) => s.kind === 'add').map((s) => s.name)));
+    for (const k of Object.keys(st.ran)) {
+        if (!st.ran[k])
+            continue;
+        if (k.startsWith('fa-'))
+            added.add(k.slice(3));
+        const q = d.queue.find((x) => x.id === k);
+        if (q?.fa)
+            added.add(q.fa);
+    }
+    b.added = added;
+    b.movesLeft = Math.max(0, d.league.moves - added.size);
+    return b;
+}
+function overtaken(d, st, q) {
+    if (!q.fa || st.ran[q.id])
+        return false;
+    const drop = /drop (.+)$/.exec(q.title)?.[1];
+    return Object.entries(st.paths).some(([k, p]) => k.startsWith(`${d.id}:`)
+        && p.steps.some((s) => s.kind === 'add' && (s.name === q.fa || s.drop === drop)));
+}
+function lineText(d, l) {
+    if (d.board === 'pace')
+        return `${fp(l.FP ?? 0)} pts`;
+    return (d.cats ?? []).map((c) => c.k).filter((k) => Math.abs(l[k] ?? 0) >= 0.05)
+        .map((k) => `${k} ${sgn(l[k])}`).join(' · ');
+}
+function tomorrowCall(d, st, r) {
+    if (!TOMORROW)
+        return '';
+    const b = boardOf(d, st);
+    const day = weekday(TOMORROW);
+    const card = (verb, right, body) => `
+    <section class="lt pc-call pc-tm" aria-label="Our call for ${esc(day)}: ${esc(verb)}">
+      <div class="lt-tag"><b>${esc(verb)}</b><span>${esc(right)}</span></div>
+      <div class="lt-body">${body}</div>
+    </section>`;
+    const pair = tomorrowPairs(b).find((p) => p.name === r.name || p.out === r.name);
+    if (pair) {
+        const inn = d.roster.find((x) => x.name === pair.name);
+        const starting = pair.name === r.name;
+        const gain = lineText(d, d.board === 'pace' ? parseLine(inn.tag) : parseLine(inn.line, inn.tag));
+        const line = starting
+            ? `Takes ${slotName(b.slots[pair.slot])} from ${pair.out}, who has no game ${day}.`
+            : `${pair.name} plays ${gameWord(inn.team, TOMORROW)} and takes your ${slotName(b.slots[pair.slot])}.`;
+        const act = pair.saved
+            ? `<div class="pc-tm-saved"><span class="slab">Saved for ${esc(day)}</span>
+           <button type="button" class="btn link" data-tmrwundo="${esc(pair.name)}">Undo</button></div>`
+            : `<div class="rs"><button type="button" class="btn pri" data-tmrw="${esc(pair.name)}">${starting ? 'Start' : 'Bench'} him ${esc(day)}</button></div>`;
+        return card(starting ? 'Start tomorrow' : 'Bench tomorrow', starting ? gameWord(inn.team, TOMORROW) : `No game ${day}`, `
+      <p>${esc(line)}</p>
+      <p class="pc-gain"><b>+1 game</b> · ${esc(gain)}</p>
+      ${act}`);
+    }
+    const held = b.plans.flatMap((p) => p.steps.flatMap((s) => s.fills.map((f) => ({ f, s })))).find(({ f }) => f.date === TOMORROW && b.week[f.slot] === r.name);
+    if (held && held.f.name !== r.name)
+        return card('Bench tomorrow', `No game ${day}`, `
+    <p>${esc(held.f.name)} takes your ${esc(slotName(b.slots[held.f.slot]))} ${esc(day)}, in your pathway.</p>
+    <div class="pc-tm-saved"><span class="slab">${held.s.status === 'done' ? `Set for ${esc(day)}` : `Saved for ${esc(day)}`}</span></div>`);
+    return '';
+}
+const stepChip = (s) => {
+    const days = s.kind === 'add' ? s.fills.map((f) => dayWord(f.date)).join(' · ') : dayWord(s.date);
+    const what = s.kind === 'add' ? `Add ${s.name}` : 'Play';
+    const state = s.status === 'done' ? (s.kind === 'add' ? 'Done' : `Set for ${dayWord(s.date)}`)
+        : s.status === 'saved' ? `Saved for ${dayWord(s.date)}` : '';
+    return `<li class="pc-pw-s${s.status ? ` ${s.status}` : ''}"><i>${esc(days)}</i><b>${esc(what)}</b>${state ? `<em>${esc(state)}</em>` : ''}</li>`;
+};
+const stepWords = (s) => s.kind === 'add'
+    ? `Drop ${s.drop} ${dayWord(s.date)} for ${s.name} (plays ${s.fills.map((f) => dayWord(f.date)).join(', ')})`
+    : `Play ${dayWord(s.date)}`;
+const movesWord = (n) => (n ? `${n} move${n === 1 ? '' : 's'}` : 'No move');
+function planNet(d, p) {
+    const games = `<b>${sgn(p.games, 0)} game${Math.abs(p.games) === 1 ? '' : 's'}</b>`;
+    if (d.board === 'pace')
+        return `${games} · ${esc(fp(p.line.FP ?? 0))} pts`;
+    const order = (d.cats ?? []).map((c) => c.k);
+    const cats = [...p.cats].sort((a, b) => Number(b.to !== b.from) - Number(a.to !== a.from) || order.indexOf(a.k) - order.indexOf(b.k));
+    const flip = (c) => c.from === c.to ? '' : c.to === 'w' ? ' flips' : c.to === 't' ? ' levels' : ' lost';
+    return [games, ...cats.map((c) => `<span class="${c.to === c.from ? '' : c.to === 'l' ? 'lost' : 'won'}">${esc(c.k)} ${esc(sgn(c.d))}${flip(c)}</span>`)].join(' · ');
+}
+function pathwaySection(d, st, r) {
+    const b = boardOf(d, st);
+    const own = b.plans.find((p) => p.spot === r.name);
+    const list = own ? [own] : pathways(b, r.name, dayWord);
+    if (!list.length)
+        return '';
+    const pts = d.board === 'pace';
+    const plan = (p, i) => {
+        const tip = `pw-${i}`;
+        const later = p.steps.filter((s, k) => k > 0 && s.kind === 'add').length;
+        const first = p.steps[0];
+        const label = first.kind === 'add' ? `Add ${first.name}, drop ${first.drop}` : `Start ${first.name} ${dayWord(first.date)}`;
+        const rest = p.steps.slice(1).map((s) => `${weekday(s.date)}: ${s.kind === 'add' ? `add ${s.name}, drop ${s.drop}` : `start ${s.name}`}`).join('; ');
+        const plain = planNet(d, p).replace(/<[^>]+>/g, '');
+        const meta = `Costs~${esc(movesWord(p.moves))}${later ? `, ${later} saved for later` : ''}|Worth~${esc(plain)}${rest ? `|Then~${esc(rest)} (saved)` : ''}`;
+        const team = first.kind === 'add' ? pool9Team(d, first.name) : r.team;
+        const why = [...p.steps.map((s) => s.why),
+            pts ? 'Points at each player’s average a game.' : 'Field goals and free throws aren’t priced.',
+            `Counted on your week as it stands, with your saved moves. ${p.moves ? `${movesWord(p.moves)} of the ${b.movesLeft + (own ? p.moves : 0)} you have left.` : 'No waiver move.'}`];
+        const acts = own
+            ? (p.steps.some((s) => s.status === 'saved' || (s.status === 'done' && s.kind === 'start'))
+                ? `<button type="button" class="btn sec" data-pwundo="${esc(r.name)}">${p.steps.some((s) => s.status === 'done' && s.kind === 'add') ? 'Undo the rest' : 'Undo'}</button>` : '')
+            : `${p.moves
+                ? `<button type="button" class="btn pri move" data-run="pw:${esc(p.id)}" data-label="${esc(label)}" data-meta="${meta}" data-team="${esc(team || '')}">Run it</button>`
+                : `<button type="button" class="btn pri move" data-pwrun="${esc(p.id)}">Run it</button>`}
+         <button type="button" class="btn sec" data-pwsave="${esc(p.id)}">Save it</button>`;
+        return `
+      <div class="pc-pw-p${!own && i === 0 && list.length > 1 ? ' best' : ''}">
+        <div class="pc-pw-top">
+          ${!own && i === 0 && list.length > 1 ? '<span class="slab">Best</span>' : ''}
+          <span class="micro">${esc(movesWord(p.moves))}</span>
+          ${infoBtn(st, tip, 'Why this pathway')}
+        </div>
+        <ol class="pc-pw-steps" aria-label="${esc(p.steps.map(stepWords).join(', then '))}">
+          ${p.steps.map(stepChip).join('<li class="pc-pw-arw" aria-hidden="true">→</li>')}
+        </ol>
+        <p class="pc-pw-net">${planNet(d, p)}</p>
+        ${tipHtml(st, tip, why.map((w) => `<p>${esc(w)}</p>`).join(''))}
+        ${acts ? `<div class="rs">${acts}</div>` : ''}
+      </div>`;
+    };
+    return `
+    <section class="pc-pw" aria-label="Pathways">
+      <div class="micro pc-pw-h">${own ? 'Your pathway' : list.length > 1 ? 'Pathways' : 'Pathway'}</div>
+      ${list.map(plan).join('')}
+    </section>`;
+}
+const pool9Team = (d, name) => d.specialist.options.find((o) => o.name === name)?.team ?? d.tracker?.players.find((p) => p.name === name)?.team;
 const moveMeta = (cost, worth) => `Costs~${esc(cost)}|Worth~${esc(worth)}`;
 const initials = (name) => name.split(/[\s-]+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 function homeScreen(d, st) {
@@ -5872,6 +6434,7 @@ function weekScreen(d, st) {
     </div>`;
     const q = d.queue[0];
     const savedIds = Object.keys(st.saved);
+    const planned = plannedRows(d, st);
     return `
     ${headQuiet(esc(clockLeft), 'My week')}
 
@@ -5896,14 +6459,23 @@ function weekScreen(d, st) {
         })}
       <div class="cp-band wk-saved-box">
       <button type="button" class="wk-saved" data-savedtoggle aria-expanded="${st.savedOpen}">
-        <span>Saved moves (${savedIds.length})</span><span>${st.savedOpen ? '−' : '+'}</span>
+        <span>Saved moves (${savedIds.length + planned.n})</span><span>${st.savedOpen ? '−' : '+'}</span>
       </button>
       ${st.savedOpen ? `
         <div class="wk-saved-b">
-          ${savedIds.length ? savedRows(d, st) : '<p class="foot">Nothing saved. A move you save sits here until you run it or the week ends.</p>'}
+          ${savedIds.length + planned.n ? savedRows(d, st) + planned.html : '<p class="foot">Nothing saved. A move you save sits here until you run it or the week ends.</p>'}
         </div>` : ''}
       </div>
     </div>`;
+}
+function plannedRows(d, st) {
+    const pre = `${d.id}:`;
+    const rows = [
+        ...Object.entries(st.tmrw).filter(([k]) => k.startsWith(pre)).map(([, t]) => ({ date: t.date, title: `Start ${t.name}, bench ${t.out}` })),
+        ...Object.entries(st.paths).filter(([k]) => k.startsWith(pre)).flatMap(([, p]) => p.steps.filter((s) => s.status === 'saved')
+            .map((s) => ({ date: s.date, title: s.kind === 'add' ? `Add ${s.name}, drop ${s.drop}` : `Start ${s.name}` }))),
+    ].sort((a, b) => a.date.localeCompare(b.date));
+    return { n: rows.length, html: rows.map((r) => `<div class="wk-saved-r"><span>${esc(r.title)}<i>Saved for ${esc(dayWord(r.date))}</i></span></div>`).join('') };
 }
 function savedRows(d, st) {
     return Object.keys(st.saved).map((id) => {
