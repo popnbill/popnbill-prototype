@@ -6480,7 +6480,12 @@ function rosterScreen(d, st) {
        keeps its block as it was (Max, same day: "keep what's done"). */
     const rosterTop = pace ? detailBlock(d, st, pr, { reset: true }) : scoreCard(d, `<button type="button" class="vs-more rs-catsbtn" data-rscats aria-expanded="${st.rsCats}">${st.rsCats ? 'Hide categories ▴' : 'Show categories ▾'}</button>`, `${pr.touched || st.rsCats ? projRow(d, pr, true) : ''}${st.rsCats ? `<div class="rs-cats">${catCells(pr)}</div>` : ''}`);
     return `
-    ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
+    ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', 
+    /* The league's format as a tag, not a button (Max, 2026-12-02): it
+       says which kind of league this is (9-CAT, Points, or any format a
+       connected league has); switching team is the apron's pill and
+       Home's band. */
+    `<span class="slab hm-fmt" title="League format">${esc(d.leagueLabel)}</span>`)}
 
     ${rosterTop}
 
