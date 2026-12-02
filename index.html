@@ -3742,6 +3742,51 @@ html:root .cp-app .hg-n.down { color: var(--pt-loss); }
 html:root .cp-app .hg-score-f { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; font: 400 12px/16px var(--type-text); color: var(--pt-text-2); }
 html:root .cp-app .hg-score-f .vs-more { display: inline; width: auto; padding: 0; background: none; }
 
+/* ── Your team, and the way to the other one (Max, 2026-12-02: "much more
+   visible and understandable; you change team, not just scoring") ── */
+/* In the apron, beside the team colours, on every screen: the league's
+   format on a pill in the team's second colour, with the swap arrows. */
+html:root .cp-app .cp-league-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border: 0; border-radius: 13px; cursor: pointer; white-space: nowrap;
+  background: var(--apron-pill); color: var(--apron-on-pill); font: 700 12px/1 var(--type-text);
+}
+html:root .cp-app .cp-league-btn::after { content: ''; position: absolute; inset: -9px -4px; }
+html:root .cp-app .cp-league-btn:focus-visible { outline: 2px solid var(--apron-line); outline-offset: 2px; }
+/* Under Home's title: the team, its format, and "Switch team" on a slab. */
+html:root .cp-app.cp-app .hg-switch {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 12px; border: 0; cursor: pointer; text-align: left; color: var(--pt-text);
+  background: var(--pt-panel); box-shadow: inset 0 0 0 1px var(--pt-line);
+}
+html:root .cp-app .hg-switch .vs-pic { width: 40px; height: 40px; margin: 0; }
+html:root .cp-app .hg-sw-t { display: flex; flex-direction: column; min-width: 0; }
+html:root .cp-app .hg-sw-t .micro { color: var(--pt-text-2); }
+html:root .cp-app .hg-sw-t b { font: 700 16px/20px var(--type-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .cp-app .hg-sw-t > span:last-child { font: 400 12px/16px var(--type-text); color: var(--pt-text-2); }
+html:root .cp-app .hg-sw-a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; white-space: nowrap;
+  background: var(--pt-slab); color: var(--pt-on-slab); font: 700 13px/16px var(--type-text);
+}
+/* The "Your teams" sheet: one card per team, the current one outlined. */
+html:root .cp-app .tp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+html:root .cp-app.cp-app .tp {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; width: 100%;
+  padding: 12px; border: 0; cursor: pointer; text-align: left; color: var(--pt-text);
+  background: var(--pt-panel); box-shadow: inset 0 0 0 1px var(--pt-line);
+}
+html:root .cp-app.cp-app .tp.on { box-shadow: inset 0 0 0 2px var(--pt-text); }
+html:root .cp-app .tp .vs-pic { width: 40px; height: 40px; margin: 0; }
+html:root .cp-app .tp-t { display: flex; flex-direction: column; min-width: 0; }
+html:root .cp-app .tp-t b { font: 700 16px/20px var(--type-text); }
+html:root .cp-app .tp-t span { font: 400 13px/18px var(--type-text); }
+html:root .cp-app .tp-t em { font: 400 12px/16px var(--type-text); font-style: normal; color: var(--pt-text-2); }
+html:root .cp-app .tp-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+html:root .cp-app .tp-r i { font: 600 12px/16px var(--type-text); font-style: normal; color: var(--pt-text-2); white-space: nowrap; }
+html:root .cp-app .tp.on .tp-r i { color: var(--pt-text); }
+/* Roster's drop-down under the simplified score: the record and the cells. */
+html:root .cp-app .hg-score-x { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; margin-top: 10px; border-top: 1px solid var(--pt-line); }
+
 /* ── Home 4: Alerts, three in one card, "See all" beside the title ── */
 html:root .cp-app.cp-app .hg-all {
   padding: 0; border: 0; background: none; cursor: pointer; color: var(--pt-text);
@@ -3999,6 +4044,10 @@ const GAMES = {
     NYK: [g('2027-01-04', '22:00', 'POR', false), g('2027-01-06', '22:00', 'GSW', false), g('2027-01-08', '22:00', 'SAC', false)],
     ORL: [g('2027-01-05', '19:00', 'LAC', true), g('2027-01-07', '19:00', 'CLE', true), g('2027-01-08', '20:00', 'NOP', false), g('2027-01-10', '18:00', 'OKC', true)],
     PHI: [g('2027-01-04', '19:00', 'ATL', true), g('2027-01-06', '19:30', 'OKC', true), g('2027-01-08', '19:00', 'MIA', true), g('2027-01-10', '18:00', 'TOR', false)],
+    /* Added 2026-12-02 for V. Wembanyama, from ESPN's Spurs schedule (read
+       that day; times as listed, taken as ET). Sunday's game is the same one
+       as Atlanta's above. */
+    SAS: [g('2027-01-06', '20:00', 'IND', true), g('2027-01-08', '20:00', 'MEM', true), g('2027-01-10', '15:00', 'ATL', false)],
 };
 const NOW_MS = new Date(SAMPLE_NOW).getTime();
 /** A team's games still to come this week. */
@@ -4011,7 +4060,7 @@ const ELIG = {
     'A. Simons': ['PG', 'SG'],
     'M. Bridges': ['SF', 'PF'],
     'J. Johnson': ['SF', 'PF'],
-    'W. Kessler': ['C'],
+    'V. Wembanyama': ['PF', 'C'],
     'J. Suggs': ['PG', 'SG'],
     'A. Gordon': ['PF'],
     'S. Curry': ['PG', 'SG'],
@@ -4092,7 +4141,7 @@ const DATA = {
                week-to-date totals don't move: Golden State hasn't played yet. */
             { k: 'FT%', mine: '.789', theirs: '.812', gap: '−.023', state: 'l', dir: 1, lock: .45, play: {
                     stand: 'Free throws are .023 back, but S. Curry shoots .920 and plays three times from tonight. They can swing your way without a move.',
-                    start: ['Start S. Curry all three nights: about 5 free throws a game at .920.', 'If they are still close on Sunday, sit W. Kessler: your weakest shooter at the line.']
+                    start: ['Start S. Curry all three nights: about 5 free throws a game at .920.', 'If they are still close on Sunday, sit J. Johnson: your weakest shooter at the line, and Atlanta plays that night.']
                 } },
             { k: '3PM', mine: '34', theirs: '31', gap: '+3', state: 'w', dir: 1, lock: .82 },
             { k: 'PTS', mine: '306', theirs: '292', gap: '+14', state: 'w', dir: 1, lock: .78 },
@@ -4125,7 +4174,7 @@ const DATA = {
         },
         queue: [
             { id: 'q1', urgency: 'now', team: 'LAL', fa: 'M. Thybulle', title: 'Add M. Thybulle, drop A. Gordon', why: 'Steals are 2 back with 4 days left. Thybulle averages 1.5 a game and plays Thursday and Friday: +3, enough to lead. Gordon sits on your bench, so dropping him costs nothing.', gain: '+3 steals this week', cost: '1 waiver claim', impact: '+1 cat' },
-            { id: 'q2', urgency: 'thu', title: 'Fill Thursday · 12 games', why: 'Six of your starters play Thursday and two slots are open. Thybulle fills one; the other is free volume in PTS and 3PM.', cost: '1 waiver claim', impact: '+1 GP' }
+            { id: 'q2', urgency: 'thu', title: 'Fill Thursday · 12 games', why: 'Five of your starters play Thursday and three slots are open. Thybulle fills one; the other two are free volume in PTS and 3PM.', cost: '1 waiver claim', impact: '+1 GP' }
         ],
         /* Games left come from each player's real Week 12 schedule (see
            GAMES): the starters have 18; Suggs and Curry have three each.
@@ -4145,7 +4194,13 @@ const DATA = {
             player('SG', 'A. Simons', 'PHI', '21.4p / 3.2r / 2.9a', '2.9 3PM'),
             player('SF', 'M. Bridges', 'NYK', '16.9p / 6.4r / 3.1a', '1.1 STL'),
             player('PF', 'J. Johnson', 'ATL', '14.2p / 9.8r / 1.4a', '1.1 BLK'),
-            player('C', 'W. Kessler', 'LAL', '12.8p / 11.2r / 1.6a', '2.4 BLK'),
+            /* V. Wembanyama (SAS) replaced W. Kessler at C (Max, 2026-12-02: "add
+               Wemby to the team for Kessler across all"). San Antonio's Week 12,
+               read from ESPN's Spurs schedule the same day: Wed 6 vs IND 8 PM
+               (tipped before "now"), Fri 8 vs MEM 8 PM, Sun 10 @ ATL 3 PM. Two games
+               left, as Kessler had, but Friday and Sunday instead of Thursday and
+               Friday: Thursday has five starters now, Sunday four. */
+            player('C', 'V. Wembanyama', 'SAS', '24.6p / 11.4r / 3.6a', '3.6 BLK'),
             player('G', 'J. Suggs', 'ORL', '13.6p / 2.8r / 5.2a', '1.6 STL'),
             player('F', 'M. Porter Jr.', 'BKN', '22.6p / 7.4r / 2.8a', '3.1 3PM'),
             player('UT', 'S. Curry', 'GSW', '26.4p / 4.5r / 6.2a', '4.5 3PM'),
@@ -4178,7 +4233,7 @@ const DATA = {
                 { label: 'Empty slots you can fill', value: '16 across Thu 7 – Sun 10', tone: 'go' },
                 { label: 'Opponent empty slots', value: '2 · near-capped', tone: 'n' }
             ],
-            note: 'Thursday is the big night: twelve games, and six of your starters play. The weekend is where your open slots are.'
+            note: 'Thursday is the big night: twelve games, and five of your starters play. The weekend is where your open slots are.'
         },
         specialist: {
             intro: 'Pick the category you want to take. PopnBill weighs each one before you use a move on it.',
@@ -4206,13 +4261,13 @@ const DATA = {
             compare: 'Rebounds would need +13 in four days, roughly three moves. Free throws can swing on their own. Steals are the only category here that one move decides.'
         },
         /* The tracker (Max, 2026-12-01). The need is the real week's: Saturday
-           has no center (Kessler's Lakers play Thu and Fri, Okongwu's Hawks Thu
+           has no center (Wembanyama's Spurs play Fri and Sun, Okongwu's Hawks Thu
            and Sun). The two centers who fill it play Saturday in GAMES. Statuses
            and lines are sample; nothing here is about anyone's health. */
         tracker: {
             checked: '2027-01-06T21:38:00-05:00',
             needs: [
-                { pos: 'C', why: 'Saturday has no center: W. Kessler and O. Okongwu are both off.' }
+                { pos: 'C', why: 'Saturday has no center: V. Wembanyama and O. Okongwu are both off.' }
             ],
             /* Steals only: the one losing category one add flips (see cats).
                Rebounds are out of reach and free throws swing on their own. */
@@ -4258,10 +4313,10 @@ const DATA = {
             { at: '2027-01-06T19:40:00-05:00', sev: 'ok', head: 'M. Thybulle is still on the wire', body: '31% rostered and nobody has claimed him. The Lakers play Thursday and Friday, and his steals flip STL.', act: '', kind: 'wire', pin: true },
             { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Rookie Get Cookie’s center plays 3 more games this week', body: 'Rebounds stay out of reach at −13. PopnBill isn’t spending a move on them.', act: '', kind: 'trend' },
             { at: '2027-01-06T16:40:00-05:00', sev: 'warn', head: 'S. Curry and J. Suggs play 3 more games each', body: 'Golden State plays tonight, Thursday and Saturday; Orlando Thursday, Friday and Sunday. They carry more of your points, threes and assists from here than anyone else.', act: '', kind: 'star' },
-            { at: '2027-01-06T13:40:00-05:00', sev: 'info', head: 'Thursday is the big night: 12 games', body: 'Six of your starters play. With Thybulle, seven of your eight slots are full.', act: '', kind: 'trend' },
+            { at: '2027-01-06T13:40:00-05:00', sev: 'info', head: 'Thursday is the big night: 12 games', body: 'Five of your starters play. With Thybulle, six of your eight slots are full.', act: '', kind: 'trend' },
             { at: '2027-01-05T18:10:00-05:00', sev: 'ok', head: 'Waiver claim processed: you won M. Bridges', body: 'Claim placed Sunday. Two other managers were in on him, and you had the higher waiver priority.', act: '', kind: 'wire' },
             { at: '2027-01-05T11:30:00-05:00', sev: 'ok', head: 'Two managers have claims in on K. Dunn', body: 'That’s why PopnBill has him third, behind two players you can actually get.', act: '', kind: 'wire' },
-            { at: '2027-01-04T20:15:00-05:00', sev: 'info', head: 'The weekend is thin: 6 games Saturday, 8 Sunday', body: 'Three of your starters play each day. That’s where your open slots pile up.', act: '', kind: 'trend' }
+            { at: '2027-01-04T20:15:00-05:00', sev: 'info', head: 'The weekend is thin: 6 games Saturday, 8 Sunday', body: 'Three of your starters play Saturday, four Sunday. That’s where your open slots pile up.', act: '', kind: 'trend' }
         ],
         chat: [
             { who: 'me', text: 'why not just trade for a center instead of streaming?' },
@@ -4298,10 +4353,13 @@ const DATA = {
            a game) + about 100 from the upgrade (Max, 2026-11-30): Curry's three
            games at 45.6 for Payton's one tonight (12.4) and Hauser's two at
            25.6, and Porter Jr.'s two at 38.2
-           for Gordon's two at 24.8. If your slots stay full. */
+           for Gordon's two at 24.8. If your slots stay full.
+           +295 since V. Wembanyama replaced W. Kessler (Max, 2026-12-02): his two
+           games at 56.3 for Kessler's two at 33.6, about 45 more. Thursday has
+           three open slots now (Wembanyama plays Fri and Sun). */
         pace: {
-            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+250',
-            gpMine: 18, gpTheirs: 13, slots: 2,
+            mine: '1,284.6', theirs: '1,241.2', margin: '+43.4', proj: '+295',
+            gpMine: 18, gpTheirs: 13, slots: 3,
             tiles: [
                 /* The games edge tile is gone: My week's total games line says it
                    once (Max, 2026-12-01, no repeated games-left counts). */
@@ -4316,20 +4374,22 @@ const DATA = {
             league: 'Atlas Points League · 10 team snake',
             round: 3, pick: 7, overall: 27, clock: '0:42',
             banner: 'You are on the clock · Round 3, pick 7',
-            need: 'You took two guards. Six of the top eight centers are already gone, and the position falls off a cliff after this one.',
+            /* Wembanyama is the first-round pick since he replaced Kessler (Max,
+               2026-12-02), so the round-three pick is the shooting guard. */
+            need: 'You have your center and a point guard. Shooting guards thin out fast: five of the top seven are already gone.',
             best: {
-                name: 'W. Kessler', pos: 'C', team: 'LAL',
-                proj: '33.6 FP/g', adp: 'ADP 31', taken: 'Value at 27',
-                why: 'A double-double every night, in a format where rebounds are worth 1.2 and blocks are worth 3. The next center on the board projects 6.4 fantasy points a game lower and will still be there in round five.',
+                name: 'A. Simons', pos: 'SG', team: 'PHI',
+                proj: '31.8 FP/g', adp: 'ADP 31', taken: 'Value at 27',
+                why: 'Volume every night: 21 points and nearly three threes a game. The next shooting guard on the board projects 5 fantasy points a game lower and will still be there in round five.',
                 conf: 88
             },
             alts: [
-                { name: 'S. Hauser', pos: 'F', proj: '25.6 FP/g', adp: 'ADP 29', why: 'Good player, wrong round. He will not last to round five, but neither will your center window.' },
+                { name: 'S. Hauser', pos: 'F', proj: '25.6 FP/g', adp: 'ADP 29', why: 'Good player, wrong round. He will still be there in round four; Simons will not.' },
                 { name: 'A. Gordon', pos: 'F', proj: '24.8 FP/g', adp: 'ADP 34', why: 'Safe floor, no ceiling. PopnBill would take him in round four if he slides.' },
                 { name: 'B. Halvorsen', pos: 'PF', proj: '22.1 FP/g', adp: 'ADP 41', why: 'A reach here. Available two rounds from now with near-certainty.' }
             ],
             mine: [
-                { rd: 'R1', pick: '4', name: 'A. Simons', pos: 'SG', proj: '31.8 FP/g' },
+                { rd: 'R1', pick: '4', name: 'V. Wembanyama', pos: 'C', proj: '56.3 FP/g' },
                 { rd: 'R2', pick: '17', name: 'D. Garland', pos: 'PG', proj: '34.2 FP/g' }
             ],
             recent: [
@@ -4338,16 +4398,16 @@ const DATA = {
                 { p: '24', name: 'J. Johnson', by: 'Nomads' }
             ],
             afterPick: {
-                head: 'Kessler is yours.',
-                body: 'Your center is locked at a round-three price. PopnBill shifts the board: you now need a second big by round six, and you can wait on your last guard until round eight.'
+                head: 'Simons is yours.',
+                body: 'Your backcourt is set at a round-three price. PopnBill shifts the board: you now need a second big by round six, and you can wait on your forwards until round eight.'
             }
         },
         read: {
             head: 'You’re 43 points up, and the schedule is doing it.',
-            body: 'Eighteen games left against their thirteen. That five-game edge is worth roughly 110 fantasy points on its own, more than double your current margin, and Curry’s three games add another 100 or so. The only way you lose this week is by leaving slots empty.',
+            body: 'Eighteen games left against their thirteen. That five-game edge is worth roughly 110 fantasy points on its own, more than double your current margin, and Curry’s three games and Wembanyama’s two add another 145 or so. The only way you lose this week is by leaving slots empty.',
             bullets: [
                 ['GP', '+5 games · worth about 110 points', 'go'],
-                ['THU', '12-game slate · Thybulle fills one of your 2 open slots', 'go'],
+                ['THU', '12-game slate · Thybulle fills one of your 3 open slots', 'go'],
                 ['FRI', '8 games · you have 4 open slots', 'go'],
                 ['SAT', '6 games · 5 open slots', 'watch']
             ]
@@ -4362,7 +4422,9 @@ const DATA = {
             player('SG', 'A. Simons', 'PHI', '21.4p / 3.2r / 2.9a', '31.8 FP'),
             player('SF', 'M. Bridges', 'NYK', '16.9p / 6.4r / 3.1a', '29.4 FP'),
             player('PF', 'J. Johnson', 'ATL', '14.2p / 9.8r / 1.4a', '30.1 FP'),
-            player('C', 'W. Kessler', 'LAL', '12.8p / 11.2r / 1.6a', '33.6 FP'),
+            /* For W. Kessler (Max, 2026-12-02), as in the 9-CAT league. 56.3 FP =
+               24.6 + 11.4×1.2 + 3.6×1.5 + 1.2 stl×3 + 3.6 blk×3 + 2.8 3PM×0.5 − 3.2 TO. */
+            player('C', 'V. Wembanyama', 'SAS', '24.6p / 11.4r / 3.6a', '56.3 FP'),
             player('G', 'J. Suggs', 'ORL', '13.6p / 2.8r / 5.2a', '26.9 FP'),
             player('F', 'M. Porter Jr.', 'BKN', '22.6p / 7.4r / 2.8a', '38.2 FP'),
             player('UT', 'S. Curry', 'GSW', '26.4p / 4.5r / 6.2a', '45.6 FP'),
@@ -4390,7 +4452,7 @@ const DATA = {
             intro: 'Points leagues are won on volume, not names. Pick what you actually want to buy and PopnBill weighs it before you use a move.',
             chips: [
                 { k: 'GP', need: '+4 games', verdict: 'Thybulle adds two games for one claim.', tone: 'go' },
-                { k: 'THU', need: '2 slots', verdict: 'Twelve games, two open slots, and an opponent out of moves.', tone: 'go' },
+                { k: 'THU', need: '3 slots', verdict: 'Twelve games, three open slots, and an opponent out of moves.', tone: 'go' },
                 { k: 'MIN', need: '+6 mpg', verdict: 'Real, but slower than buying games.', tone: 'hold' },
                 { k: 'NAME', need: 'a star', verdict: 'A top-30 player for 8 more points a game.', tone: 'no' }
             ],
@@ -4416,7 +4478,7 @@ const DATA = {
             { at: '2027-01-06T19:40:00-05:00', sev: 'warn', head: 'J. Suggs plays 3 more games', body: 'Orlando has Thursday, Friday and Sunday. At 26.9 a game, he’s worth about 80 points to you from here.', act: '', kind: 'star' },
             { at: '2027-01-06T18:40:00-05:00', sev: 'info', head: 'Desert Foxes are out of waiver moves', body: 'They used their last add this morning. Their 13 games are locked, so anything you add from here is a straight gain.', act: '', kind: 'trend' },
             { at: '2027-01-06T16:40:00-05:00', sev: 'ok', head: 'K. Ellis is free on the wire', body: '8% rostered. Brooklyn plays Thursday and Saturday. He’s the backup if Thybulle goes.', act: '', kind: 'wire' },
-            { at: '2027-01-06T13:40:00-05:00', sev: 'warn', head: 'W. Kessler plays Thursday and Friday', body: 'Back-to-back home games. At 33.6 a game, that’s about 67 points.', act: '', kind: 'star' },
+            { at: '2027-01-06T13:40:00-05:00', sev: 'warn', head: 'V. Wembanyama plays Friday and Sunday', body: 'Memphis at home Friday, Atlanta away Sunday. At 56.3 a game, that’s about 113 points.', act: '', kind: 'star' },
             { at: '2027-01-05T18:10:00-05:00', sev: 'info', head: 'Thursday slate confirmed: 12 games', body: 'PopnBill is holding your second move for the weekend, when you have the most open slots.', act: '', kind: 'trend' },
             { at: '2027-01-05T11:30:00-05:00', sev: 'ok', head: 'Two managers have claims in on K. Dunn', body: 'He scores more than Thybulle, but you’d lose the claim. PopnBill has him third.', act: '', kind: 'wire' },
             { at: '2027-01-04T20:15:00-05:00', sev: 'info', head: 'Saturday is the thinnest day: 6 games', body: 'Three of your starters play. Five open slots, and the cheapest points of the week.', act: '', kind: 'trend' }
@@ -4424,7 +4486,7 @@ const DATA = {
         chat: [
             { who: 'me', text: 'is thybulle really worth my top claim? he’s not that good' },
             { who: 'pop', text: 'In a points league, you’re not buying his talent, you’re buying his schedule. He plays Thursday and Friday, and you have an open slot both nights. That’s two games for one claim.' },
-            { who: 'pop', text: 'Gordon is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday and Sunday have five open slots each.', card: { title: 'Add M. Thybulle, drop A. Gordon', meta: '+2 GP · 1 claim' } }
+            { who: 'pop', text: 'Gordon is on your bench, so his games don’t count for you and dropping him costs nothing. Keep your second move for the weekend: Saturday has five open slots, Sunday four.', card: { title: 'Add M. Thybulle, drop A. Gordon', meta: '+2 GP · 1 claim' } }
         ]
     },
     /* ─────────────────────────  BILL · FOOTBALL  ───────────────────────── */
@@ -4922,6 +4984,7 @@ function initialState(opts) {
         pushed: false,
         idled: false,
         alertsAll: false,
+        rsCats: false,
         tip: null,
         weekView: 'total',
         savedOpen: false,
@@ -4990,6 +5053,10 @@ function mount(root, opts = {}) {
         /* The phone's own clock: the sample's "now", in the reader's zone. */
         $('.cp-status span').textContent = statusClock(SAMPLE_NOW, st.tz);
         $('.cp-top').innerHTML = topbar(d);
+        /* The team switch in the apron says which team you are on. */
+        const lg = $('.cp-league-btn');
+        lg.querySelector('b').textContent = d.leagueLabel;
+        lg.setAttribute('aria-label', `Your team: ${d.league.team}, ${d.league.name}, ${d.leagueLabel}. Switch team`);
         body().innerHTML = [
             screen('draft', draftScreen(d, st)),
             screen('home', homeScreen(d, st)),
@@ -5302,6 +5369,11 @@ function mount(root, opts = {}) {
             render(true);
             return;
         }
+        if (t.closest('[data-rscats]')) {
+            st.rsCats = !st.rsCats;
+            render(true);
+            return;
+        }
         const tm = t.closest('[data-teamtheme]');
         if (tm) {
             const id = tm.dataset.teamtheme;
@@ -5438,7 +5510,7 @@ function mount(root, opts = {}) {
     let refocus = null;
     /** A selector that finds the same control after a redraw: its action
         attribute and value, e.g. [data-player="M. Bridges"]. */
-    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-zones', 'data-star', 'data-faview', 'data-needs', 'data-trk', 'data-info'];
+    const TWIN_ATTRS = ['data-run', 'data-player', 'data-fa', 'data-save', 'data-settings', 'data-teampick', 'data-coachpick', 'data-rscats', 'data-zones', 'data-star', 'data-faview', 'data-needs', 'data-trk', 'data-info'];
     const twinOf = (el) => {
         const a = TWIN_ATTRS.find((n) => el.hasAttribute(n));
         return a ? `[${a}="${CSS.escape(el.getAttribute(a) || '')}"]` : '';
@@ -5584,35 +5656,36 @@ function mount(root, opts = {}) {
       <ul class="ip-list">${c.play.start.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       <div class="rs"><button type="button" class="btn sec" data-closesheet>Close</button></div>`);
     }
-    /* One coach, two leagues: a card per coach, a chip per league inside it.
-       The second league is the argument — same coach, same week, different
-       scoring line, different advice.
+    /* Your teams (Max, 2026-12-02: "make the switch much more visible and
+       understandable; as a user you change team, not just scoring"). The
+       reader has a team in each league; picking one switches the whole app
+       to it. One card per team: the team, its league, the platform, the
+       format and the record, the one you're on marked. Opened from the band
+       under Home's title and from the chip in the apron, on every screen.
   
        Bill, the football coach, came out of the picker on 2026-10-17: the
-       site is basketball only (AGENTS.md), and his card was the only way a
-       visitor could reach football. His data stays in data.ts, archived. */
-    const COACH_LEAGUES = [
-        { id: 'pop', leagues: ['pts', 'pop'] },
-    ];
+       site is basketball only (AGENTS.md). His data stays in data.ts. */
+    const MY_TEAMS = ['pop', 'pts'];
     function openPicker() {
         openSheet(`
-      <h3>Which league?</h3>
-      <p class="sub">One coach, two leagues. The advice follows each league’s own scoring, so the same week reads differently in a points league than in a nine-category one.</p>
-      ${COACH_LEAGUES.map((c) => {
-            const head = DATA[c.leagues[0]];
+      <h3>Your teams</h3>
+      <p class="sub">You have a team in two leagues. Pick one and the whole app switches to it: roster, opponent, alerts, and advice written for that league’s scoring.</p>
+      <div class="tp-list" role="group" aria-label="Your teams">
+        ${MY_TEAMS.map((k) => {
+            const x = DATA[k], on = st.coach === k;
             return `
-        <div class="pick">
-          <div class="pick-n"><b>${esc(head.name)}</b><span>${esc(head.sport)}</span></div>
-          <p>${esc(head.blurb)}</p>
-        </div>
-        <div class="seg" role="group" aria-label="League format">
-          ${c.leagues.map((k) => `
-            <button type="button" class="slab${st.coach === k ? '' : ' panel'}" data-setcoach="${k}"
-                    aria-pressed="${st.coach === k}"
-                    aria-label="${esc(head.name)}, ${esc(DATA[k].leagueLabel)} league">${esc(DATA[k].leagueLabel)}</button>`).join('')}
-        </div>`;
+          <button type="button" class="tp${on ? ' on' : ''}" data-setcoach="${k}" aria-pressed="${on}"
+                  aria-label="${esc(x.league.team)}, ${esc(x.league.name)}, ${esc(x.leagueLabel)}${on ? ', current team' : ''}">
+            <span class="vs-pic" aria-hidden="true">${esc(initials(x.league.team ?? x.league.name))}</span>
+            <span class="tp-t">
+              <b>${esc(x.league.name)}</b>
+              <span>Your team: ${esc(x.league.team)}</span>
+              <em>${esc(x.league.platform)} · ${esc(x.league.format)} · ${esc(x.league.record)}, ${esc(x.league.rank)}</em>
+            </span>
+            <span class="tp-r"><span class="slab">${esc(x.leagueLabel)}</span>${on ? '<i>Current</i>' : '<i>Switch →</i>'}</span>
+          </button>`;
         }).join('')}
-      <p class="hint">Switching changes the whole app: league, roster, alerts, and the way the advice is written.</p>`);
+      </div>`);
     }
     /* ---------- settings ----------
        One row for now: the time zone every time in the app is shown in.
@@ -5814,7 +5887,7 @@ const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
   </span>`;
 const shell = () => `
   <div class="cp-status"><span>9:40</span></div>
-  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
+  <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-league-btn" data-coachpick title="Switch team"><b></b>${SWITCH_ICO}</button><button type="button" class="cp-team-btn" data-teampick aria-label="Team colours" title="Team colours"><i aria-hidden="true"></i></button></span></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
@@ -5874,6 +5947,8 @@ const tabs = (st) => {
     the word took a slab on every panel's header). The word stays as the
     accessible name and tooltip. */
 const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>';
+/** Switch team: two arrows the other way round, in the same pen. */
+const SWITCH_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13M14 5l3 3-3 3"/><path d="M20 16H7M10 13l-3 3 3 3"/></svg>';
 /** Light / dark: a moon (go dark) and a sun (go light) in the same pen;
     app-ux.css shows the one that matches the theme you would switch to. */
 const THEME_ICONS = '<svg class="ic-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>'
@@ -5959,15 +6034,11 @@ function homeScreen(d, st) {
       </span>
       <span class="clk" aria-label="${esc(dr.clock)} left on the clock">${esc(dr.clock)}</span>
     </button>` : '';
-    /* The score: a category league counts categories won (the client could
-       not read "5–3–1 · Category record"); a points league shows points. */
+    /* The score (Max, 2026-12-02): a category league shows the detailed
+       block, the nine cells included; a points league keeps its two-line
+       score. Both end on the way to My week. */
     const pace = d.board === 'pace' ? d.pace : undefined;
-    const gap = pace ? numOf(pace.mine) - numOf(pace.theirs) : d.score.mine - d.score.theirs;
-    const stateLabel = gap > 0 ? 'Leading' : gap < 0 ? 'Trailing' : 'Tied';
-    const me = d.league.team || d.league.name;
-    const mineN = pace ? esc(pace.mine) : String(d.score.mine);
-    const theirsN = pace ? esc(pace.theirs) : String(d.score.theirs);
-    const caption = pace ? 'Points' : `Categories won${d.score.ties ? ` · ${d.score.ties} tied` : ''}`;
+    const seeWeek = `<button type="button" class="vs-more" data-go="week">See the whole week →</button>`;
     const q = d.queue[0];
     const ran = q ? !!st.ran[q.id] : false;
     const badge = !q ? 'Clear'
@@ -6024,19 +6095,7 @@ function homeScreen(d, st) {
        2 the score in two lines, one per team, its season record labelled;
        4 "Alerts": three to act on (`Alert.pin`), the rest behind "See all". */
     {
-        const team = (cls, name, record, score, ahead) => `
-      <div class="hg-team ${cls}">
-        <span class="vs-pic" aria-hidden="true">${esc(initials(name))}</span>
-        <span class="hg-nm"><b class="vs-nm">${esc(name)}</b><span>Season ${esc(record)}</span></span>
-        <b class="hg-n${ahead > 0 ? ' up' : ahead < 0 ? ' down' : ''}">${score}</b>
-      </div>`;
-        const score = `
-    <section class="hg-score" aria-label="${esc(me)} ${mineN}, ${esc(d.opponent.name)} ${theirsN}. ${esc(caption)}. ${stateLabel}.">
-      <div class="hg-score-h"><span class="micro">${pace ? 'Points' : 'Categories won'}</span><span class="slab ${gap > 0 ? 'won' : gap < 0 ? 'lost' : 'panel'}">${stateLabel}</span></div>
-      ${team('me', me, d.league.record, mineN, gap)}
-      ${team('them', d.opponent.name, d.opponent.record, theirsN, -gap)}
-      <div class="hg-score-f"><span>${!pace && d.score.ties ? `${d.score.ties} tied` : ''}</span><button type="button" class="vs-more" data-go="week">See the whole week →</button></div>
-    </section>`;
+        const score = pace ? scoreCard(d, seeWeek) : detailBlock(d, st, project(d, st), { reset: false, foot: seeWeek });
         const pinned = d.alerts.map((a, i) => ({ a, i })).filter(({ a }) => a.pin);
         const top = (pinned.length ? pinned
             : d.alerts.map((a, i) => ({ a, i })).filter(({ a }) => kindOf(a) !== 'trend' && kindOf(a) !== 'injury')).slice(0, 3);
@@ -6053,6 +6112,7 @@ function homeScreen(d, st) {
         const allBtn = `<button type="button" class="hg-all" data-alertsall aria-expanded="${st.alertsAll}">${st.alertsAll ? 'Show less' : `See all ${d.alerts.length} →`}</button>`;
         return `
     ${head(`${esc(d.league.week)} · ${daysLeft(SAMPLE_NOW, SAMPLE_WEEK.end)} days left`, esc(d.league.name), '', false).replace('class="hm-head"', 'class="hm-head hg-league"')}
+    ${teamSwitch(d)}
     ${draftBanner}
     ${score}
     ${move}
@@ -6069,30 +6129,30 @@ const TEAM_THEMES = [
     { id: 'bos', city: 'Boston', colors: 'green & gold', dark: '#0C4A30', accent: '#CDB073' },
     { id: 'bkn', city: 'Brooklyn', colors: 'black & white', dark: '#161616', accent: '#E8E8E8' },
     { id: 'cha', city: 'Charlotte', colors: 'purple & teal', dark: '#22195E', accent: '#17A5B2' },
-    { id: 'chi', city: 'Chicago', colors: 'black & red', dark: '#1A1A1A', accent: '#CE2340' },
+    { id: 'chi', city: 'Chicago', colors: 'red & black', dark: '#C9123F', accent: '#1A1A1A' },
     { id: 'cle', city: 'Cleveland', colors: 'wine & gold', dark: '#6A1B32', accent: '#F0B23F' },
-    { id: 'dal', city: 'Dallas', colors: 'navy & silver', dark: '#0B2C5E', accent: '#BAC2CA' },
+    { id: 'dal', city: 'Dallas', colors: 'blue & silver', dark: '#04538A', accent: '#BAC2CA' },
     { id: 'den', city: 'Denver', colors: 'midnight & gold', dark: '#10233F', accent: '#F2B731' },
     { id: 'det', city: 'Detroit', colors: 'blue & red', dark: '#173A7A', accent: '#D4253F' },
-    { id: 'hou', city: 'Houston', colors: 'red & silver', dark: '#A3172E', accent: '#C4CBD2' },
+    { id: 'hou', city: 'Houston', colors: 'red & black', dark: '#C41230', accent: '#1A1A1A' },
     { id: 'ind', city: 'Indiana', colors: 'navy & yellow', dark: '#0E2A5A', accent: '#F7B92E' },
     { id: 'lac', city: 'Los Angeles', colors: 'navy & red', dark: '#12305F', accent: '#D42B40' },
     { id: 'lal', city: 'Los Angeles', colors: 'purple & gold', dark: '#3D2170', accent: '#E8B64A' },
-    { id: 'mem', city: 'Memphis', colors: 'navy & sky', dark: '#1E2B4A', accent: '#7FA0CA' },
-    { id: 'mia', city: 'Miami', colors: 'black & flame', dark: '#1B1B1B', accent: '#E5503B' },
+    { id: 'mem', city: 'Memphis', colors: 'blue & navy', dark: '#566EA1', accent: '#1E2B4A' },
+    { id: 'mia', city: 'Miami', colors: 'red & yellow', dark: '#96062F', accent: '#F5A21F' },
     { id: 'mil', city: 'Milwaukee', colors: 'green & cream', dark: '#1E4630', accent: '#E8DDC3' },
     { id: 'min', city: 'Minnesota', colors: 'navy & lime', dark: '#0E2A48', accent: '#7DC245' },
-    { id: 'nop', city: 'New Orleans', colors: 'navy & gold', dark: '#0F2547', accent: '#C6A76C' },
+    { id: 'nop', city: 'New Orleans', colors: 'navy & red', dark: '#0F2547', accent: '#C8183A' },
     { id: 'nyk', city: 'New York', colors: 'blue & orange', dark: '#174193', accent: '#F27A2D' },
-    { id: 'okc', city: 'Oklahoma City', colors: 'navy & sunset', dark: '#12305E', accent: '#F5854F' },
+    { id: 'okc', city: 'Oklahoma City', colors: 'blue & sunset', dark: '#055586', accent: '#F5854F' },
     { id: 'orl', city: 'Orlando', colors: 'blue & silver', dark: '#0E4C8F', accent: '#C6CFD5' },
-    { id: 'phi', city: 'Philadelphia', colors: 'blue & red', dark: '#0E4A9A', accent: '#E3314A' },
+    { id: 'phi', city: 'Philadelphia', colors: 'blue & red', dark: '#0E4895', accent: '#E3314A' },
     { id: 'phx', city: 'Phoenix', colors: 'purple & orange', dark: '#2A1A5C', accent: '#E96C2C' },
-    { id: 'por', city: 'Portland', colors: 'black & red', dark: '#1C1C1C', accent: '#DD2C3C' },
+    { id: 'por', city: 'Portland', colors: 'red & black', dark: '#D3242B', accent: '#1C1C1C' },
     { id: 'sac', city: 'Sacramento', colors: 'purple & silver', dark: '#4B2A85', accent: '#A9B1B8' },
     { id: 'sfo', city: 'San Francisco', colors: 'blue & yellow', dark: '#1D3F8F', accent: '#F6BF2E' },
     { id: 'sas', city: 'San Antonio', colors: 'black & silver', dark: '#1A1A1A', accent: '#C6CFD5' },
-    { id: 'tor', city: 'Toronto', colors: 'red & gold', dark: '#9E1830', accent: '#B9995C' },
+    { id: 'tor', city: 'Toronto', colors: 'red & black', dark: '#BE1335', accent: '#1A1A1A' },
     { id: 'uta', city: 'Utah', colors: 'purple & white', dark: '#33245E', accent: '#EBE4F6' },
     { id: 'was', city: 'Washington', colors: 'navy & red', dark: '#0F2A55', accent: '#E02C3C' },
 ];
@@ -6191,6 +6251,11 @@ const onDark = (dark, accent) => {
     if (contrast(dark, accent) >= 4.5)
         return accent;
     const [h, s, l0] = toHsl(accent);
+    /* A black or grey second colour has no hue to lift: forcing one would
+       turn black into pink on a red apron (Chicago, Houston, Portland,
+       Toronto), so the text stays cream. */
+    if (s < .2)
+        return '#F7F1EA';
     for (let l = l0; l <= .97; l += .01) {
         const c = toHex(h, Math.max(s, .9), l);
         if (contrast(dark, c) >= 4.5)
@@ -6248,6 +6313,100 @@ function todayChip(team, tz, swap = '') {
         return `<span class="hg-when">No games left</span>`;
     return `<span class="hg-when">${esc(weekday(ymd(left[0].tip, ET)))} ${left[0].home ? 'vs' : '@'} ${esc(left[0].opp)}</span>`;
 }
+/** The nine category cells, green won / red lost; they recompute on every
+    lineup edit (Max, 2026-11-25: "il faut vraiment le laisser"). Each shows
+    the opponent's number beside yours (2026-11-30); one still in play gets a
+    dashed outline and an "In play" tag, and opens what to do about it. */
+const catCells = (pr) => pr.rows.map((c) => {
+    const inner = `
+    <i>${esc(c.k)}</i>
+    <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>`;
+    return c.play
+        ? `<button type="button" class="rs-cat ${c.state}${c.moved ? ' moved' : ''} inplay" data-inplay="${esc(c.k)}" aria-label="${esc(catName(c.k))} are in play: what flips them">${inner}<span class="rs-tag" aria-hidden="true">In play</span></button>`
+        : `<span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">${inner}</span>`;
+}).join('');
+/** Right now and Projected; once the lineup is edited, the games it gains
+    or loses and Reset (Roster only: Home has no lineup to reset). */
+const projRow = (d, pr, reset) => {
+    const pace = d.board === 'pace' ? d.pace : undefined;
+    const delta = pr.touched
+        ? `<span class="slab${pr.gp >= pr.gpBase ? '' : ' panel'}">${pr.gp >= pr.gpBase ? '+' : ''}${pr.gp - pr.gpBase} GP</span>` : '';
+    return `
+      <div class="rs-two">
+        <div class="rs-col">
+          <div class="micro">Right now</div>
+          <b>${pace ? esc(pace.margin) : `${d.score.mine}–${d.score.theirs}–${d.score.ties}`}</b>
+        </div>
+        <div class="rs-col">
+          <div class="micro">Projected</div>
+          <b>${pace ? esc(pace.proj) : esc(pr.record)}</b>
+          ${delta}
+        </div>
+        ${reset && pr.touched ? `<button type="button" class="slab panel rs-reset" data-resetlineup>Reset</button>` : ''}
+      </div>`;
+};
+/** The detailed block: the record, the opponent big and the games each side
+    has left (Max, 2026-12-01), then the nine cells, or a points league's
+    scoring line. My games are the starters', so they follow every edit. */
+function detailBlock(d, st, pr, o) {
+    const pace = d.board === 'pace' ? d.pace : undefined;
+    return `
+    <section class="rs-top">
+      ${projRow(d, pr, o.reset)}
+      <div class="rs-opp">
+        <p class="rs-opp-n"><span class="micro">vs</span>${esc(d.opponent.name)}</p>
+        <div class="rs-two">
+          <div class="rs-col rs-gm"><div class="micro">My games left</div><b>${pr.gp}</b></div>
+          <div class="rs-col rs-gm"><div class="micro">Their games left</div><b>${d.week.gpTheirs}</b></div>
+        </div>
+      </div>
+      ${pace
+        ? `<p class="rs-scoring">${esc(d.scoring || '')}</p>`
+        : `<div class="rs-cats">${catCells(pr)}</div>`}
+      ${o.foot ? `<div class="hg-score-f"><span></span>${o.foot}</div>` : ''}
+    </section>`;
+}
+/** The simplified score, one line per team with its season record (the
+    "Hugo" card). A category league counts categories won (the client could
+    not read "5–3–1 · Category record"); a points league shows points.
+    `right` sits at the foot's right; `extra` opens under it. */
+function scoreCard(d, right, extra = '') {
+    const pace = d.board === 'pace' ? d.pace : undefined;
+    const gap = pace ? numOf(pace.mine) - numOf(pace.theirs) : d.score.mine - d.score.theirs;
+    const stateLabel = gap > 0 ? 'Leading' : gap < 0 ? 'Trailing' : 'Tied';
+    const me = d.league.team || d.league.name;
+    const mineN = pace ? esc(pace.mine) : String(d.score.mine);
+    const theirsN = pace ? esc(pace.theirs) : String(d.score.theirs);
+    const caption = pace ? 'Points' : `Categories won${d.score.ties ? ` · ${d.score.ties} tied` : ''}`;
+    const team = (cls, name, record, score, ahead) => `
+    <div class="hg-team ${cls}">
+      <span class="vs-pic" aria-hidden="true">${esc(initials(name))}</span>
+      <span class="hg-nm"><b class="vs-nm">${esc(name)}</b><span>Season ${esc(record)}</span></span>
+      <b class="hg-n${ahead > 0 ? ' up' : ahead < 0 ? ' down' : ''}">${score}</b>
+    </div>`;
+    return `
+    <section class="hg-score" aria-label="${esc(me)} ${mineN}, ${esc(d.opponent.name)} ${theirsN}. ${esc(caption)}. ${stateLabel}.">
+      <div class="hg-score-h"><span class="micro">${pace ? 'Points' : 'Categories won'}</span><span class="slab ${gap > 0 ? 'won' : gap < 0 ? 'lost' : 'panel'}">${stateLabel}</span></div>
+      ${team('me', me, d.league.record, mineN, gap)}
+      ${team('them', d.opponent.name, d.opponent.record, theirsN, -gap)}
+      <div class="hg-score-f"><span>${!pace && d.score.ties ? `${d.score.ties} tied` : ''}</span>${right}</div>
+      ${extra ? `<div class="hg-score-x">${extra}</div>` : ''}
+    </section>`;
+}
+/** The team you are on, under Home's title, and the way to the other one
+    (Max, 2026-12-02: "much more visible and understandable; you change
+    team, not just scoring"). The same sheet opens from the apron's chip. */
+const teamSwitch = (d) => `
+  <button type="button" class="hg-switch" data-coachpick
+          aria-label="Your team: ${esc(d.league.team)}, ${esc(d.league.name)}, ${esc(d.leagueLabel)}. Switch team">
+    <span class="vs-pic" aria-hidden="true">${esc(initials(d.league.team ?? d.league.name))}</span>
+    <span class="hg-sw-t">
+      <span class="micro">Your team</span>
+      <b>${esc(d.league.team)}</b>
+      <span>${esc(d.league.platform)} · ${esc(d.leagueLabel)} league</span>
+    </span>
+    <span class="hg-sw-a">${SWITCH_ICO}<span>Switch team</span></span>
+  </button>`;
 function rosterScreen(d, st) {
     const pr = project(d, st);
     const pace = d.board === 'pace' ? d.pace : undefined;
@@ -6313,56 +6472,17 @@ function rosterScreen(d, st) {
       <span>Moving <b>${esc(st.moving)}</b>: tap a lit position to swap.</span>
       <button type="button" class="slab panel" data-pick="${esc(st.moving)}">Cancel</button>
     </div>` : '';
-    /* The nine category cells, green won / red lost, recompute on every
-       lineup edit. They stay (Max, 2026-11-25: "il faut vraiment le
-       laisser"); the link under them opens My week's By category view. */
-    /* Each cell shows the opponent's number beside yours (Max, 2026-11-30:
-       ".482, but what's the opponent's?"); the colour is the comparison. */
-    /* A category still in play gets a dashed outline and an "In play" tag,
-       and opens what to do about it (Max, 2026-11-30). Three at most. */
-    const cells = pr.rows.map((c) => {
-        const inner = `
-      <i>${esc(c.k)}</i>
-      <span class="rs-vs"><b>${esc(c.mineNow)}</b><em>vs ${esc(c.theirs)}</em></span>`;
-        return c.play
-            ? `<button type="button" class="rs-cat ${c.state}${c.moved ? ' moved' : ''} inplay" data-inplay="${esc(c.k)}" aria-label="${esc(catName(c.k))} are in play: what flips them">${inner}<span class="rs-tag" aria-hidden="true">In play</span></button>`
-            : `<span class="rs-cat ${c.state}${c.moved ? ' moved' : ''}">${inner}</span>`;
-    }).join('');
-    const delta = pr.touched
-        ? `<span class="slab${pr.gp >= pr.gpBase ? '' : ' panel'}">${pr.gp >= pr.gpBase ? '+' : ''}${pr.gp - pr.gpBase} GP</span>` : '';
-    /* Under the score, the opponent big and the games each side has left
-       (Max, 2026-12-01: replaces the roster's games paragraph and the
-       "You vs" label). Mine are the starters' games, the ones that count,
-       so they follow every lineup edit. This block is the Roster's only
-       games-left count: the Starters and Bench titles say who plays today,
-       and a row shows none (it's in the player's sheet). */
+    /* The score at the top (Max, 2026-12-02: "swap these blocks"). In a
+       category league Roster shows the simplified score, Home's two-line
+       card, with the nine cells in a drop-down under it; the detailed block
+       moved to Home. Once the lineup is edited, the projected record and
+       Reset stay in view whether the cells are open or not. A points league
+       keeps its block as it was (Max, same day: "keep what's done"). */
+    const rosterTop = pace ? detailBlock(d, st, pr, { reset: true }) : scoreCard(d, `<button type="button" class="vs-more rs-catsbtn" data-rscats aria-expanded="${st.rsCats}">${st.rsCats ? 'Hide categories ▴' : 'Show categories ▾'}</button>`, `${pr.touched || st.rsCats ? projRow(d, pr, true) : ''}${st.rsCats ? `<div class="rs-cats">${catCells(pr)}</div>` : ''}`);
     return `
     ${head(`${esc(d.league.platform)} · ${esc(d.league.name)}`, 'Roster', `<button type="button" class="slab" data-coachpick>${esc(d.leagueLabel)}</button>`)}
 
-    <section class="rs-top">
-      <div class="rs-two">
-        <div class="rs-col">
-          <div class="micro">Right now</div>
-          <b>${pace ? esc(pace.margin) : `${d.score.mine}–${d.score.theirs}–${d.score.ties}`}</b>
-        </div>
-        <div class="rs-col">
-          <div class="micro">Projected</div>
-          <b>${pace ? esc(pace.proj) : esc(pr.record)}</b>
-          ${delta}
-        </div>
-        ${pr.touched ? `<button type="button" class="slab panel rs-reset" data-resetlineup>Reset</button>` : ''}
-      </div>
-      <div class="rs-opp">
-        <p class="rs-opp-n"><span class="micro">vs</span>${esc(d.opponent.name)}</p>
-        <div class="rs-two">
-          <div class="rs-col rs-gm"><div class="micro">My games left</div><b>${pr.gp}</b></div>
-          <div class="rs-col rs-gm"><div class="micro">Their games left</div><b>${d.week.gpTheirs}</b></div>
-        </div>
-      </div>
-      ${pace
-        ? `<p class="rs-scoring">${esc(d.scoring || '')}</p>`
-        : `<div class="rs-cats">${cells}</div>`}
-    </section>
+    ${rosterTop}
 
     ${moving}
     ${secTitle('Starters', today(starters))}
