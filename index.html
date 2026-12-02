@@ -3753,21 +3753,6 @@ html:root .cp-app .cp-league-btn {
 }
 html:root .cp-app .cp-league-btn::after { content: ''; position: absolute; inset: -9px -4px; }
 html:root .cp-app .cp-league-btn:focus-visible { outline: 2px solid var(--apron-line); outline-offset: 2px; }
-/* Under Home's title: the team, its format, and "Switch team" on a slab. */
-html:root .cp-app.cp-app .hg-switch {
-  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; width: 100%;
-  padding: 10px 12px; border: 0; cursor: pointer; text-align: left; color: var(--pt-text);
-  background: var(--pt-panel); box-shadow: inset 0 0 0 1px var(--pt-line);
-}
-html:root .cp-app .hg-switch .vs-pic { width: 40px; height: 40px; margin: 0; }
-html:root .cp-app .hg-sw-t { display: flex; flex-direction: column; min-width: 0; }
-html:root .cp-app .hg-sw-t .micro { color: var(--pt-text-2); }
-html:root .cp-app .hg-sw-t b { font: 700 16px/20px var(--type-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html:root .cp-app .hg-sw-t > span:last-child { font: 400 12px/16px var(--type-text); color: var(--pt-text-2); }
-html:root .cp-app .hg-sw-a {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; white-space: nowrap;
-  background: var(--pt-slab); color: var(--pt-on-slab); font: 700 13px/16px var(--type-text);
-}
 /* The "Your teams" sheet: one card per team, the current one outlined. */
 html:root .cp-app .tp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 html:root .cp-app.cp-app .tp {
@@ -6112,7 +6097,6 @@ function homeScreen(d, st) {
         const allBtn = `<button type="button" class="hg-all" data-alertsall aria-expanded="${st.alertsAll}">${st.alertsAll ? 'Show less' : `See all ${d.alerts.length} →`}</button>`;
         return `
     ${head(`${esc(d.league.week)} · ${daysLeft(SAMPLE_NOW, SAMPLE_WEEK.end)} days left`, esc(d.league.name), '', false).replace('class="hm-head"', 'class="hm-head hg-league"')}
-    ${teamSwitch(d)}
     ${draftBanner}
     ${score}
     ${move}
@@ -6393,20 +6377,6 @@ function scoreCard(d, right, extra = '') {
       ${extra ? `<div class="hg-score-x">${extra}</div>` : ''}
     </section>`;
 }
-/** The team you are on, under Home's title, and the way to the other one
-    (Max, 2026-12-02: "much more visible and understandable; you change
-    team, not just scoring"). The same sheet opens from the apron's chip. */
-const teamSwitch = (d) => `
-  <button type="button" class="hg-switch" data-coachpick
-          aria-label="Your team: ${esc(d.league.team)}, ${esc(d.league.name)}, ${esc(d.leagueLabel)}. Switch team">
-    <span class="vs-pic" aria-hidden="true">${esc(initials(d.league.team ?? d.league.name))}</span>
-    <span class="hg-sw-t">
-      <span class="micro">Your team</span>
-      <b>${esc(d.league.team)}</b>
-      <span>${esc(d.league.platform)} · ${esc(d.leagueLabel)} league</span>
-    </span>
-    <span class="hg-sw-a">${SWITCH_ICO}<span>Switch team</span></span>
-  </button>`;
 function rosterScreen(d, st) {
     const pr = project(d, st);
     const pace = d.board === 'pace' ? d.pace : undefined;
