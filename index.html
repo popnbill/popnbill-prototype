@@ -2915,6 +2915,9 @@ html:root .cp-app .cp-push {
   transform: translateY(-140%); transition: transform .38s cubic-bezier(.2, .8, .2, 1);
 }
 html:root .cp-app .cp-push.on { transform: none; }
+
+html:root .cp-app .cp-push { touch-action: none; user-select: none; -webkit-user-select: none; }
+html:root .cp-app .cp-push.drag { transition: none; cursor: grabbing; }
 html:root .cp-app .cp-push:focus-visible { outline: 2px solid var(--pt-text); outline-offset: 2px; }
 html:root .cp-app .cp-push-i {
   flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px;
@@ -3103,13 +3106,26 @@ html:root .cp-app .cp-ab svg { width: 21px; height: 21px; }
 html:root .cp-app .cp-ab::after { content: ''; position: absolute; inset: -9px -5px; }
 html:root .cp-app .cp-ab:focus-visible { outline: 2px solid var(--apron-line); outline-offset: 2px; }
 
-html:root .cp-app .cp-brand, html:root .cp-app .cp-demo {
-  max-height: 80px; overflow: hidden; transition: max-height .25s ease, padding .25s ease, opacity .2s ease;
+html:root .cp-app .cp-status { position: relative; z-index: 3; }
+html:root .cp-app .cp-hdr {
+  flex: 0 0 auto; height: 0; position: relative; z-index: 2;
+  transition: transform .22s ease, visibility 0s linear 0s;
 }
-html:root .cp-app.cp-bar-off .cp-brand, html:root .cp-app.cp-bar-off .cp-demo {
-  max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0;
+html:root .cp-app .cp-hdr > * { position: relative; }
+html:root .cp-app.cp-bar-off .cp-hdr {
+  transform: translateY(calc(-1 * var(--cp-hdr-h, 80px)));
+  visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s;
 }
-html:root .cp-app.cp-bar-off .cp-demo { opacity: 1; }
+html:root .cp-app .cp-body { padding-top: calc(8px + var(--cp-hdr-h, 80px)); }
+
+html:root .cp-app .cp-top:not([style*="none"]) { margin-top: var(--cp-hdr-h, 80px); }
+html:root .cp-app .cp-top:not([style*="none"]) ~ .cp-body { padding-top: 8px; }
+
+html:root .cp-app .rs-moving { transition: top .22s ease; }
+html:root .cp-app.cp-bar-off .rs-moving { top: calc(-1 * var(--cp-hdr-h, 80px)); }
+@media (prefers-reduced-motion: reduce) {
+  html:root .cp-app .cp-hdr, html:root .cp-app.cp-bar-off .cp-hdr, html:root .cp-app .rs-moving { transition: none; }
+}
 
 
 html:root .cp-app .tp-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -4133,19 +4149,47 @@ function mount(root, opts = {}) {
         const feed = root.querySelector('.cp-screen.on .hm-feed');
         if (feed)
             feed.scrollTop = fy;
+        resetBar(entering || !keep);
         restoreFocus();
     }
+    const hdr = $('.cp-hdr');
+    let hdrH = 0;
+    const measureHdr = () => {
+        const h = Math.ceil(hdr.scrollHeight);
+        if (h && h !== hdrH) {
+            hdrH = h;
+            root.style.setProperty('--cp-hdr-h', `${h}px`);
+        }
+    };
+    measureHdr();
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(measureHdr);
+        hdr.querySelectorAll(':scope > *').forEach((el) => ro.observe(el));
+        ac.signal.addEventListener('abort', () => ro.disconnect());
+    }
     let lastY = 0, run = 0;
+    const bodyY = () => {
+        const b = body();
+        return Math.max(0, Math.min(b.scrollTop, b.scrollHeight - b.clientHeight));
+    };
+    const setBar = (off) => root.classList.toggle('cp-bar-off', off);
+    const resetBar = (show) => { lastY = bodyY(); run = 0; if (show)
+        setBar(false); };
     body().addEventListener('scroll', () => {
-        const y = body().scrollTop, dy = y - lastY;
+        const y = bodyY(), dy = y - lastY;
         lastY = y;
-        run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
-        if (y < 24)
-            root.classList.remove('cp-bar-off');
-        else if (run > 14)
-            root.classList.add('cp-bar-off');
+        if (st.screen === 'draft' || y <= (hdrH || 80)) {
+            run = 0;
+            setBar(false);
+            return;
+        }
+        if (!dy)
+            return;
+        run = (dy > 0) === (run > 0) ? run + dy : dy;
+        if (run > 14)
+            setBar(true);
         else if (run < -14)
-            root.classList.remove('cp-bar-off');
+            setBar(false);
     }, { passive: true, signal: ac.signal });
     root.addEventListener('click', (e) => {
         const t = e.target;
@@ -4814,10 +4858,14 @@ function mount(root, opts = {}) {
         <span>${esc(a.body)}</span>
       </span>`;
         el.setAttribute('aria-label', `Alert: ${a.head}. ${a.body} Open it in the ${to === 'coach' ? 'Assistant' : 'Tracker'}.`);
+        pd = null;
+        el.classList.remove('drag');
+        el.style.transform = '';
         el.hidden = false;
         requestAnimationFrame(() => el.classList.add('on'));
         clearTimeout(ph);
         ph = setTimeout(hidePush, 6000);
+        pushDue = Date.now() + 6000;
     }
     function arrivePush() {
         const d = DATA[st.coach];
@@ -4841,9 +4889,81 @@ function mount(root, opts = {}) {
     function hidePush() {
         const el = $('.cp-push');
         clearTimeout(ph);
+        pd = null;
+        el.classList.remove('drag');
+        el.style.transform = '';
         el.classList.remove('on');
         ph = setTimeout(() => { el.hidden = true; }, 400);
     }
+    let pd = null;
+    let pushSwiped = 0;
+    let pushDue = 0;
+    const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.cp-push');
+        if (!el || el.hidden || !el.classList.contains('on') || !e.isPrimary || e.button > 0)
+            return;
+        const k = el.getBoundingClientRect().height / (el.offsetHeight || 1) || 1;
+        pd = { id: e.pointerId, y0: e.clientY, k, dy: 0, t: e.timeStamp, v: 0, on: false, left: 0 };
+    });
+    root.addEventListener('pointermove', (e) => {
+        if (!pd || e.pointerId !== pd.id)
+            return;
+        const el = $('.cp-push');
+        const raw = (e.clientY - pd.y0) / pd.k;
+        if (!pd.on) {
+            if (Math.abs(raw) < 6)
+                return;
+            pd.on = true;
+            try {
+                el.setPointerCapture(e.pointerId);
+            }
+            catch { }
+            el.classList.add('drag');
+            pd.left = Math.max(1500, pushDue - Date.now());
+            clearTimeout(ph);
+        }
+        const dy = raw < 0 ? raw : 12 * (1 - 1 / (1 + raw / 60));
+        pd.v = (dy - pd.dy) / Math.max(1, e.timeStamp - pd.t);
+        pd.dy = dy;
+        pd.t = e.timeStamp;
+        el.style.transform = `translateY(${pd.dy}px)`;
+    });
+    const pushRelease = (e) => {
+        if (!pd || e.pointerId !== pd.id)
+            return;
+        const g = pd;
+        pd = null;
+        if (!g.on)
+            return;
+        const el = $('.cp-push');
+        pushSwiped = Date.now();
+        const flick = g.v < -0.4 && e.timeStamp - g.t < 120 && g.dy < -10;
+        const gone = e.type !== 'pointercancel' && (-g.dy > el.offsetHeight * 0.3 || flick);
+        if (!gone) {
+            el.classList.remove('drag');
+            el.style.transform = '';
+            pushDue = Date.now() + g.left;
+            ph = setTimeout(hidePush, g.left);
+            return;
+        }
+        if (reduceMotion()) {
+            hidePush();
+            clearTimeout(ph);
+            el.hidden = true;
+            return;
+        }
+        el.classList.remove('drag');
+        hidePush();
+    };
+    root.addEventListener('pointerup', pushRelease);
+    root.addEventListener('pointercancel', pushRelease);
+    root.addEventListener('click', (e) => {
+        if (Date.now() - pushSwiped < 400 && e.target.closest('.cp-push')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }, true);
     function openNeeds() {
         const d = DATA[st.coach];
         const cur = needsOf(d, st);
@@ -4896,8 +5016,10 @@ const BRAND = `<span class="cp-logo" role="img" aria-label="PopnBill">
   </span>`;
 const shell = () => `
   <div class="cp-status"><span>9:40</span></div>
+  <div class="cp-hdr">
   <div class="cp-brand">${BRAND}<span class="cp-brand-r"><button type="button" class="cp-league-btn" data-coachpick title="Switch team"><b></b>${SWITCH_ICO}</button><button type="button" class="cp-ab" data-settings aria-label="Settings" title="Settings">${GEAR}</button></span></div>
   <div class="cp-demo" role="note">Sample league · real players, sample numbers</div>
+  </div>
   <div class="cp-top"></div>
   <div class="cp-body"></div>
   <div class="cp-composer" aria-hidden="true">
