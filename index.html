@@ -4233,26 +4233,34 @@ function pathways(b, name, word) {
         }
     };
     rec([{ who: me, from: TODAY }]);
-    const worth = (p) => pts ? (p.line.FP ?? 0) > 0.05
-        : p.catGain > 0 || (p.catGain === 0 && p.games > 0 && !p.cats.some((c) => c.to !== c.from));
-    const better = (a, c) => pts
-        ? (a.line.FP ?? 0) - (c.line.FP ?? 0) || c.moves - a.moves
-        : a.catGain - c.catGain || a.games - c.games || c.moves - a.moves || a.value - c.value;
-    let list = out.filter(worth).sort((a, c) => better(c, a));
+    const better = rank(pts);
+    let list = out.filter((p) => worth(p, pts)).sort((a, c) => better(c, a));
     const sig = new Set();
     list = list.filter((p) => { const k = pts ? `${p.moves}` : `${p.catGain}|${p.games}|${p.moves}`; if (sig.has(k))
         return false; sig.add(k); return true; });
     const beats = (q, p) => {
         if (q === p || q.moves > p.moves)
             return false;
-        if (pts && (q.line.FP ?? 0) >= (p.line.FP ?? 0))
-            return true;
+        if (pts)
+            return (q.line.FP ?? 0) >= (p.line.FP ?? 0);
         if (q.moves === p.moves)
-            return !pts && q.catGain >= p.catGain && q.games >= p.games && q.value >= p.value;
+            return q.catGain >= p.catGain && q.games >= p.games && q.value >= p.value;
         return q.catGain >= p.catGain && p.games - q.games < p.moves - q.moves;
     };
     list = list.filter((p) => !list.some((q) => beats(q, p)));
     return list.slice(0, 3);
+}
+const worth = (p, pts) => pts ? (p.line.FP ?? 0) > 0.05
+    : p.catGain > 0 || (p.catGain === 0 && p.games > 0 && !p.cats.some((c) => c.to !== c.from));
+const rank = (pts) => (a, c) => pts
+    ? (a.line.FP ?? 0) - (c.line.FP ?? 0) || c.moves - a.moves
+    : a.catGain - c.catGain || a.games - c.games || c.moves - a.moves || a.value - c.value;
+function bestMove(b, word) {
+    if (b.movesLeft <= 0)
+        return null;
+    const better = rank(isPts(b));
+    return benchOf(b).flatMap((r) => pathways(b, r.name, word).filter((p) => p.moves > 0).slice(0, 1))
+        .sort((a, c) => better(c, a))[0] ?? null;
 }
 function planOf(b, name, chain, word) {
     const spot = b.d.roster.find((r) => r.name === name);
@@ -4370,6 +4378,8 @@ function initialState(opts) {
         drafted: false,
         ran: {},
         saved: {},
+        ranBy: {},
+        savedBy: {},
         tmrw: {},
         paths: {},
         tz: opts.tz && isZone(opts.tz) ? opts.tz : ET,
@@ -4386,6 +4396,11 @@ const gamesShort = (team) => {
 };
 function mount(root, opts = {}) {
     const st = initialState(opts);
+    const bindLeague = () => {
+        st.ran = st.ranBy[st.coach] ??= {};
+        st.saved = st.savedBy[st.coach] ??= {};
+    };
+    bindLeague();
     const ac = new AbortController();
     root.className = 'cp-app';
     root.dataset.theme = opts.theme || 'dark';
@@ -4421,6 +4436,7 @@ function mount(root, opts = {}) {
     }
     let shown = null;
     function render(keep = false) {
+        bindLeague();
         const d = DATA[st.coach];
         const y = keep ? body().scrollTop : 0;
         const fy = keep ? root.querySelector('.cp-screen.on .hm-feed')?.scrollTop ?? 0 : 0;
@@ -4629,6 +4645,11 @@ function mount(root, opts = {}) {
                 else
                     delete st.paths[key];
             }
+            else {
+                for (const q of DATA[st.coach].queue)
+                    if (q.fa && q.title.endsWith(`drop ${pwu.dataset.pwundo}`))
+                        delete st.saved[q.id];
+            }
             st.tip = null;
             refreshPlayer();
             render(true);
@@ -4777,13 +4798,23 @@ function mount(root, opts = {}) {
         }
         const save = t.closest('[data-save]');
         if (save) {
-            const id = save.dataset.save;
+            let id = save.dataset.save;
+            const first = DATA[st.coach].queue[0];
+            if (id.startsWith('chat') && first)
+                id = first.id;
             if (id.startsWith('pw:'))
                 commitPlan(id.slice(3), false);
             else
                 st.saved[id] = true;
             closeSheet();
-            toast('Saved to your plan.');
+            toast('Saved to your plan.', 'It counts as one of your moves until you run it or undo it.');
+            refreshPlayer();
+            render(true);
+            return;
+        }
+        const uns = t.closest('[data-unsave]');
+        if (uns) {
+            delete st.saved[uns.dataset.unsave];
             render(true);
             return;
         }
@@ -4794,6 +4825,7 @@ function mount(root, opts = {}) {
         const pick = t.closest('[data-setcoach]');
         if (pick) {
             st.coach = pick.dataset.setcoach;
+            bindLeague();
             st.spCat = null;
             st.openPath = null;
             st.fa = null;
@@ -4909,8 +4941,14 @@ function mount(root, opts = {}) {
             else
                 st.ran[id] = true;
             const first = DATA[st.coach].queue[0];
-            if (first && (id.startsWith('chat') || (first.fa && id === `fa-${first.fa}`)))
+            if (first && (id.startsWith('chat') || (first.fa && id === `fa-${first.fa}` && !overtaken(DATA[st.coach], st, first))))
                 st.ran[first.id] = true;
+            delete st.saved[id];
+            if (first && st.ran[first.id]) {
+                delete st.saved[first.id];
+                if (first.fa)
+                    delete st.saved[`fa-${first.fa}`];
+            }
             closeSheet();
             setTimeout(() => { render(true); toast('Done, in the prototype.', `In the app, this will make the move on ${DATA[st.coach].league.platform} and log it in your history.`); }, 260);
             return;
@@ -5097,9 +5135,12 @@ function mount(root, opts = {}) {
         const first = p.steps[0];
         if (run && first.kind === 'add') {
             st.ran[`fa-${first.name}`] = true;
+            delete st.saved[`fa-${first.name}`];
             const q = d.queue.find((x) => x.fa === first.name && x.title.endsWith(`drop ${spot}`));
-            if (q && first.date === TOMORROW)
+            if (q && first.date === TOMORROW) {
                 st.ran[q.id] = true;
+                delete st.saved[q.id];
+            }
         }
         return p;
     }
@@ -5119,8 +5160,10 @@ function mount(root, opts = {}) {
         <div class="rs">
           ${st.ran[q.id]
             ? `<button type="button" class="btn sec" disabled>Done</button>`
-            : `<button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}" data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>`}
-          ${saveBtn(st, q.id)}
+            : !st.saved[q.id] && (overtaken(d, st, q) || nextMove(d, st).left <= 0)
+                ? `<button type="button" class="btn sec" disabled>${overtaken(d, st, q) ? 'In your pathway' : 'No moves left'}</button>`
+                : `<button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}" data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>`}
+          ${st.ran[q.id] || st.saved[q.id] || !(overtaken(d, st, q) || nextMove(d, st).left <= 0) ? saveBtn(st, q.id) : ''}
         </div>` : ''}
       <div class="micro ip-h">Who to start</div>
       <ul class="ip-list">${c.play.start.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -5277,14 +5320,16 @@ function mount(root, opts = {}) {
     function arrivePush() {
         const d = DATA[st.coach];
         const on = st.screen;
-        const dropped = () => !!d.idle && d.queue.some((x) => (st.ran[x.id] || overtaken(d, st, x)) && x.title.endsWith(`drop ${d.idle.name}`));
+        const dropped = () => !!d.idle && d.queue.some((x) => x.title.endsWith(`drop ${d.idle.name}`)
+            && (st.ran[x.id] || st.saved[x.id] || overtaken(d, st, x) || nextMove(d, st).next.kind !== 'hot'));
+        const held = () => !!d.tracker?.alert && (!!st.ran[`fa-${d.tracker.alert.name}`] || !!faHold(d, st)(d.tracker.alert.name));
         const due = on === 'home' ? (d.idle && !st.idled && !dropped() ? d.idle : null)
-            : on === 'market' ? (d.tracker?.alert && !st.pushed ? d.tracker.alert : null) : null;
+            : on === 'market' ? (d.tracker?.alert && !st.pushed && !held() ? d.tracker.alert : null) : null;
         if (!due)
             return;
         clearTimeout(pt);
         pt = setTimeout(() => {
-            if (st.screen !== on || $('.cp-sheet').classList.contains('on') || (on === 'home' && dropped()))
+            if (st.screen !== on || $('.cp-sheet').classList.contains('on') || (on === 'home' && dropped()) || (on === 'market' && held()))
                 return;
             if (on === 'home')
                 st.idled = true;
@@ -5404,6 +5449,7 @@ function mount(root, opts = {}) {
         el: root,
         go(screen, coach) { if (coach) {
             st.coach = coach;
+            bindLeague();
             st.spCat = null;
         } st.screen = screen; render(); },
         openPath(id) { st.openPath = id; render(); },
@@ -5523,7 +5569,9 @@ function playerCall(d, st, r) {
     if (q && !overtaken(d, st, q)) {
         const link = st.ran[q.id]
             ? `<span class="pc-done">Done</span>`
-            : `<button type="button" class="btn link" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
+            : !st.saved[q.id] && boardOf(d, st).movesLeft <= 0
+                ? `<span class="pc-done">No moves left</span>`
+                : `<button type="button" class="btn link" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
            data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">${esc(q.title)} →</button>
          ${saveLink(st, q.id)}`;
         return card('Drop', q.urgency === 'now' ? 'Hot move' : '', true, `
@@ -5575,18 +5623,17 @@ function boardOf(d, st) {
     };
     for (const q of d.queue) {
         const drop = q.fa ? /drop (.+)$/.exec(q.title)?.[1] : undefined;
-        if (!drop || !st.ran[q.id] || b.plans.some((p) => p.spot === drop || p.steps.some((s) => s.kind === 'add' && s.name === q.fa)) || !TOMORROW)
+        const ran = !!st.ran[q.id];
+        if (!drop || !(ran || st.saved[q.id]) || b.plans.some((p) => p.spot === drop || p.steps.some((s) => s.kind === 'add' && s.name === q.fa)) || !TOMORROW)
             continue;
         const p = planOf(b, drop, [{ name: q.fa, from: TOMORROW }], dayWord);
         if (p) {
-            p.steps.forEach((s) => { s.status = 'done'; });
+            p.steps.forEach((s) => { s.status = ran ? 'done' : 'saved'; });
             b.plans.push(p);
         }
     }
     const added = new Set(b.plans.flatMap((p) => p.steps.filter((s) => s.kind === 'add').map((s) => s.name)));
-    for (const k of Object.keys(st.ran)) {
-        if (!st.ran[k])
-            continue;
+    for (const k of [...Object.keys(st.ran).filter((x) => st.ran[x]), ...Object.keys(st.saved).filter((x) => st.saved[x])]) {
         if (k.startsWith('fa-'))
             added.add(k.slice(3));
         const q = d.queue.find((x) => x.id === k);
@@ -5673,13 +5720,7 @@ function pathwaySection(d, st, r) {
     const pts = d.board === 'pace';
     const plan = (p, i) => {
         const tip = `pw-${i}`;
-        const later = p.steps.filter((s, k) => k > 0 && s.kind === 'add').length;
-        const first = p.steps[0];
-        const label = first.kind === 'add' ? `Add ${first.name}, drop ${first.drop}` : `Start ${first.name} ${dayWord(first.date)}`;
-        const rest = p.steps.slice(1).map((s) => `${weekday(s.date)}: ${s.kind === 'add' ? `add ${s.name}, drop ${s.drop}` : `start ${s.name}`}`).join('; ');
-        const plain = planNet(d, p).replace(/<[^>]+>/g, '');
-        const meta = `Costs~${esc(movesWord(p.moves))}${later ? `, ${later} saved for later` : ''}|Worth~${esc(plain)}${rest ? `|Then~${esc(rest)} (saved)` : ''}`;
-        const team = first.kind === 'add' ? pool9Team(d, first.name) : r.team;
+        const { label, meta, team } = planRun(d, p);
         const why = [...p.steps.map((s) => s.why),
             pts ? 'Points at each player’s average a game.' : 'Field goals and free throws aren’t priced.',
             `Counted on your week as it stands, with your saved moves. ${p.moves ? `${movesWord(p.moves)} of the ${b.movesLeft + (own ? p.moves : 0)} you have left.` : 'No waiver move.'}`];
@@ -5711,6 +5752,57 @@ function pathwaySection(d, st, r) {
       ${list.map(plan).join('')}
     </section>`;
 }
+function planRun(d, p) {
+    const later = p.steps.filter((s, k) => k > 0 && s.kind === 'add').length;
+    const first = p.steps[0];
+    const label = first.kind === 'add' ? `Add ${first.name}, drop ${first.drop}` : `Start ${first.name} ${dayWord(first.date)}`;
+    const rest = p.steps.slice(1).map((s) => `${weekday(s.date)}: ${s.kind === 'add' ? `add ${s.name}, drop ${s.drop}` : `start ${s.name}`}`).join('; ');
+    const plain = planNet(d, p).replace(/<[^>]+>/g, '');
+    const meta = `Costs~${esc(movesWord(p.moves))}${later ? `, ${later} saved for later` : ''}|Worth~${esc(plain)}${rest ? `|Then~${esc(rest)} (saved)` : ''}`;
+    const team = first.kind === 'add' ? pool9Team(d, first.name) : d.roster.find((x) => x.name === p.spot)?.team;
+    const add = p.steps.find((s) => s.kind === 'add');
+    const title = add ? `Add ${add.name}, drop ${add.drop}` : label;
+    return { label, meta, team, title, plain };
+}
+const movesLeftWord = (n) => (n ? `${n} move${n === 1 ? '' : 's'} left` : 'No moves left');
+function nextMove(d, st) {
+    const q = d.queue[0];
+    const b = q?.fa ? boardOf(d, st) : null;
+    const left = b ? b.movesLeft : d.league.moves;
+    if (!q)
+        return { left, next: { kind: 'done', why: 'clear' } };
+    if (st.ran[q.id])
+        return { left, next: { kind: 'done', why: 'ran', q } };
+    if (!b)
+        return { left, next: { kind: 'hot', q } };
+    if (!overtaken(d, st, q))
+        return { left, next: st.saved[q.id] || left > 0 ? { kind: 'hot', q } : { kind: 'done', why: 'out', q } };
+    const p = bestMove(b, dayWord);
+    return { left, next: p ? { kind: 'plan', q, p } : { kind: 'done', why: left ? 'taken' : 'out', q } };
+}
+function doneWords(d, st, why) {
+    const n = esc(d.name);
+    if (why === 'out')
+        return { title: 'No moves left this week.', line: `You’ve used all ${d.league.moves} of your moves, run or saved. ${n} won’t offer another add or drop until the week resets. Undo a saved one to get it back.` };
+    if (why === 'taken')
+        return { title: 'Nothing else needs you tonight.', line: `Your pathway already made the Hot move’s add or drop, and no other add is worth a move. ${n} keeps reading the wire.` };
+    return { title: 'Nothing else needs you tonight.', line: `You ran the move that mattered. ${n} keeps reading the wire and the injury reports, and only flags something if it changes what you’d do.` };
+}
+const planActs = (d, st, p) => {
+    const { label, meta, team } = planRun(d, p);
+    return `
+    <button type="button" class="btn pri move" data-run="pw:${esc(p.id)}" data-label="${esc(label)}" data-meta="${meta}" data-team="${esc(team || '')}">Run it</button>
+    <button type="button" class="btn sec" data-pwsave="${esc(p.id)}">Save it</button>`;
+};
+const planLine = (d, p) => `${p.steps.map(stepWords).join(', then ')}. ${planRun(d, p).plain} · ${movesWord(p.moves)}.`;
+function faHold(d, st) {
+    if (!d.queue.some((x) => x.fa))
+        return () => '';
+    const b = boardOf(d, st);
+    return (name) => st.saved[`fa-${name}`] ? ''
+        : b.added.has(name) ? '<span class="slab">In your plan</span>'
+            : b.movesLeft <= 0 ? '<span class="slab">No moves left</span>' : '';
+}
 const pool9Team = (d, name) => d.specialist.options.find((o) => o.name === name)?.team ?? d.tracker?.players.find((p) => p.name === name)?.team;
 const moveMeta = (cost, worth) => `Costs~${esc(cost)}|Worth~${esc(worth)}`;
 const initials = (name) => name.split(/[\s-]+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -5726,28 +5818,30 @@ function homeScreen(d, st) {
     </button>` : '';
     const pace = d.board === 'pace' ? d.pace : undefined;
     const seeWeek = `<button type="button" class="vs-more" data-go="week">See the whole week →</button>`;
-    const q = d.queue[0];
-    const ran = q ? !!st.ran[q.id] : false;
+    const { left, next } = nextMove(d, st);
+    const q = next.kind === 'hot' ? next.q : undefined;
     const badge = !q ? 'Clear'
         : q.urgency === 'now' ? 'Hot move'
             : q.urgency === 'watch' || q.urgency === 'plan' ? 'Watching'
                 : 'Later this week';
-    const movesLeft = `${d.league.moves} moves left`;
-    const move = (!q || ran)
-        ? lowerThird({
-            cls: 'done', tag: 'Done', right: movesLeft,
-            title: 'Nothing else needs you tonight.',
-            line: `You ran the move that mattered. ${esc(d.name)} keeps reading the wire and the injury reports, and only flags something if it changes what you’d do.`,
-        })
-        : lowerThird({
-            cls: q.urgency === 'now' ? 'hot' : '',
-            tag: badge, right: movesLeft, title: moveTitle(esc(q.title)), line: esc(q.gain || q.why),
-            ...(q.gain ? { info: infoBtn(st, 'move-home', 'Why this move'), tip: tipBox(st, 'move-home', q.why) } : {}),
-            actions: `
+    const movesLeft = movesLeftWord(left);
+    const move = next.kind === 'done'
+        ? lowerThird({ cls: 'done', tag: 'Done', right: movesLeft, ...doneWords(d, st, next.why) })
+        : next.kind === 'plan'
+            ? lowerThird({
+                cls: 'hot', tag: 'Next move', right: movesLeft, title: moveTitle(esc(planRun(d, next.p).title)),
+                line: esc(planLine(d, next.p)),
+                actions: planActs(d, st, next.p),
+            })
+            : !q ? '' : lowerThird({
+                cls: q.urgency === 'now' ? 'hot' : '',
+                tag: badge, right: movesLeft, title: moveTitle(esc(q.title)), line: esc(q.gain || q.why),
+                ...(q.gain ? { info: infoBtn(st, 'move-home', 'Why this move'), tip: tipBox(st, 'move-home', q.why) } : {}),
+                actions: `
           <button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
                   data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>
           ${saveBtn(st, q.id)}`,
-        });
+            });
     const KINDS = [['all', 'All'], ['wire', 'Free agents'], ['star', 'Watchlist'], ['trend', 'Trends']];
     const LABEL = { wire: 'Free agent', star: 'Watchlist', trend: 'Trend', injury: 'Injury · example' };
     const kindOf = (a) => a.kind ?? (a.sev === 'warn' ? 'star' : a.sev === 'info' ? 'trend' : 'wire');
@@ -6113,13 +6207,15 @@ function trackerView(d, st) {
     const fits = all.filter((p) => !isStarred(d, st, p.name) && p.status !== 'rostered' && fills(p).length);
     const q = d.queue[0];
     const claimed = (n) => !!st.ran[`fa-${n}`] || (!!q && q.fa === n && !!st.ran[q.id]);
+    const held = faHold(d, st);
     const STATUS = { fa: 'Free agent', waivers: 'Waivers', rostered: 'Rostered' };
     const row = (p) => {
         const elig = p.elig.length ? ` <em class="rs-elig">${p.elig.map((e) => `<i class="rs-${posGroup(e)}">${esc(e)}</i>`).join('/')}</em>` : '';
         const until = p.status === 'waivers' && p.until ? ` Clears ${esc(localStamp(p.until, st.tz))}.` : '';
         const act = p.status === 'rostered' ? ''
             : claimed(p.name) ? `<div class="rs"><span class="slab">Claimed</span></div>`
-                : `<div class="rs">
+                : held(p.name) ? `<div class="rs">${held(p.name)}</div>`
+                    : `<div class="rs">
           <button type="button" class="btn pri grow move" data-run="fa-${esc(p.name)}" data-label="${p.status === 'waivers' ? 'Claim' : 'Add'} ${esc(p.name)}"
                   data-meta="${moveMeta(p.cost || '1 waiver claim', p.worth || 'depth')}" data-team="${esc(p.team)}">Run it</button>
           ${saveBtn(st, `fa-${p.name}`)}
@@ -6180,7 +6276,7 @@ const segGroup = (label, buttons) => `
 function marketScreen(d, st) {
     const views = d.tracker ? segGroup('Free agents view', segBtn('data-faview="adds"', st.faView === 'adds', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>', 'Best adds')
         + segBtn('data-faview="tracker"', st.faView === 'tracker', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.6-5.6"/>', 'Tracker', st.trkSeen ? '' : '<i class="fa-seg-n" aria-label="1 new alert">1</i>')) : '';
-    const header = `${headQuiet(`${esc(d.league.platform)} waivers · ${d.league.moves} moves left`, 'Free agents')}${views}`;
+    const header = `${headQuiet(`${esc(d.league.platform)} waivers · ${movesLeftWord(nextMove(d, st).left)}`, 'Free agents')}${views}`;
     if (d.tracker && st.faView === 'tracker')
         return header + trackerView(d, st);
     const sp = d.specialist;
@@ -6218,6 +6314,7 @@ function marketScreen(d, st) {
     const worth = (o) => o.o.impact || (o.s.gain >= 1 ? '+1 cat' : o.s.gain > 0 ? `Ties ${o.s.cat}` : 'depth');
     const q = d.queue[0];
     const claimed = (name) => !!st.ran[`fa-${name}`] || (!!q && q.fa === name && !!st.ran[q.id]);
+    const held = faHold(d, st);
     const state = (s) => s === 'l' ? 'trailing' : s === 't' ? 'a toss-up' : 'leading';
     const strip = sp.strip
         ? { was: sp.strip.from, now: sp.strip.to, unit: sp.strip.unit, gain: sp.strip.gain, line: sp.strip.line }
@@ -6283,7 +6380,8 @@ function marketScreen(d, st) {
             <div class="fa-body">
               ${tipHtml(st, `fa-${o.name}`, `<p>${esc(o.why)}</p><p><b>Costs</b> ${esc(o.cost)} · <b>Minutes</b> ${esc(o.mins)}</p>`)}
               ${claimed(o.name) ? `
-              <div class="rs"><span class="slab">Claimed</span></div>` : `
+              <div class="rs"><span class="slab">Claimed</span></div>` : held(o.name) ? `
+              <div class="rs">${held(o.name)}</div>` : `
               <div class="rs">
                 <button type="button" class="btn pri grow move" data-run="fa-${esc(o.name)}" data-label="Add ${esc(o.name)}"
                         data-meta="${moveMeta(o.cost, worth(r))}" data-team="${esc(o.team || '')}">Run it</button>
@@ -6432,9 +6530,11 @@ function weekScreen(d, st) {
         </div>`;
     }).join('')}
     </div>`;
-    const q = d.queue[0];
+    const { left: movesLeft, next } = nextMove(d, st);
+    const q = next.kind === 'hot' ? next.q : undefined;
     const savedIds = Object.keys(st.saved);
     const planned = plannedRows(d, st);
+    const out = next.kind === 'done' && next.why === 'out';
     return `
     ${headQuiet(esc(clockLeft), 'My week')}
 
@@ -6444,19 +6544,27 @@ function weekScreen(d, st) {
     ${view === 'total' ? total : byCat}
 
     <div class="wk-pin">
-      ${(q && !st.ran[q.id])
+      ${q
         ? lowerThird({
-            cls: 'hot', tag: 'Hot move', right: esc(q.impact), title: moveTitle(esc(q.title)),
+            cls: 'hot', tag: 'Hot move', right: `${esc(q.impact)} · ${movesLeftWord(movesLeft)}`, title: moveTitle(esc(q.title)),
             info: infoBtn(st, 'move-week', 'Why this move'), tip: tipBox(st, 'move-week', q.why),
             actions: `
               <button type="button" class="btn pri move" data-run="${esc(q.id)}" data-label="${esc(q.title)}"
                       data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}">Run it</button>
               ${saveBtn(st, q.id)}`,
         })
-        : lowerThird({
-            cls: 'done', tag: 'Clear', title: 'No move needed.',
-            line: `${esc(d.name)} has nothing worth a claim from here. The week is yours to leave alone.`,
-        })}
+        : next.kind === 'plan'
+            ? lowerThird({
+                cls: 'hot', tag: 'Next move', right: movesLeftWord(movesLeft), title: moveTitle(esc(planRun(d, next.p).title)),
+                line: esc(planLine(d, next.p)),
+                actions: planActs(d, st, next.p),
+            })
+            : lowerThird({
+                cls: 'done', tag: 'Clear', right: movesLeftWord(movesLeft), title: out ? 'No moves left.' : 'No move needed.',
+                line: out
+                    ? `You’ve used all ${d.league.moves} of your moves, run or saved. Undo a saved one below to get it back.`
+                    : `${esc(d.name)} has nothing worth a claim from here. The week is yours to leave alone.`,
+            })}
       <div class="cp-band wk-saved-box">
       <button type="button" class="wk-saved" data-savedtoggle aria-expanded="${st.savedOpen}">
         <span>Saved moves (${savedIds.length + planned.n})</span><span>${st.savedOpen ? '−' : '+'}</span>
@@ -6482,6 +6590,7 @@ function savedRows(d, st) {
         const item = d.queue.find((x) => x.id === id);
         const due = d.league.waivers ? `<i>Due ${esc(stamp(d.league.waivers, st.tz, { ref: true }))}</i>` : '';
         return `<div class="wk-saved-r"><span>${esc(item ? item.title : id.replace(/^fa-/, 'Add '))}${due}</span>
+      <button type="button" class="btn link" data-unsave="${esc(id)}">Undo</button>
       <button type="button" class="slab move" data-run="${esc(id)}" data-label="${esc(item ? item.title : id)}"
               ${item ? `data-meta="${moveMeta(item.cost, item.impact)}"` : ''}>Run it</button></div>`;
     }).join('');
@@ -6494,8 +6603,22 @@ function coachScreen(d, st) {
         d.queue[0] ? 'What does that move cost me?' : 'Anything urgent today?',
     ];
     const q = d.queue[0];
-    const idle = d.idle && !(q && st.ran[q.id]) && !Object.keys(st.ran).some((k) => k.startsWith('chat'))
+    const { left, next } = nextMove(d, st);
+    const ranHere = (i) => !!st.ran[`chat${i}`] || (!!q && !!st.ran[q.id]);
+    const idle = d.idle && next.kind === 'hot' && !(q && st.saved[q.id]) && !Object.keys(st.ran).some((k) => k.startsWith('chat'))
         ? `<div class="msg coach alert"><div class="bub"><span class="micro">Roster alert</span>${esc(d.idle.say)}</div></div>` : '';
+    const blocked = (title) => {
+        if (next.kind === 'done' && next.why === 'out')
+            return lowerThird({
+                cls: 'done', tag: 'No moves left', title: moveTitle(esc(title)),
+                line: `You’ve used all ${d.league.moves} of your moves, run or saved. Undo a saved one in My week to get it back.`,
+            });
+        return lowerThird({ cls: 'done', tag: 'Done', title: moveTitle(esc(title)), line: 'Your pathway already makes this add or drop, so it isn’t offered twice.' })
+            + (next.kind === 'plan' ? lowerThird({
+                cls: 'hot', tag: 'Next move', right: movesLeftWord(left), title: moveTitle(esc(planRun(d, next.p).title)),
+                line: esc(planLine(d, next.p)), actions: planActs(d, st, next.p),
+            }) : '');
+    };
     return `
     ${head('Reads your roster, matchup and the wire', 'Assistant', '', false)}
 
@@ -6503,15 +6626,15 @@ function coachScreen(d, st) {
       ${idle}
       ${d.chat.map((m, i) => `
         <div class="msg ${m.who === 'me' ? 'me' : 'coach'}"><div class="bub">${esc(m.text)}</div></div>
-        ${m.card && (st.ran[`chat${i}`] || (q && st.ran[q.id])) ? lowerThird({
+        ${m.card && ranHere(i) ? lowerThird({
         cls: 'done', tag: 'Done', title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
-    }) : m.card ? lowerThird({
+    }) : m.card && next.kind !== 'hot' ? blocked(m.card.title) : m.card ? lowerThird({
         cls: 'hot', tag: 'Hot move',
         title: moveTitle(esc(m.card.title)), line: esc(m.card.meta),
         actions: `
             <button type="button" class="btn pri move" data-run="chat${i}" data-label="${esc(m.card.title)}"
                     ${q ? `data-meta="${moveMeta(q.cost, q.impact)}" data-team="${esc(q.team || '')}"` : ''}>Run it</button>
-            ${saveBtn(st, `chat${i}`)}`,
+            ${saveBtn(st, q ? q.id : `chat${i}`)}`,
     }) : ''}`).join('')}
     </div>
 
