@@ -5153,8 +5153,9 @@ function mount(root, opts = {}) {
             setTimeout(arrivePush, 0);
         $('.cp-sheet').classList.remove('on');
         $('.cp-scrim').classList.remove('on');
-        if (opener && opener.isConnected)
-            opener.focus({ preventScroll: true });
+        const sel = opener && !opener.isConnected ? twinOf(opener) : '';
+        const back = opener?.isConnected ? opener : sel ? root.querySelector(`.cp-screen.on ${sel}`) : null;
+        back?.focus({ preventScroll: true });
         refocus = opener ? { sel: twinOf(opener), until: Date.now() + 1000 } : null;
         opener = null;
     }
